@@ -8,16 +8,17 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid()) @db.VarChar(30)
-  googleSubject String   @unique @db.VarChar(255)
-  email         String   @db.VarChar(254)
-  name          String?  @db.VarChar(120)
-  image         String?  @db.Text
-  paydayDay     Int?     @db.UnsignedTinyInt
-  createdAt     DateTime @default(now()) @db.DateTime(3)
-  updatedAt     DateTime @updatedAt @db.DateTime(3)
-  cycles        Cycle[]
-  planTemplates PlanTemplate[]
+  id               String         @id @default(cuid()) @db.VarChar(30)
+  googleSubject    String         @unique @db.VarChar(255)
+  email            String         @db.VarChar(254)
+  name             String?        @db.VarChar(120)
+  image            String?        @db.Text
+  paydayDay        Int?           @db.UnsignedTinyInt
+  onboardingSeenAt DateTime?      @db.DateTime(3)
+  createdAt        DateTime       @default(now()) @db.DateTime(3)
+  updatedAt        DateTime       @updatedAt @db.DateTime(3)
+  cycles           Cycle[]
+  planTemplates    PlanTemplate[]
 
   @@map("users")
 }

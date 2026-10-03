@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 export function refreshBudget() {
-  for (const path of ["/", "/hari-ini", "/tambah", "/riwayat", "/cycle/baru"])
+  for (const path of ["/", "/hari-ini", "/tambah", "/riwayat", "/cycle/baru", "/profil/template"])
     revalidatePath(path);
   revalidatePath("/riwayat/[cycleId]", "page");
 }
@@ -10,4 +10,5 @@ export function refreshProfile() {
 export function refreshTemplates() {
   revalidatePath("/profil/template");
   revalidatePath("/cycle/baru");
+  revalidatePath("/");
 }

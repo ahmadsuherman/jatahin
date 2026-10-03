@@ -5,6 +5,7 @@ import { logout } from "@/features/auth/actions";
 import { Icon } from "@/components/ui/icon";
 import { FeedbackForm } from "@/features/feedback/feedback-form";
 import { feedbackIsConfigured } from "@/lib/feedback-env";
+import { TutorialTrigger } from "@/features/onboarding/tutorial-trigger";
 export default async function Profile() {
   const user = await requireUser();
   return (
@@ -35,6 +36,7 @@ export default async function Profile() {
         </span>
         <Icon name="chevron" className="h-5 w-5" />
       </Link>
+      <TutorialTrigger />
       <FeedbackForm available={feedbackIsConfigured()} />
       <p className="text-xs leading-5 text-muted">
         Tanggal dan pergantian hari mengikuti Waktu Indonesia Barat (WIB).

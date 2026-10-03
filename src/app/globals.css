@@ -106,6 +106,17 @@
 .nav-safe {
   padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
+.kiki-tutorial {
+  width: min(380px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kiki-tutorial::backdrop {
+  background: rgb(16 26 24 / 0.55);
+  backdrop-filter: blur(8px);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

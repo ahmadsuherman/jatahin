@@ -30,7 +30,7 @@ npm run dev
 
 Buka http://localhost:3000. Tanpa konfigurasi lengkap, halaman masuk tersedia dengan tombol login dinonaktifkan. Tidak ada akun demo, seed, atau data contoh pada aplikasi produksi.
 
-Urutan pemakaian: atur tanggal gajian di Profil, buat template rutinitas, lalu buat cycle dari Beranda. Centang pembayaran di Hari Ini dan sesuaikan aktual jika perlu. Pengeluaran tambahan dicatat melalui Tambah. Riwayat juga memungkinkan koreksi pembayaran dan tambahan pada cycle sebelumnya.
+Urutan pemakaian: atur tanggal gajian di Profil, buat cycle dari Beranda, lalu tambahkan rutinitas dan pilih **Terapkan ke cycle ini** jika cycle belum memiliki target. Template yang sudah tersedia saat cycle dibuat langsung menjadi target harian. Centang pembayaran di Hari Ini dan sesuaikan aktual jika perlu. Pengeluaran tambahan dicatat melalui Tambah. Riwayat juga memungkinkan koreksi pembayaran dan tambahan pada cycle sebelumnya.
 
 ## Keputusan data
 
@@ -40,6 +40,7 @@ Urutan pemakaian: atur tanggal gajian di Profil, buat template rutinitas, lalu b
 - Payday 29–31 mengikuti akhir bulan jika tanggal tidak tersedia. User mengonfirmasi tanggal gajian berikutnya saat membuat cycle.
 - Deposit adalah saldo awal yang diinput. Tidak ada pemindahan sisa saldo otomatis.
 - Template menyimpan mask hari aktif Senin–Minggu. Target menyimpan snapshot nama, nominal, dan urutan. Edit/arsip template berlaku mulai cycle berikutnya.
+- Cycle berjalan yang belum memiliki target dapat diisi dari seluruh template aktif melalui **Terapkan ke cycle ini**. Target dimulai pada hari penerapan sampai sebelum akhir cycle, mengikuti hari aktif; tanggal lampau tidak ditambahkan. Penerapan ditolak jika target sudah tersedia, tidak ada template aktif, atau tidak ada hari aktif pada sisa cycle. Transaksi dan constraint unik mencegah target duplikat; catatan pengeluaran tambahan tetap tersedia.
 - Pembayaran memerlukan actualAmount dan paidAt secara bersamaan. Pembatalan mengosongkan keduanya. Nilai aktual Rp0 tetap dihitung sebagai pembayaran.
 - Saldo = deposit − pembayaran rutin aktual − pengeluaran tambahan.
 - Jatah aman = floor((saldo − semua target belum dibayar) / hari tersisa). Target hari sebelumnya yang belum dibayar tetap dicadangkan; hari ini termasuk. Cycle selesai menghasilkan null, bukan pembagian dengan nol. Nilai negatif tetap terlihat.
@@ -99,6 +100,16 @@ Kiki adalah kucing oren gemuk pembawa rantang. Pembayaran rutin yang berhasil di
 Ilustrasi Kiki dibuat dengan SVG dan dianimasikan memakai Framer Motion. Preferensi reduced motion menampilkan pose makan tanpa gerakan dan mengikuti perubahan preferensi perangkat. Favicon memakai wajah Kiki; Apple touch icon memakai Kiki dengan rantang. Ikon ini belum menambahkan service worker atau kemampuan offline.
 
 Semua halaman berada dalam kerangka maksimal 420px, satu kolom, termasuk halaman masuk dan halaman publik. Pada tablet dan desktop kerangka berada di tengah; bottom navigation mengikuti lebarnya. Font Inter, tema light/dark, dan safe-area iOS tetap digunakan. Browser check menguji lebar 320, 390, 768, dan 1440px, ikon, branding, migrasi tema, animasi sukses, keadaan kekenyangan, serta reduced motion.
+
+## Panduan Kiki dan setup cycle
+
+Beranda menampilkan arahan Kiki ketika cycle berjalan belum memiliki target, beserta tombol **Tambah rutinitas** atau ringkasan target dan tombol **Terapkan ke cycle ini**. Halaman template menyediakan aksi yang sama sehingga pengguna dapat menyusun beberapa rutinitas sebelum menerapkannya. Beranda tetap menyediakan **Kelola rutinitas** setelah setup. Hari tanpa jadwal tidak menampilkan arahan setup jika cycle sudah memiliki target pada tanggal lain.
+
+Tutorial Kiki menjelaskan lima langkah: tanggal gajian, deposit dan cycle, rutinitas, pembayaran dan tambahan, lalu jatah aman. Tutorial otomatis muncul bagi akun yang belum pernah menyelesaikan/melewati panduan dan belum memiliki target pada cycle mana pun. Akun yang sudah memiliki target tidak mendapatkan tutorial otomatis; semuanya dapat membuka ulang **Panduan Kiki** di Profil.
+
+Selesai dan Lewati menyimpan `users.onboardingSeenAt` di database, sehingga berlaku lintas perangkat. Membuka ulang panduan tidak mengganti waktu pertama tersebut. Saat penyimpanan gagal, tutorial menampilkan pesan dan memungkinkan percobaan ulang. Modal memakai dialog native dengan fokus terkunci di dalamnya, Escape untuk melewati, fokus kembali ke tombol pembuka, serta dukungan reduced motion, tema, dan safe-area. Tidak ada library tambahan.
+
+Jalankan `npm run db:generate` dan `npm run db:migrate` sebelum menjalankan versi ini pada environment lain. Migrasi hanya menambah kolom timestamp nullable pada users; data cycle dan rutinitas tetap tersedia. Pengujian tambahan meliputi batas tanggal, hari aktif, penerapan concurrent, snapshot pembayaran, isolasi akun, validasi server, status panduan lintas sesi, tombol lanjut/kembali/lewati/selesai, kegagalan koneksi, dan tampilan mobile.
 
 ## Feedback ke Google Spreadsheet
 

@@ -5,23 +5,32 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { KikiProvider } from "@/components/mascot/kiki-provider";
 import { ThemeToggle } from "./theme-provider";
 import { BottomNav } from "./bottom-nav";
-export function AppShell({ children }: { children: ReactNode }) {
+import { OnboardingProvider } from "@/features/onboarding/onboarding-provider";
+export function AppShell({
+  children,
+  initialTutorialOpen,
+}: {
+  children: ReactNode;
+  initialTutorialOpen: boolean;
+}) {
   return (
     <KikiProvider>
-      <div className="px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <header className="mb-7 flex items-center justify-between">
-          <Link
-            href="/"
-            aria-label={`${brand.name}, beranda`}
-            className="flex items-center gap-2.5 text-ink"
-          >
-            <BrandLogo />
-          </Link>
-          <ThemeToggle />
-        </header>
-        <main id="main-content">{children}</main>
-        <BottomNav />
-      </div>
+      <OnboardingProvider initialOpen={initialTutorialOpen}>
+        <div className="px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+          <header className="mb-7 flex items-center justify-between">
+            <Link
+              href="/"
+              aria-label={`${brand.name}, beranda`}
+              className="flex items-center gap-2.5 text-ink"
+            >
+              <BrandLogo />
+            </Link>
+            <ThemeToggle />
+          </header>
+          <main id="main-content">{children}</main>
+          <BottomNav />
+        </div>
+      </OnboardingProvider>
     </KikiProvider>
   );
 }

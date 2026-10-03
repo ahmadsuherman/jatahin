@@ -7,6 +7,7 @@ import {
   checkFeedback,
   checkFeedbackUnavailable,
 } from "./feedback-browser.mjs";
+import { checkKikiTutorial, checkEmptyCycleSetup } from "./onboarding-browser.mjs";
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== "/jatahku_test")
   throw new Error("Gunakan database terpisah bernama jatahku_test.");
@@ -252,6 +253,10 @@ async function checkMobileLayout(page) {
   activePage = page;
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${origin}/`);
+  await checkKikiTutorial(page, db, userId);
+  await checkEmptyCycleSetup(browser, { db, secret, origin });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`${origin}/`);
   await page
     .getByRole("heading", { name: "Mulai dari tanggal gajian." })
@@ -598,6 +603,13 @@ async function checkMobileLayout(page) {
       integerStorage: true,
       dailyTargetsAscending: true,
       onboarding: true,
+      kikiTutorialCompleteSkipReplay: true,
+      onboardingAccountPersistence: true,
+      onboardingKeyboardAndReducedMotion: true,
+      emptyCycleSetup: true,
+      applyRoutinesIsolationAndValidation: true,
+      applyRoutinesFromToday: true,
+      noSetupPromptOnRestDays: true,
       template: true,
       cycle: true,
       checklist: true,

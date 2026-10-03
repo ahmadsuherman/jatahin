@@ -5,6 +5,8 @@ import { actionError, type ActionResult } from "@/lib/action-result";
 import { actionUser } from "@/server/require-user";
 import { createCycle } from "@/server/services/create-cycle";
 import { refreshBudget } from "@/server/revalidate";
+import { applyRoutinesSchema } from "./apply-routines-schema";
+import { applyCycleRoutines } from "@/server/services/apply-cycle-routines";
 export async function createCycleAction(
   _previous: ActionResult,
   form: FormData,
@@ -18,4 +20,23 @@ export async function createCycleAction(
     return actionError(error);
   }
   return { status: "success", message: "Cycle dimulai.", redirectTo: "/" };
+}
+
+export async function applyCycleRoutinesAction(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  try {
+    const data = validated(applyRoutinesSchema, Object.fromEntries(form));
+    const user = await actionUser();
+    const count = await applyCycleRoutines(user.id, data.cycleId);
+    refreshBudget();
+    return {
+      status: "success",
+      message: `${count} target harian sudah dibuat. Yuk, cek rutinitas hari ini.`,
+      redirectTo: "/",
+    };
+  } catch (error) {
+    return actionError(error);
+  }
 }

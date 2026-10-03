@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { KikiMascot } from "@/components/mascot/kiki-mascot";
+import { CycleSetupGuide } from "@/features/cycles/cycle-setup-guide";
+import { userTemplates } from "@/server/queries/profile";
 export default async function Home() {
   const user = await requireUser();
   const cycle = await activeCycle(user.id);
@@ -32,7 +34,7 @@ export default async function Home() {
           }
           description={
             user.paydayDay
-              ? "Atur template rutinitas, lalu masukkan deposit untuk memulai cycle dan membuat target harian."
+              ? "Masukkan deposit untuk memulai cycle. Setelah itu, tambahkan rutinitas dan terapkan sebagai target harian. Template yang sudah tersedia akan diterapkan saat cycle dibuat."
               : "Atur tanggal gajian agar Jatahin bisa menghitung periode anggaranmu."
           }
           href={user.paydayDay ? "/cycle/baru" : "/profil"}
@@ -53,6 +55,7 @@ export default async function Home() {
     (target) => dayKey(target.targetOn) === today,
   );
   const paid = targets.filter((target) => target.paidAt !== null).length;
+  const templates = cycle.dailyTargets.length ? [] : await userTemplates(user.id);
   return (
     <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -68,6 +71,7 @@ export default async function Home() {
           <Icon name="chevron" className="h-4 w-4" />
         </Link>
       </div>
+      {!cycle.dailyTargets.length && <CycleSetupGuide cycle={cycle} templates={templates} />}
       <div className="grid gap-6">
         <BudgetSummary budget={budget} />
         <section className="flex flex-col justify-center px-1 py-2">
@@ -108,6 +112,10 @@ export default async function Home() {
             <Icon name="chevron" className="h-4 w-4" />
           </Link>
         </div>
+        <Link href="/profil/template" className="secondary mb-4 w-full">
+          <Icon name="plus" className="h-4 w-4" />
+          {cycle.dailyTargets.length ? "Kelola rutinitas" : "Tambah rutinitas"}
+        </Link>
         <div className="rounded-2xl border border-line/10 bg-surface/30 px-4 mb-3">
           <DailyChecklist
             targets={targets}
@@ -119,8 +127,9 @@ export default async function Home() {
         </div>
         {!targets.length && (
           <p className="rounded-2xl border border-dashed border-line/20 p-6 text-sm leading-6 text-muted">
-            Tidak ada pengeluaran rutin untuk hari ini. Pengeluaran lainnya
-            tetap bisa dicatat lewat Tambah.
+            {cycle.dailyTargets.length
+              ? "Tidak ada rutinitas yang dijadwalkan hari ini. Pengeluaran lainnya tetap bisa dicatat lewat Tambah."
+              : "Checklist akan muncul setelah rutinitas diterapkan ke cycle ini. Pengeluaran tambahan tetap bisa dicatat lewat Tambah."}
           </p>
         )}
       </section>

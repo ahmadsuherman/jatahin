@@ -9,6 +9,8 @@ import {
 import { actionUser } from "@/server/require-user";
 import { userTransaction } from "@/server/transaction";
 import { refreshTemplates } from "@/server/revalidate";
+import { parseDay, todayKey } from "@/lib/calendar";
+import { db } from "@/server/db";
 export async function saveTemplateAction(
   _previous: ActionResult,
   form: FormData,
@@ -41,9 +43,21 @@ export async function saveTemplateAction(
       }
     });
     refreshTemplates();
+    const today = parseDay(todayKey());
+    const emptyCycle = await db.cycle.findFirst({
+      where: {
+        userId: user.id,
+        startsOn: { lte: today },
+        endsOn: { gt: today },
+        dailyTargets: { none: {} },
+      },
+      select: { id: true },
+    });
     return {
       status: "success",
-      message: "Template tersimpan. Berlaku mulai cycle berikutnya.",
+      message: emptyCycle
+        ? "Rutinitas tersimpan. Tambahkan kebutuhan lainnya, lalu pilih Terapkan ke cycle ini."
+        : "Template tersimpan. Berlaku mulai cycle berikutnya.",
     };
   } catch (error) {
     return actionError(error);

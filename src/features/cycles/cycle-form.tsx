@@ -63,8 +63,8 @@ export function CycleForm({
       <div className="rounded-2xl bg-accent/5 p-4 text-sm leading-6 text-muted">
         {templateCount
           ? `${templateCount} template aktif akan menjadi target harian untuk periode ini.`
-          : "Belum ada template aktif. Cycle tetap bisa dibuat untuk mencatat pengeluaran tambahan."}{" "}
-        Target yang dibuat tetap mengikuti rencana awal.
+          : "Belum ada rutinitas. Setelah cycle dibuat, tambahkan rutinitas lalu pilih Terapkan ke cycle ini untuk membuat target mulai hari ini."}{" "}
+        {templateCount > 0 && "Target yang dibuat tetap mengikuti rencana awal."}
       </div>
       <Feedback />
       <SubmitButton>Mulai cycle</SubmitButton>
