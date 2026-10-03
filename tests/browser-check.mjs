@@ -1,0 +1,642 @@
+import assert from "node:assert/strict";
+import { PrismaClient } from "@prisma/client";
+import { randomUUID, randomBytes, generateKeyPairSync } from "node:crypto";
+import { spawn } from "node:child_process";
+import * as fs from "node:fs";
+import {
+  checkFeedback,
+  checkFeedbackUnavailable,
+} from "./feedback-browser.mjs";
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl || new URL(databaseUrl).pathname !== "/jatahku_test")
+  throw new Error("Gunakan database terpisah bernama jatahku_test.");
+const port = Number(process.env.BROWSER_TEST_PORT ?? "3101");
+if (!Number.isInteger(port) || port < 1024 || port > 65534)
+  throw new Error("Port pengujian tidak valid.");
+const origin = `http://127.0.0.1:${port}`;
+const { chromium } = await import(
+  process.env.PLAYWRIGHT_MODULE_PATH ?? "playwright"
+);
+const db = new PrismaClient({ datasourceUrl: databaseUrl });
+const secret = randomBytes(48).toString("hex");
+let browser, server, userId, activePage;
+let serverLog = "";
+const feedbackCalls = { attempts: 0, authRequests: 0, rows: [] };
+async function checkMobileLayout(page) {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+    });
+    const dimensions = await page.evaluate(() => {
+      const frame = document
+        .querySelector(".app-frame")
+        .getBoundingClientRect();
+      const nav = document
+        .querySelector('nav[aria-label="Navigasi utama"]')
+        ?.getBoundingClientRect();
+      return {
+        frameWidth: frame.width,
+        frameLeft: frame.left,
+        navWidth: nav?.width,
+        navLeft: nav?.left,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    assert.equal(
+      dimensions.frameWidth,
+      Math.min(width, 420),
+      `${page.url()} lebar ${width}`,
+    );
+    assert.equal(dimensions.frameLeft, (width - Math.min(width, 420)) / 2);
+    assert.equal(dimensions.overflow, false, `${page.url()} overflow ${width}`);
+    if (dimensions.navWidth) {
+      assert.equal(dimensions.navWidth, dimensions.frameWidth);
+      assert.equal(dimensions.navLeft, dimensions.frameLeft);
+    }
+  }
+}
+(async () => {
+  const { encode } = await import("next-auth/jwt");
+  const user = await db.user.create({
+    data: {
+      googleSubject: `browser-test-${randomUUID()}`,
+      email: "browser@example.invalid",
+      name: "Pengguna Uji",
+    },
+  });
+  userId = user.id;
+  server = spawn(
+    process.execPath,
+    [
+      "--import",
+      "./tests/fixtures/google-sheets-mock.mjs",
+      "node_modules/next/dist/bin/next",
+      "start",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      String(port),
+    ],
+    {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        DATABASE_URL: databaseUrl,
+        AUTH_SECRET: secret,
+        AUTH_GOOGLE_ID: "browser-test-only",
+        AUTH_GOOGLE_SECRET: "browser-test-only",
+        AUTH_URL: origin,
+        SITE_URL: "https://jatahin.example",
+        GOOGLE_FEEDBACK_SPREADSHEET_ID: "browser-feedback-sheet",
+        GOOGLE_FEEDBACK_SHEET_NAME: "Masukan Kiki's",
+        GOOGLE_SERVICE_ACCOUNT_EMAIL:
+          "feedback@browser-test.iam.gserviceaccount.com",
+        GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: generateKeyPairSync("rsa", {
+          modulusLength: 2048,
+          privateKeyEncoding: { type: "pkcs8", format: "pem" },
+          publicKeyEncoding: { type: "spki", format: "pem" },
+        }).privateKey,
+      },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    },
+  );
+  server.on("message", (message) => {
+    if (message.type === "feedback-auth") feedbackCalls.authRequests += 1;
+    if (message.type === "feedback-attempt") feedbackCalls.attempts += 1;
+    if (message.type === "feedback-row") feedbackCalls.rows.push(message.row);
+  });
+  server.stdout.on("data", (d) => (serverLog += d));
+  server.stderr.on("data", (d) => (serverLog += d));
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(`${origin}/masuk`)).ok) break;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  browser = await chromium.launch({
+    executablePath: process.env.BROWSER_EXECUTABLE_PATH,
+    headless: true,
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: "reduce",
+  });
+  const publicPage = await context.newPage();
+  activePage = publicPage;
+  await publicPage.goto(`${origin}/tentang`);
+  assert.equal(
+    await publicPage.locator('link[rel="canonical"]').getAttribute("href"),
+    "https://jatahin.example/tentang",
+  );
+  assert.equal(
+    await publicPage.locator('meta[name="robots"]').getAttribute("content"),
+    "index, follow",
+  );
+  assert.equal(
+    await publicPage
+      .locator('meta[property="og:locale"]')
+      .getAttribute("content"),
+    "id_ID",
+  );
+  assert.match(await publicPage.title(), /budget harian/i);
+  assert.match(await publicPage.title(), /Jatahin/);
+  assert.equal(await publicPage.getByText(/Jatahku/).count(), 0);
+  await checkMobileLayout(publicPage);
+  for (const [selector, mime] of [
+    ['link[rel="icon"]', /image\/svg\+xml/],
+    ['link[rel="apple-touch-icon"]', /image\/png/],
+  ]) {
+    const href = await publicPage
+      .locator(selector)
+      .first()
+      .getAttribute("href");
+    const response = await fetch(new URL(href, origin));
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), mime);
+  }
+  const imagePath = await publicPage
+    .locator('meta[property="og:image"]')
+    .first()
+    .getAttribute("content");
+  assert.ok(imagePath);
+  const imageResponse = await fetch(
+    new URL(imagePath).pathname.startsWith("/")
+      ? `${origin}${new URL(imagePath).pathname}`
+      : imagePath,
+  );
+  assert.equal(imageResponse.status, 200);
+  assert.match(imageResponse.headers.get("content-type"), /image\/png/);
+  fs.mkdirSync("artifacts/phase-1", { recursive: true });
+  fs.writeFileSync(
+    "artifacts/phase-1/opengraph.png",
+    Buffer.from(await imageResponse.arrayBuffer()),
+  );
+  const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
+  assert.match(sitemap, /https:\/\/jatahin.example\/tentang/);
+  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 1);
+  assert.match(
+    await (await fetch(`${origin}/robots.txt`)).text(),
+    /Sitemap: https:\/\/jatahin.example\/sitemap.xml/,
+  );
+  await publicPage.setViewportSize({ width: 390, height: 844 });
+  await publicPage.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  assert.equal(
+    await publicPage.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
+  fs.mkdirSync("artifacts/phase-1", { recursive: true });
+  await publicPage.screenshot({
+    path: "artifacts/phase-1/tentang-mobile.png",
+    fullPage: true,
+  });
+  await publicPage.goto(`${origin}/masuk`);
+  assert.match(
+    await publicPage.locator('meta[name="robots"]').getAttribute("content"),
+    /noindex/,
+  );
+  await checkMobileLayout(publicPage);
+  await publicPage.evaluate(() => {
+    localStorage.removeItem("jatahin-theme");
+    localStorage.setItem("jatahku-theme", "dark");
+  });
+  await publicPage.reload();
+  assert.equal(
+    await publicPage.evaluate(() =>
+      document.documentElement.classList.contains("dark"),
+    ),
+    true,
+  );
+  assert.equal(
+    await publicPage.evaluate(() => localStorage.getItem("jatahin-theme")),
+    "dark",
+  );
+  await publicPage.getByRole("button", { name: "Gunakan tema terang" }).click();
+  await publicPage.screenshot({
+    path: "artifacts/phase-1/jatahin-masuk-desktop.png",
+    fullPage: true,
+  });
+  await publicPage.close();
+  const token = await encode({
+    secret,
+    salt: "authjs.session-token",
+    token: {
+      sub: user.id,
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+    },
+    maxAge: 3600,
+  });
+  await context.addCookies([
+    {
+      name: "authjs.session-token",
+      value: token,
+      url: origin,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const page = await context.newPage();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  activePage = page;
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${origin}/`);
+  await page
+    .getByRole("heading", { name: "Mulai dari tanggal gajian." })
+    .waitFor();
+  assert.match(
+    await page.locator('meta[name="robots"]').getAttribute("content"),
+    /noindex/,
+  );
+  await page.goto(`${origin}/profil`);
+  await page.getByLabel("Biasanya gajian tanggal berapa?").waitFor();
+  await checkMobileLayout(page);
+  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("25");
+  await page.getByRole("button", { name: "Simpan tanggal gajian" }).click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "Tanggal gajian tersimpan" })
+    .waitFor();
+  await checkFeedback(page, feedbackCalls);
+  await checkFeedbackUnavailable(context, {
+    databaseUrl,
+    secret,
+    port: port + 1,
+  });
+  await page.goto(`${origin}/profil/template`);
+  await page.getByLabel("Nama pengeluaran").waitFor();
+  await checkMobileLayout(page);
+  await page.getByLabel("Nama pengeluaran").fill("Sarapan");
+  await page.getByLabel("Target nominal (Rp)").fill("15000");
+  assert.equal(
+    await page.getByLabel("Target nominal (Rp)").inputValue(),
+    "15.000",
+  );
+  await page.getByRole("button", { name: "Tambah template" }).click();
+  await page.locator("summary").filter({ hasText: "Sarapan" }).waitFor();
+  await page.goto(`${origin}/cycle/baru`);
+  const deposit = page.getByLabel("Deposit untuk cycle ini");
+  await deposit.waitFor();
+  await checkMobileLayout(page);
+  await deposit.pressSequentially("5000000");
+  assert.equal(await deposit.inputValue(), "5.000.000");
+  assert.equal(
+    await page.locator('input[name="depositAmount"]').inputValue(),
+    "5000000",
+  );
+  await deposit.evaluate((element) => element.setSelectionRange(2, 2));
+  await deposit.press("9");
+  assert.equal(await deposit.inputValue(), "59.000.000");
+  assert.equal(await deposit.evaluate((element) => element.selectionStart), 2);
+  await deposit.fill("15.000");
+  await deposit.evaluate((element) => element.setSelectionRange(3, 3));
+  await deposit.press("Backspace");
+  assert.equal(await deposit.inputValue(), "1.000");
+  await deposit.fill("5.000.000");
+  await deposit.evaluate((element) => element.setSelectionRange(1, 1));
+  await deposit.press("Delete");
+  assert.equal(await deposit.inputValue(), "500.000");
+  await deposit.fill("5.000.000");
+  await deposit.evaluate((element) => element.setSelectionRange(2, 5));
+  await deposit.press("9");
+  assert.equal(await deposit.inputValue(), "59.000");
+  await deposit.fill("2147483648");
+  assert.equal(
+    await deposit.evaluate((element) => element.checkValidity()),
+    false,
+  );
+  await deposit.fill("0");
+  assert.equal(
+    await deposit.evaluate((element) => element.checkValidity()),
+    false,
+  );
+  await deposit.fill("1000000");
+  await deposit.press("-");
+  assert.equal(await deposit.inputValue(), "1.000.000");
+  assert.equal(
+    await deposit.evaluate((element) => element.checkValidity()),
+    true,
+  );
+  const start = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Tanggal mulai").fill(start);
+  await page.getByRole("button", { name: "Mulai cycle", exact: true }).click();
+  await page.waitForURL(`${origin}/`);
+  await page.getByText("Rp 1.000.000", { exact: true }).first().waitFor();
+  await page.goto(`${origin}/hari-ini`);
+  await page
+    .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
+    .waitFor();
+  await checkMobileLayout(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page
+    .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
+    .evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).click();
+  await page.locator('[data-kiki-state="eating"]').waitFor();
+  await page.waitForFunction(() => {
+    const spoon = document.querySelector(
+      '[data-kiki-state="eating"] [data-kiki-spoon]',
+    );
+    return (
+      spoon &&
+      getComputedStyle(spoon).transform !== "none" &&
+      getComputedStyle(spoon).transform !== "matrix(1, 0, 0, 1, 0, 0)"
+    );
+  });
+  await page.locator("[data-kiki-floating]").waitFor();
+  const normalMotion = await page
+    .locator('[data-kiki-state="eating"] [data-kiki-spoon]')
+    .evaluate(async (element) => {
+      const before = getComputedStyle(element).transform;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return { before, after: getComputedStyle(element).transform };
+    });
+  assert.notEqual(normalMotion.before, normalMotion.after);
+  await page.screenshot({
+    path: "artifacts/phase-1/kiki-eating.png",
+    fullPage: true,
+  });
+  await page
+    .getByRole("checkbox", { name: "Batalkan pembayaran: Sarapan" })
+    .waitFor();
+  await page.locator('[data-kiki-state="ready"]').waitFor();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByText("Ubah nominal aktual", { exact: true }).click();
+  assert.equal(await page.getByLabel("Aktual (Rp)").inputValue(), "15.000");
+  await page.getByLabel("Aktual (Rp)").fill("17000");
+  assert.equal(await page.getByLabel("Aktual (Rp)").inputValue(), "17.000");
+  await page.getByRole("button", { name: "Simpan", exact: true }).click();
+  await page.getByText("Rp 17.000", { exact: true }).waitFor();
+  await page.locator('[data-kiki-state="full"]').waitFor();
+  await page.screenshot({
+    path: "artifacts/phase-1/kiki-full.png",
+    fullPage: true,
+  });
+  await page.goto(`${origin}/tambah`);
+  await page.getByLabel("Untuk apa?").waitFor();
+  await checkMobileLayout(page);
+  await page.getByLabel("Untuk apa?").fill("Transportasi");
+  await page.getByLabel("Nominal (Rp)").fill("10000");
+  assert.equal(await page.getByLabel("Nominal (Rp)").inputValue(), "10.000");
+  await page
+    .getByRole("button", { name: "Simpan pengeluaran", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Catat pengeluaran lain" }).waitFor();
+  assert.equal(await page.getByLabel("Nominal (Rp)").inputValue(), "");
+  assert.equal(await page.locator('input[name="amount"]').inputValue(), "");
+  await page.getByRole("button", { name: "Catat pengeluaran lain" }).click();
+  await page.getByLabel("Untuk apa?").fill("Kopi");
+  await page.getByLabel("Nominal (Rp)").fill("5000");
+  await page
+    .getByRole("button", { name: "Simpan pengeluaran", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Catat pengeluaran lain" }).waitFor();
+  const cycle = await db.cycle.findFirstOrThrow({ where: { userId } });
+  if ((await db.extraExpense.count({ where: { cycleId: cycle.id } })) !== 2)
+    throw new Error("Catat ulang tidak tersimpan");
+  assert.equal(cycle.depositAmount, 1000000);
+  const template = await db.planTemplate.findFirstOrThrow({
+    where: { userId },
+  });
+  assert.equal(template.plannedAmount, 15000);
+  const actual = await db.dailyTarget.findFirstOrThrow({
+    where: { cycleId: cycle.id, paidAt: { not: null } },
+  });
+  assert.equal(actual.actualAmount, 17000);
+  const transport = await db.extraExpense.findFirstOrThrow({
+    where: { cycleId: cycle.id, name: "Transportasi" },
+  });
+  assert.equal(transport.amount, 10000);
+  await page.goto(`${origin}/riwayat/${cycle.id}`);
+  await page
+    .getByRole("heading", { name: "Target harian", exact: true })
+    .waitFor();
+  await checkMobileLayout(page);
+  const dates = await db.dailyTarget.findMany({
+    where: { cycleId: cycle.id },
+    orderBy: { targetOn: "asc" },
+  });
+  const formatDate = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    weekday: "long",
+  });
+  const summaries = await page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { name: "Target harian", exact: true }),
+    })
+    .locator(":scope > div > details > summary")
+    .allTextContents();
+  assert.ok(summaries.length > 1);
+  assert.equal(summaries.length, dates.length);
+  summaries.forEach((summary, index) =>
+    assert.ok(summary.startsWith(formatDate.format(dates[index].targetOn))),
+  );
+  await page.getByText("Transportasi", { exact: true }).click();
+  const expense = page
+    .locator("details")
+    .filter({ has: page.getByText("Transportasi", { exact: true }) });
+  assert.equal(await expense.getByLabel("Nominal (Rp)").inputValue(), "10.000");
+  await expense.getByLabel("Nominal (Rp)").fill("12000");
+  assert.equal(await expense.getByLabel("Nominal (Rp)").inputValue(), "12.000");
+  await expense
+    .getByRole("button", { name: "Simpan perubahan", exact: true })
+    .click();
+  await expense.getByText("Rp 12.000", { exact: true }).waitFor();
+  await expense
+    .getByRole("button", { name: "Hapus pengeluaran", exact: true })
+    .click();
+  await page
+    .getByText("Transportasi", { exact: true })
+    .waitFor({ state: "hidden" });
+  await page.goto(`${origin}/riwayat`);
+  await page.getByRole("heading", { name: "Riwayat jatahmu." }).waitFor();
+  await checkMobileLayout(page);
+  await page.goto(`${origin}/`);
+  await page.getByRole("heading", { name: "Rutinitas hari ini" }).waitFor();
+  await checkMobileLayout(page);
+  fs.mkdirSync("artifacts/phase-1", { recursive: true });
+  await page.screenshot({
+    path: "artifacts/phase-1/beranda-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: "artifacts/phase-1/beranda-mobile.png",
+    fullPage: true,
+  });
+  if (
+    await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+  )
+    throw new Error("Overflow dashboard mobile");
+  await page.getByRole("link", { name: "Hari Ini", exact: true }).click();
+  await page.screenshot({
+    path: "artifacts/phase-1/hari-ini-mobile.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
+  await page.screenshot({
+    path: "artifacts/phase-1/hari-ini-dark.png",
+    fullPage: true,
+  });
+  const logoColor = await page
+    .getByRole("link", { name: "Jatahin, beranda" })
+    .evaluate((element) => getComputedStyle(element).color);
+  if (logoColor !== "rgb(237, 243, 236)")
+    throw new Error("Kontras logo tema gelap tidak sesuai token.");
+  await page
+    .getByRole("checkbox", { name: "Batalkan pembayaran: Sarapan" })
+    .click();
+  await page
+    .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
+    .waitFor();
+  const target = await db.dailyTarget.findFirstOrThrow({
+    where: { cycleId: cycle.id, paidAt: null },
+  });
+  if (target.actualAmount !== null)
+    throw new Error("Pembatalan tidak mengosongkan aktual");
+  await page.locator('[data-kiki-state="ready"]').waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).click();
+  await page.locator('[data-kiki-state="eating"]').waitFor();
+  const spoonMotion = await page
+    .locator('[data-kiki-state="eating"] [data-kiki-spoon]')
+    .evaluate(async (element) => {
+      const before = getComputedStyle(element).transform;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return { before, after: getComputedStyle(element).transform };
+    });
+  assert.equal(spoonMotion.before, spoonMotion.after);
+  await page
+    .getByRole("checkbox", { name: "Batalkan pembayaran: Sarapan" })
+    .waitFor();
+  await page.locator('[data-kiki-state="full"]').waitFor();
+  await page
+    .getByRole("checkbox", { name: "Batalkan pembayaran: Sarapan" })
+    .click();
+  await page
+    .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
+    .waitFor();
+  await page.locator('[data-kiki-state="ready"]').waitFor();
+  const stale = await db.dailyTarget.findUniqueOrThrow({
+    where: { id: actual.id },
+  });
+  await db.dailyTarget.update({
+    where: { id: stale.id },
+    data: { version: { increment: 1 } },
+  });
+  await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).click();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "Data berubah di tab lain" })
+    .waitFor();
+  assert.equal(await page.locator('[data-kiki-state="eating"]').count(), 0);
+  assert.equal(
+    (await db.dailyTarget.findUniqueOrThrow({ where: { id: stale.id } }))
+      .paidAt,
+    null,
+  );
+  await db.user.update({
+    where: { id: userId },
+    data: { name: "U".repeat(100) },
+  });
+  await db.planTemplate.update({
+    where: { id: template.id },
+    data: { name: "R".repeat(100) },
+  });
+  await db.extraExpense.updateMany({
+    where: { cycleId: cycle.id, name: "Kopi" },
+    data: { name: "X".repeat(100) },
+  });
+  for (const [path, heading] of [
+    ["/", "Rutinitas hari ini"],
+    ["/hari-ini", "Satu per satu, selesai."],
+    ["/profil/template", "Rutinitasmu."],
+    [`/riwayat/${cycle.id}`, "Target harian"],
+  ]) {
+    await page.goto(`${origin}${path}`);
+    await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+    await checkMobileLayout(page);
+  }
+  console.log(
+    JSON.stringify({
+      rebrand: true,
+      websiteIcons: true,
+      mobileLayoutAllDevices: true,
+      mobileLongNames: true,
+      themeMigration: true,
+      feedbackValidation: true,
+      feedbackGoogleSheets: true,
+      feedbackErrorPreservesDraft: true,
+      feedbackDoubleClick: true,
+      feedbackLiteralText: true,
+      feedbackUnavailableState: true,
+      kikiBiteAfterSuccess: true,
+      kikiOverTarget: true,
+      kikiReducedMotion: true,
+      kikiNoBiteOnError: true,
+      seo: true,
+      formattedMoneyInput: true,
+      moneyCaretAndDeletion: true,
+      moneyResetAndLimits: true,
+      integerStorage: true,
+      dailyTargetsAscending: true,
+      onboarding: true,
+      template: true,
+      cycle: true,
+      checklist: true,
+      actualEdit: true,
+      extraCreateTwice: true,
+      extraEdit: true,
+      extraDelete: true,
+      mobileOverflow: false,
+      unpay: true,
+      errors,
+    }),
+  );
+  if (errors.length) throw new Error("Kesalahan browser");
+})()
+  .catch(async (e) => {
+    console.error(e);
+    if (activePage) {
+      console.error("Current URL:", activePage.url());
+      console.error(
+        (await activePage.locator("body").innerText()).slice(-2500),
+      );
+      fs.mkdirSync("artifacts/phase-1", { recursive: true });
+      await activePage.screenshot({
+        path: "artifacts/phase-1/browser-failure.png",
+        fullPage: true,
+      });
+    }
+    console.error(serverLog.slice(-2500));
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    if (browser) await browser.close();
+    if (server) server.kill("SIGTERM");
+    if (userId) {
+      await db.extraExpense.deleteMany({ where: { cycle: { userId } } });
+      await db.dailyTarget.deleteMany({ where: { cycle: { userId } } });
+      await db.cycle.deleteMany({ where: { userId } });
+      await db.planTemplate.deleteMany({ where: { userId } });
+      await db.user.delete({ where: { id: userId } });
+    }
+    await db.$disconnect();
+  });

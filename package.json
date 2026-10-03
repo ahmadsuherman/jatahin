@@ -1,0 +1,51 @@
+{
+  "name": "jatahin",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js",
+    "test:integration": "tsc -p tests/integration/tsconfig.json && node --test .integration-build/tests/integration/*.test.js",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy",
+    "postinstall": "prisma generate",
+    "test:browser": "node tests/browser-check.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.0.0",
+    "google-auth-library": "11.1.0",
+    "next": "15.5.27",
+    "next-auth": "5.0.0-beta.32",
+    "react": "19.1.9",
+    "react-dom": "19.1.9",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "15.5.27",
+    "postcss": "^8.5.0",
+    "prisma": "6.19.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    },
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.0"
+    }
+  }
+}

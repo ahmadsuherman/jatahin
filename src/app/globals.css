@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {
+  --canvas: 243 240 232;
+  --ink: 25 58 50;
+  --muted: 91 111 104;
+  --accent: 36 118 94;
+  --amber: 183 131 53;
+  --surface: 255 255 255;
+  --line: 25 58 50;
+  --danger: 166 50 41;
+  color-scheme: light;
+}
+.dark {
+  --canvas: 16 26 24;
+  --ink: 237 243 236;
+  --muted: 161 184 173;
+  --accent: 138 201 170;
+  --amber: 221 179 111;
+  --surface: 31 49 43;
+  --line: 166 199 181;
+  --danger: 255 155 143;
+  color-scheme: dark;
+}
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  button,
+  input,
+  textarea,
+  select,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.18);
+  }
+}
+@layer components {
+  .app-frame {
+    @apply mx-auto min-h-dvh w-full max-w-app border-x border-line/10 bg-surface/10;
+  }
+  .kiki-scene {
+    @apply py-5;
+  }
+  .glass {
+    @apply rounded-panel border border-line/10 bg-surface/55 shadow-glass backdrop-blur-xl;
+  }
+  .field {
+    @apply w-full rounded-2xl border border-line/15 bg-surface/60 px-4 py-3 text-base text-ink placeholder:text-muted/70;
+  }
+  .primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-canvas transition-colors hover:bg-accent/90;
+  }
+  .secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line/15 bg-surface/50 px-4 py-2 text-sm font-medium hover:bg-surface/80;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[.16em] text-muted;
+  }
+  .page-title {
+    @apply break-words text-3xl font-semibold tracking-[-.04em];
+  }
+  .section-title {
+    @apply text-lg font-semibold tracking-tight;
+  }
+}
+.mesh-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(75px);
+  opacity: 0.15;
+}
+.mesh-a {
+  background: #7fac85;
+  width: 44vw;
+  height: 48vw;
+  left: -12vw;
+  top: -8vw;
+}
+.mesh-b {
+  background: #dcc38d;
+  width: 35vw;
+  height: 42vw;
+  right: -12vw;
+  top: 32vh;
+}
+.dark .mesh-blob {
+  opacity: 0.09;
+}
+.safe-bottom {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+.nav-safe {
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

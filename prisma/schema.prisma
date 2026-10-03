@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid()) @db.VarChar(30)
+  googleSubject String   @unique @db.VarChar(255)
+  email         String   @db.VarChar(254)
+  name          String?  @db.VarChar(120)
+  image         String?  @db.Text
+  paydayDay     Int?     @db.UnsignedTinyInt
+  createdAt     DateTime @default(now()) @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @db.DateTime(3)
+  cycles        Cycle[]
+  planTemplates PlanTemplate[]
+
+  @@map("users")
+}
+
+model Cycle {
+  id             String         @id @default(cuid()) @db.VarChar(30)
+  userId         String         @db.VarChar(30)
+  requestKey     String         @db.VarChar(36)
+  startsOn       DateTime       @db.Date
+  endsOn         DateTime       @db.Date
+  depositAmount  Int
+  paydaySnapshot Int            @db.UnsignedTinyInt
+  createdAt      DateTime       @default(now()) @db.DateTime(3)
+  updatedAt      DateTime       @updatedAt @db.DateTime(3)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  dailyTargets   DailyTarget[]
+  extraExpenses  ExtraExpense[]
+
+  @@unique([userId, requestKey])
+  @@unique([userId, startsOn])
+  @@index([userId, endsOn])
+  @@map("cycles")
+}
+
+model PlanTemplate {
+  id             String        @id @default(cuid()) @db.VarChar(30)
+  userId         String        @db.VarChar(30)
+  name           String        @db.VarChar(100)
+  plannedAmount  Int
+  activeDaysMask Int           @db.UnsignedTinyInt
+  sortOrder      Int           @default(0)
+  archivedAt     DateTime?     @db.DateTime(3)
+  createdAt      DateTime      @default(now()) @db.DateTime(3)
+  updatedAt      DateTime      @updatedAt @db.DateTime(3)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  dailyTargets   DailyTarget[]
+
+  @@index([userId, archivedAt, sortOrder])
+  @@map("plan_templates")
+}
+
+model DailyTarget {
+  id            String       @id @default(cuid()) @db.VarChar(30)
+  cycleId       String       @db.VarChar(30)
+  templateId    String       @db.VarChar(30)
+  targetOn      DateTime     @db.Date
+  name          String       @db.VarChar(100)
+  plannedAmount Int
+  actualAmount  Int?
+  paidAt        DateTime?    @db.DateTime(3)
+  sortOrder     Int          @default(0)
+  version       Int          @default(0)
+  createdAt     DateTime     @default(now()) @db.DateTime(3)
+  updatedAt     DateTime     @updatedAt @db.DateTime(3)
+  cycle         Cycle        @relation(fields: [cycleId], references: [id], onDelete: Restrict)
+  template      PlanTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  @@unique([cycleId, templateId, targetOn])
+  @@index([cycleId, targetOn, sortOrder])
+  @@index([cycleId, paidAt, targetOn])
+  @@map("daily_targets")
+}
+
+model ExtraExpense {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  cycleId    String   @db.VarChar(30)
+  requestKey String   @db.VarChar(36)
+  spentOn    DateTime @db.Date
+  name       String   @db.VarChar(100)
+  amount     Int
+  note       String?  @db.VarChar(500)
+  version    Int      @default(0)
+  createdAt  DateTime @default(now()) @db.DateTime(3)
+  updatedAt  DateTime @updatedAt @db.DateTime(3)
+  cycle      Cycle    @relation(fields: [cycleId], references: [id], onDelete: Restrict)
+
+  @@unique([cycleId, requestKey])
+  @@index([cycleId, spentOn, createdAt])
+  @@map("extra_expenses")
+}

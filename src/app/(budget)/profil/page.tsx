@@ -1,0 +1,51 @@
+import Link from "@/components/ui/app-link";
+import { requireUser } from "@/server/require-user";
+import { ProfileForm } from "@/features/profile/profile-form";
+import { logout } from "@/features/auth/actions";
+import { Icon } from "@/components/ui/icon";
+import { FeedbackForm } from "@/features/feedback/feedback-form";
+import { feedbackIsConfigured } from "@/lib/feedback-env";
+export default async function Profile() {
+  const user = await requireUser();
+  return (
+    <div className="mx-auto max-w-xl space-y-7">
+      <header>
+        <p className="eyebrow">Rencana sesuai hidupmu</p>
+        <h1 className="page-title mt-3">Profil & preferensi</h1>
+      </header>
+      <div className="flex items-center gap-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-xl font-semibold text-accent">
+          {(user.name ?? user.email)[0]?.toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{user.name ?? "Akun Google"}</p>
+          <p className="mt-1 truncate text-sm text-muted">{user.email}</p>
+        </div>
+      </div>
+      <ProfileForm paydayDay={user.paydayDay} />
+      <Link
+        href="/profil/template"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-line/10 bg-surface/40 p-5"
+      >
+        <span>
+          <span className="block font-semibold">Template rutinitas</span>
+          <span className="mt-1 block text-sm text-muted">
+            Nama, nominal, dan hari aktif
+          </span>
+        </span>
+        <Icon name="chevron" className="h-5 w-5" />
+      </Link>
+      <FeedbackForm available={feedbackIsConfigured()} />
+      <p className="text-xs leading-5 text-muted">
+        Tanggal dan pergantian hari mengikuti Waktu Indonesia Barat (WIB).
+      </p>
+      <form action={logout}>
+        <input type="hidden" name="intent" value="logout" />
+        <button className="secondary">
+          <Icon name="logout" className="h-4 w-4" />
+          Keluar dari akun
+        </button>
+      </form>
+    </div>
+  );
+}

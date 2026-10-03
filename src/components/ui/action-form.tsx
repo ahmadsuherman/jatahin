@@ -1,0 +1,68 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import { initialResult, type ActionResult } from "@/lib/action-result";
+type ServerAction = (
+  previous: ActionResult,
+  form: FormData,
+) => Promise<ActionResult>;
+const FormContext = createContext({ result: initialResult, pending: false });
+export function useActionForm() {
+  return useContext(FormContext);
+}
+export function ActionForm({
+  serverAction,
+  children,
+  className,
+  onSuccess,
+}: {
+  serverAction: ServerAction;
+  children: ReactNode;
+  className?: string;
+  onSuccess?: (form: FormData) => void;
+}) {
+  const [result, setResult] = useState(initialResult);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+  const router = useRouter();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    const form = event.currentTarget;
+    busy.current = true;
+    setPending(true);
+    try {
+      const data = new FormData(form);
+      const next = await serverAction(result, data);
+      setResult(next);
+      if (next.status === "success") {
+        onSuccess?.(data);
+        form.reset();
+        if (next.redirectTo) router.push(next.redirectTo);
+        else router.refresh();
+      }
+    } catch {
+      setResult({
+        status: "error",
+        message: "Koneksi terputus. Periksa catatanmu sebelum mencoba kembali.",
+      });
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+  return (
+    <FormContext.Provider value={{ result, pending }}>
+      <form onSubmit={submit} className={className} aria-busy={pending}>
+        {children}
+      </form>
+    </FormContext.Provider>
+  );
+}

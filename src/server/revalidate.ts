@@ -1,0 +1,13 @@
+import { revalidatePath } from "next/cache";
+export function refreshBudget() {
+  for (const path of ["/", "/hari-ini", "/tambah", "/riwayat", "/cycle/baru"])
+    revalidatePath(path);
+  revalidatePath("/riwayat/[cycleId]", "page");
+}
+export function refreshProfile() {
+  for (const path of ["/profil", "/cycle/baru", "/"]) revalidatePath(path);
+}
+export function refreshTemplates() {
+  revalidatePath("/profil/template");
+  revalidatePath("/cycle/baru");
+}
