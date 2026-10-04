@@ -88,7 +88,20 @@ Status simpan form dikelola terpisah dari transisi router agar tombol selesai se
 
 ## SEO dan input nominal
 
-Halaman publik `/tentang` menjelaskan budgeting harian dan cara memakai Jatahin. Metadata menyediakan judul, deskripsi, canonical, Open Graph, Twitter, dan gambar berbagi. `/sitemap.xml` hanya memuat halaman publik ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; halaman login dan anggaran pribadi selalu noindex. Anggaran tetap dilindungi autentikasi. Setelah deployment, daftarkan sitemap domain tersebut melalui Google Search Console untuk membantu penemuan halaman.
+Halaman utama `/` selalu publik dan merespons HTTP 200, termasuk bagi pengguna yang sudah masuk. Dashboard dipindahkan ke `/beranda` dan tetap memerlukan autentikasi. Login serta pembuatan/penerapan cycle mengarah ke `/beranda`. Tautan lama `/tentang` memakai redirect permanen 308 ke `/`.
+
+Halaman publik terdiri dari `/` (pengenalan Jatahin), `/cara-pakai` (panduan dan pertanyaan umum), dan `/kebijakan-privasi` (pemrosesan data). Masing-masing memiliki judul, deskripsi, canonical, Open Graph, dan Twitter yang sesuai. Halaman utama menyediakan structured data WebSite dengan nama Jatahin; tidak ada rating atau ulasan buatan. `/sitemap.xml` hanya memuat tiga URL canonical tersebut ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; login dan seluruh halaman anggaran selalu noindex. Autentikasi melindungi catatan pribadi, bukan tag SEO saja.
+
+Untuk deployment `jatahin.com`:
+
+1. Set `SITE_URL=https://jatahin.com` dan `AUTH_URL=https://jatahin.com` pada environment produksi, lalu build dan deploy ulang. OAuth Google tetap menggunakan callback `https://jatahin.com/api/auth/callback/google`; pemindahan dashboard tidak mengubah callback.
+2. Buka `https://jatahin.com/` tanpa login dan pastikan halaman publik muncul dengan HTTP 200. Periksa tidak ada `noindex` pada HTML atau header `X-Robots-Tag` dari hosting/CDN. Pastikan aturan WAF tidak memblokir crawler Google. Gunakan Uji URL Aktif di Search Console untuk memeriksa akses crawler sebenarnya; user-agent Googlebot dalam test lokal bukan verifikasi Googlebot sungguhan.
+3. Di properti Search Console untuk domain yang benar, kirim `https://jatahin.com/sitemap.xml`, inspeksi `https://jatahin.com/`, lakukan Uji URL Aktif, lalu minta pengindeksan. Hasil indexing dan peringkat tetap diputuskan Google; perubahan kode tidak menjamin posisi pertama.
+4. Gunakan domain canonical yang konsisten pada profil sosial dan tautan showcase. Jika hosting melayani `www.jatahin.com`, konfigurasikan redirect permanen ke `https://jatahin.com` pada hosting. Jangan mengalihkan berdasarkan Host header yang belum divalidasi dalam aplikasi.
+
+Kebijakan Privasi mencerminkan fitur yang tersedia: Google login, catatan manual, cookie sesi dan tema, serta masukan berikut nama/email yang dikirim ke Google Sheets. Kontak sementara adalah Pengelola Jatahin melalui formulir Masukan lainnya di Profil; pengelola harus memantau dan menindaklanjuti permintaan tersebut. Pastikan integrasi feedback aktif sebelum mengandalkan kanal ini, dan lengkapi nama pengelola serta email publik ketika tersedia. Halaman tidak menjanjikan keamanan mutlak, sertifikasi, masa retensi tertentu, atau penghapusan akun otomatis yang belum tersedia. Tautannya tersedia di halaman masuk, footer publik, dan Profil. Perubahan penyedia, analitik, atau praktik penyimpanan harus disertai pembaruan kebijakan.
+
+Browser check memeriksa HTTP 200 tanpa login, metadata setiap halaman, JSON-LD, redirect lama, sitemap, perlindungan `/beranda`, pengalihan pengguna yang sudah masuk, noindex saat SITE_URL kosong, serta tata letak light/dark pada lebar 320–1440px. Screenshot halaman publik disimpan di `artifacts/seo`.
 
 Semua input uang menampilkan pemisah ribuan saat diketik, misalnya `5000000` menjadi `5.000.000`. Form mengirim digit tanpa pemisah; server tetap memvalidasi integer rupiah dengan Zod. Nominal negatif, notasi eksponen, dan pecahan koma ditolak; batas per nilai tetap Rp2.147.483.647. Target harian pada detail riwayat cycle diurutkan dari tanggal paling awal ke paling akhir.
 

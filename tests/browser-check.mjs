@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkPublicSeo } from "./seo-browser.mjs";
 import { PrismaClient } from "@prisma/client";
 import { randomUUID, randomBytes, generateKeyPairSync } from "node:crypto";
 import { spawn } from "node:child_process";
@@ -128,10 +129,10 @@ async function checkMobileLayout(page) {
   });
   const publicPage = await context.newPage();
   activePage = publicPage;
-  await publicPage.goto(`${origin}/tentang`);
+  await publicPage.goto(`${origin}/`);
   assert.equal(
-    await publicPage.locator('link[rel="canonical"]').getAttribute("href"),
-    "https://jatahin.example/tentang",
+    new URL(await publicPage.locator('link[rel="canonical"]').getAttribute("href")).href,
+    "https://jatahin.example/",
   );
   assert.equal(
     await publicPage.locator('meta[name="robots"]').getAttribute("content"),
@@ -146,7 +147,7 @@ async function checkMobileLayout(page) {
   assert.match(await publicPage.title(), /budget harian/i);
   assert.match(await publicPage.title(), /Jatahin/);
   assert.equal(await publicPage.getByText(/Jatahku/).count(), 0);
-  await checkMobileLayout(publicPage);
+  await checkPublicSeo(publicPage, { origin, checkMobileLayout });
   for (const [selector, mime] of [
     ['link[rel="icon"]', /image\/svg\+xml/],
     ['link[rel="apple-touch-icon"]', /image\/png/],
@@ -177,8 +178,11 @@ async function checkMobileLayout(page) {
     Buffer.from(await imageResponse.arrayBuffer()),
   );
   const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
-  assert.match(sitemap, /https:\/\/jatahin.example\/tentang/);
-  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 1);
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]), [
+    "https://jatahin.example/",
+    "https://jatahin.example/cara-pakai",
+    "https://jatahin.example/kebijakan-privasi",
+  ]);
   assert.match(
     await (await fetch(`${origin}/robots.txt`)).text(),
     /Sitemap: https:\/\/jatahin.example\/sitemap.xml/,
@@ -198,7 +202,7 @@ async function checkMobileLayout(page) {
   );
   fs.mkdirSync("artifacts/phase-1", { recursive: true });
   await publicPage.screenshot({
-    path: "artifacts/phase-1/tentang-mobile.png",
+    path: "artifacts/phase-1/halaman-utama-mobile.png",
     fullPage: true,
   });
   await publicPage.goto(`${origin}/masuk`);
@@ -253,11 +257,18 @@ async function checkMobileLayout(page) {
   activePage = page;
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`${origin}/`);
+  const signedInHome = await page.goto(`${origin}/`);
+  assert.equal(signedInHome.status(), 200);
+  assert.equal(await page.getByRole("dialog").count(), 0);
+  assert.equal(await page.getByRole("navigation", { name: "Navigasi utama" }).count(), 0);
+  assert.equal(await page.getByText(user.email, { exact: true }).count(), 0);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId } })).onboardingSeenAt, null);
+  await page.goto(`${origin}/masuk`);
+  await page.waitForURL(`${origin}/beranda`);
   await checkKikiTutorial(page, db, userId);
   await checkEmptyCycleSetup(browser, { db, secret, origin });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(`${origin}/`);
+  await page.goto(`${origin}/beranda`);
   await page
     .getByRole("heading", { name: "Mulai dari tanggal gajian." })
     .waitFor();
@@ -396,7 +407,7 @@ async function checkMobileLayout(page) {
   await page.getByLabel("Tanggal mulai").fill(start);
   await confirmation.check();
   await beginCycle.dblclick();
-  await page.waitForURL(`${origin}/`);
+  await page.waitForURL(`${origin}/beranda`);
   await page.getByText("Rp 1.000.000", { exact: true }).first().waitFor();
   assert.equal(await db.cycle.count({ where: { userId } }), 1);
   await page.goto(`${origin}/hari-ini`);
@@ -533,7 +544,7 @@ async function checkMobileLayout(page) {
   await page.goto(`${origin}/riwayat`);
   await page.getByRole("heading", { name: "Riwayat jatahmu." }).waitFor();
   await checkMobileLayout(page);
-  await page.goto(`${origin}/`);
+  await page.goto(`${origin}/beranda`);
   await page.getByRole("heading", { name: "Rutinitas hari ini" }).waitFor();
   await checkMobileLayout(page);
   fs.mkdirSync("artifacts/phase-1", { recursive: true });
@@ -630,7 +641,7 @@ async function checkMobileLayout(page) {
     data: { name: "X".repeat(100) },
   });
   for (const [path, heading] of [
-    ["/", "Rutinitas hari ini"],
+    ["/beranda", "Rutinitas hari ini"],
     ["/hari-ini", "Satu per satu, selesai."],
     ["/profil/template", "Rutinitasmu."],
     [`/riwayat/${cycle.id}`, "Target harian"],
@@ -657,6 +668,12 @@ async function checkMobileLayout(page) {
       kikiReducedMotion: true,
       kikiNoBiteOnError: true,
       seo: true,
+      publicHomeWithoutLogin: true,
+      publicGuideAndPrivacy: true,
+      legacyAboutRedirect: true,
+      websiteStructuredData: true,
+      privateDashboardProtection: true,
+      localSiteNoindex: true,
       formattedMoneyInput: true,
       moneyCaretAndDeletion: true,
       moneyResetAndLimits: true,

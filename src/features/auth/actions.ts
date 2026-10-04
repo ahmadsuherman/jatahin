@@ -12,7 +12,7 @@ export async function googleSignIn(form: FormData) {
   );
   if (!authIsConfigured()) redirect("/masuk?error=unavailable");
   try {
-    await signIn("google", { redirectTo: "/" });
+    await signIn("google", { redirectTo: "/beranda" });
   } catch (error) {
     if (error instanceof AuthError) redirect("/masuk?error=signin");
     throw error;

@@ -76,7 +76,7 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(origin);
+    await page.goto(`${origin}/beranda`);
     const dialog = page.getByRole("dialog");
     await dialog.waitFor();
     await page.route("**/*", async (route) => {
@@ -96,7 +96,7 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     await page.getByRole("heading", { name: "Deposit sudah masuk. Yuk, isi rencananya." }).waitFor();
     await page.screenshot({ path: "artifacts/onboarding/cycle-kosong-mobile.png", fullPage: true });
     const secondPage = await context.newPage();
-    await secondPage.goto(origin);
+    await secondPage.goto(`${origin}/beranda`);
     assert.equal(await secondPage.getByRole("dialog").count(), 0);
     await secondPage.close();
     await page.getByRole("link", { name: "Tambah rutinitas", exact: true }).first().click();
@@ -120,13 +120,13 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
       const input = document.createElement("input"); input.type = "hidden"; input.name = "userId"; input.value = value; element.append(input);
     }, other.id);
     await applyForm.getByRole("button", { name: "Terapkan ke cycle ini" }).click();
-    await applyForm.getByRole("alert").waitFor();
+    await applyForm.getByRole("alert").filter({ hasText: "userId" }).waitFor();
     assert.equal(await db.dailyTarget.count({ where: { cycleId: cycle.id } }), 0);
     await applyForm.locator('input[name="userId"]').evaluate((element) => element.remove());
-    await page.goto(origin);
+    await page.goto(`${origin}/beranda`);
     await page.getByRole("heading", { name: "Rutinitas siap. Yuk, jadikan target." }).waitFor();
     await applyForm.getByRole("button", { name: "Terapkan ke cycle ini" }).dblclick();
-    await page.waitForURL(`${origin}/`);
+    await page.waitForURL(`${origin}/beranda`);
     await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Terapkan ke cycle ini" }).count(), 0);
     assert.equal(await page.getByRole("link", { name: "Kelola rutinitas", exact: true }).count(), 1);

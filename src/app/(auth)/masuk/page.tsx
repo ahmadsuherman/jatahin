@@ -8,6 +8,7 @@ import { googleSignIn } from "@/features/auth/actions";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { KikiMascot } from "@/components/mascot/kiki-mascot";
 import { ThemeToggle } from "@/components/shell/theme-provider";
+import { PublicFooter } from "@/features/public/public-footer";
 export const metadata: Metadata = {
   title: "Masuk",
   robots: { ...privateRobots, follow: true },
@@ -19,7 +20,7 @@ export default async function Login({
   searchParams: Promise<{ error?: string }>;
 }) {
   const configured = authIsConfigured();
-  if (configured && (await auth())?.user.id) redirect("/");
+  if (configured && (await auth())?.user.id) redirect("/beranda");
   const { error } = await searchParams;
   return (
     <div className="flex min-h-dvh flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -88,18 +89,16 @@ export default async function Login({
           )}
           <p className="mt-5 text-center text-xs leading-5 text-muted">
             Catatan pribadi, tersimpan untukmu.
+            <AppLink
+              href="/kebijakan-privasi"
+              className="mt-1 block text-accent underline underline-offset-4"
+            >
+              Baca Kebijakan Privasi
+            </AppLink>
           </p>
         </section>
       </main>
-      <footer className="safe-bottom border-t border-line/10 pt-5 text-xs leading-6 text-muted">
-        Jatahin — ruang untuk hidup, sampai gajian berikutnya.
-        <AppLink
-          href="/tentang"
-          className="block text-accent underline underline-offset-4"
-        >
-          Tentang Jatahin
-        </AppLink>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

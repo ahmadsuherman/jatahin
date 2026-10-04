@@ -3,7 +3,7 @@ import Link from "@/components/ui/app-link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 const tabs: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Beranda", icon: "home" },
+  { href: "/beranda", label: "Beranda", icon: "home" },
   { href: "/hari-ini", label: "Hari Ini", icon: "check" },
   { href: "/tambah", label: "Tambah", icon: "plus" },
   { href: "/riwayat", label: "Riwayat", icon: "history" },
@@ -18,8 +18,7 @@ export function BottomNav() {
     >
       <div className="mx-auto grid max-w-app grid-cols-5">
         {tabs.map((tab) => {
-          const active =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+          const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           const add = tab.href === "/tambah";
           return (
             <Link

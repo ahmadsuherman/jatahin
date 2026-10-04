@@ -7,7 +7,7 @@ export default function NotFound() {
         Halaman ini mungkin sudah dipindahkan atau tidak tersedia.
       </p>
       <Link href="/" className="primary">
-        Kembali ke Beranda
+        Kembali ke halaman utama
       </Link>
     </main>
   );

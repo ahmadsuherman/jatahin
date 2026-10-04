@@ -19,7 +19,7 @@ export function AppShell({
         <div className="px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
           <header className="mb-7 flex items-center justify-between">
             <Link
-              href="/"
+              href="/beranda"
               aria-label={`${brand.name}, beranda`}
               className="flex items-center gap-2.5 text-ink"
             >

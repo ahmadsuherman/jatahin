@@ -28,6 +28,26 @@ export const privateRobots = {
   follow: false,
 } satisfies Metadata["robots"];
 
+export function publicPageMetadata(
+  path: string,
+  title: string,
+  description: string,
+): Metadata {
+  return {
+    title: { absolute: title },
+    description,
+    robots: { index: isPublicSite, follow: true },
+    alternates: { canonical: path },
+    openGraph: {
+      ...siteMetadata.openGraph,
+      title,
+      description,
+      url: path,
+    },
+    twitter: { ...siteMetadata.twitter, title, description },
+  };
+}
+
 export const siteMetadata: Metadata = {
   metadataBase: siteUrl,
   applicationName: "Jatahin",

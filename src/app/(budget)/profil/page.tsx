@@ -38,6 +38,14 @@ export default async function Profile() {
       </Link>
       <TutorialTrigger />
       <FeedbackForm available={feedbackIsConfigured()} />
+      <nav aria-label="Informasi Jatahin" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <Link href="/cara-pakai" className="text-accent underline underline-offset-4">
+          Cara pakai
+        </Link>
+        <Link href="/kebijakan-privasi" className="text-accent underline underline-offset-4">
+          Kebijakan Privasi
+        </Link>
+      </nav>
       <p className="text-xs leading-5 text-muted">
         Tanggal dan pergantian hari mengikuti Waktu Indonesia Barat (WIB).
       </p>

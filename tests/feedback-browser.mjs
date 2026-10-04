@@ -91,6 +91,7 @@ export async function checkFeedbackUnavailable(
         DATABASE_URL: databaseUrl,
         AUTH_SECRET: secret,
         AUTH_URL: origin,
+        SITE_URL: "",
         AUTH_GOOGLE_ID: "browser-test-only",
         AUTH_GOOGLE_SECRET: "browser-test-only",
         GOOGLE_FEEDBACK_SPREADSHEET_ID: "",
@@ -109,6 +110,13 @@ export async function checkFeedbackUnavailable(
       } catch {}
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
+    for (const path of ["/", "/cara-pakai", "/kebijakan-privasi"]) {
+      const response = await fetch(`${origin}${path}`);
+      assert.equal(response.status, 200);
+      assert.match(await response.text(), /name="robots" content="noindex, follow"/);
+    }
+    assert.doesNotMatch(await (await fetch(`${origin}/sitemap.xml`)).text(), /<loc>/);
+    assert.doesNotMatch(await (await fetch(`${origin}/robots.txt`)).text(), /Sitemap:/);
     page = await context.newPage();
     await page.goto(`${origin}/profil`);
     const section = page.getByRole("region", { name: "Masukan untuk Jatahin" });
