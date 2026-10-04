@@ -10,6 +10,12 @@ export async function checkKikiTutorial(page, db, userId) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[320, 640], [390, 844], [1440, 1000]]) {
     await page.setViewportSize({ width, height });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+    });
     const dimensions = await dialog.evaluate((element) => ({
       width: element.getBoundingClientRect().width,
       height: element.getBoundingClientRect().height,
@@ -138,6 +144,14 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     assert.equal(await page.getByRole("heading", { name: /Deposit sudah masuk|Rutinitas siap/ }).count(), 0);
     await page.getByText(/Tidak ada rutinitas yang dijadwalkan hari ini/).waitFor();
     assert.deepEqual(errors, []);
+  } catch (error) {
+    const page = context?.pages().at(-1);
+    if (page) {
+      console.error("Onboarding test URL:", page.url());
+      console.error((await page.locator("body").innerText()).slice(-3000));
+      await page.screenshot({ path: "artifacts/onboarding/browser-failure.png", fullPage: true });
+    }
+    throw error;
   } finally {
     if (context) await context.close();
     await db.extraExpense.deleteMany({ where: { cycle: { userId: { in: userIds } } } });

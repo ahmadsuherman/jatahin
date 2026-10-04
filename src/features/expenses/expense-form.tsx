@@ -52,6 +52,7 @@ function ExpenseFields({
       <div className="grid gap-5">
         <MoneyField
           label="Nominal (Rp)"
+          placeholder="100.000"
           name="amount"
           required
           min={1}

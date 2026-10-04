@@ -20,10 +20,12 @@ export function Field({
 export function SubmitButton({
   children,
   secondary = false,
+  disabled = false,
   ...props
 }: {
   children: ReactNode;
   secondary?: boolean;
+  disabled?: boolean;
   name?: string;
   value?: string;
 }) {
@@ -32,7 +34,7 @@ export function SubmitButton({
     <button
       type="submit"
       className={secondary ? "secondary" : "primary"}
-      disabled={pending}
+      disabled={pending || disabled}
       {...props}
     >
       {pending ? "Menyimpan…" : children}

@@ -336,9 +336,69 @@ async function checkMobileLayout(page) {
   );
   const start = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   await page.getByLabel("Tanggal mulai").fill(start);
-  await page.getByRole("button", { name: "Mulai cycle", exact: true }).click();
+  const confirmation = page.getByRole("checkbox", {
+    name: "Saya sudah memeriksa data dan memahami ketentuan ini.",
+    exact: true,
+  });
+  const beginCycle = page.getByRole("button", {
+    name: "Saya setuju, mulai cycle",
+    exact: true,
+  });
+  assert.equal(await confirmation.isChecked(), false);
+  assert.equal(await beginCycle.isDisabled(), true);
+  await confirmation.check();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "artifacts/phase-1/cycle-confirmation-mobile.png", fullPage: true });
+  await confirmation.uncheck();
+  assert.equal(await beginCycle.isDisabled(), true);
+  const cycleForm = page.locator("form").filter({ has: confirmation });
+  await cycleForm.evaluate((form) => {
+    form.noValidate = true;
+    form.requestSubmit();
+  });
+  await page.getByRole("alert").filter({ hasText: "Centang persetujuan" }).waitFor();
+  assert.equal(await db.cycle.count({ where: { userId } }), 0);
+  assert.equal(await deposit.inputValue(), "1.000.000");
+  assert.equal(await page.getByLabel("Tanggal mulai").inputValue(), start);
+  assert.equal(await beginCycle.isDisabled(), true);
+  await cycleForm.evaluate((form) => { form.noValidate = false; });
+  await confirmation.check();
+  assert.equal(await beginCycle.isDisabled(), false);
+  await deposit.fill("5000000");
+  assert.equal(await confirmation.isChecked(), false);
+  assert.equal(await beginCycle.isDisabled(), true);
+  await confirmation.check();
+  await deposit.focus();
+  await deposit.evaluate((element) => element.setSelectionRange(1, 1));
+  await deposit.press("Delete");
+  assert.equal(await deposit.inputValue(), "500.000");
+  assert.equal(await confirmation.isChecked(), false);
+  await deposit.fill("15000");
+  await confirmation.check();
+  await deposit.focus();
+  await deposit.evaluate((element) => element.setSelectionRange(3, 3));
+  await deposit.press("Backspace");
+  assert.equal(await deposit.inputValue(), "1.000");
+  assert.equal(await confirmation.isChecked(), false);
+  await deposit.fill("1000000");
+  await confirmation.check();
+  const end = page.getByLabel("Gajian berikutnya");
+  const previousEnd = await end.inputValue();
+  await end.fill(new Date(new Date(`${previousEnd}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10));
+  assert.equal(await confirmation.isChecked(), false);
+  assert.equal(await beginCycle.isDisabled(), true);
+  await end.fill(previousEnd);
+  await confirmation.check();
+  const earlierStart = new Date(new Date(`${start}T00:00:00Z`).getTime() - 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Tanggal mulai").fill(earlierStart);
+  assert.equal(await confirmation.isChecked(), false);
+  assert.equal(await beginCycle.isDisabled(), true);
+  await page.getByLabel("Tanggal mulai").fill(start);
+  await confirmation.check();
+  await beginCycle.dblclick();
   await page.waitForURL(`${origin}/`);
   await page.getByText("Rp 1.000.000", { exact: true }).first().waitFor();
+  assert.equal(await db.cycle.count({ where: { userId } }), 1);
   await page.goto(`${origin}/hari-ini`);
   await page
     .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
@@ -612,6 +672,9 @@ async function checkMobileLayout(page) {
       noSetupPromptOnRestDays: true,
       template: true,
       cycle: true,
+      cycleExplicitConfirmation: true,
+      cycleConsentResetOnChanges: true,
+      cycleConsentValidatedOnServer: true,
       checklist: true,
       actualEdit: true,
       extraCreateTwice: true,

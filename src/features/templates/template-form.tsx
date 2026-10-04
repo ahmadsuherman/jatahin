@@ -27,6 +27,7 @@ export function TemplateForm({ template }: { template?: TemplateView }) {
         <div className="grid gap-5">
           <MoneyField
             label="Target nominal (Rp)"
+            placeholder="20.000"
             name="plannedAmount"
             required
             min={0}

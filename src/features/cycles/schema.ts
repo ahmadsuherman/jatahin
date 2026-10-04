@@ -15,3 +15,9 @@ export const cycleSchema = z
     const days = cycleDayCount(value.startsOn, value.endsOn);
     return days >= 1 && days <= 62;
   }, "Cycle harus berlangsung 1–62 hari.");
+
+export const createCycleSchema = cycleSchema.safeExtend({
+  confirmed: z.literal("yes", {
+    error: "Centang persetujuan setelah memeriksa deposit dan tanggal cycle.",
+  }),
+});

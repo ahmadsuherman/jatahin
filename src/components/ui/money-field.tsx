@@ -19,6 +19,7 @@ interface MoneyFieldProps {
   placeholder?: string;
   hint?: string;
   className?: string;
+  onValueChange?: (digits: string) => void;
 }
 
 export function MoneyField({
@@ -30,6 +31,7 @@ export function MoneyField({
   placeholder,
   hint,
   className = "",
+  onValueChange,
 }: MoneyFieldProps) {
   const id = useId();
   const initial = defaultValue === undefined ? "" : String(defaultValue);
@@ -82,6 +84,7 @@ export function MoneyField({
     );
     validate(element, digits);
     setValue({ digits, caret });
+    if (digits !== value.digits) onValueChange?.(digits);
   }
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -97,6 +100,7 @@ export function MoneyField({
     event.preventDefault();
     validate(element, edited.digits);
     setValue(edited);
+    if (edited.digits !== value.digits) onValueChange?.(edited.digits);
   }
 
   return (

@@ -1,5 +1,5 @@
 "use server";
-import { cycleSchema } from "./schema";
+import { createCycleSchema } from "./schema";
 import { validated } from "@/lib/validation";
 import { actionError, type ActionResult } from "@/lib/action-result";
 import { actionUser } from "@/server/require-user";
@@ -12,7 +12,7 @@ export async function createCycleAction(
   form: FormData,
 ): Promise<ActionResult> {
   try {
-    const data = validated(cycleSchema, Object.fromEntries(form));
+    const data = validated(createCycleSchema, Object.fromEntries(form));
     const user = await actionUser();
     await createCycle(user.id, data);
     refreshBudget();

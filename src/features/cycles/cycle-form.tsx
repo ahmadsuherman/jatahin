@@ -5,6 +5,7 @@ import { nextPayday } from "@/domain/cycle-dates";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
+import { CycleConfirmation } from "./cycle-confirmation";
 export function CycleForm({
   today,
   payday,
@@ -18,6 +19,7 @@ export function CycleForm({
 }) {
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(nextPayday(today, payday));
+  const [confirmed, setConfirmed] = useState(false);
   return (
     <ActionForm
       serverAction={createCycleAction}
@@ -29,8 +31,9 @@ export function CycleForm({
         name="depositAmount"
         min={1}
         required
-        placeholder="Nominal rupiah"
+        placeholder="5.000.000"
         hint="Masukkan dana yang benar-benar ingin kamu gunakan. Sisa cycle sebelumnya tidak dipindahkan otomatis."
+        onValueChange={() => setConfirmed(false)}
       />
       <div className="grid gap-5">
         <Field
@@ -42,6 +45,7 @@ export function CycleForm({
           value={start}
           onChange={(event) => {
             const value = event.target.value;
+            if (value !== start) setConfirmed(false);
             setStart(value);
             if (value) {
               try {
@@ -56,7 +60,11 @@ export function CycleForm({
           name="endsOn"
           required
           value={end}
-          onChange={(event) => setEnd(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value !== end) setConfirmed(false);
+            setEnd(value);
+          }}
           hint="Tanggal ini menjadi awal cycle berikutnya."
         />
       </div>
@@ -66,8 +74,9 @@ export function CycleForm({
           : "Belum ada rutinitas. Setelah cycle dibuat, tambahkan rutinitas lalu pilih Terapkan ke cycle ini untuk membuat target mulai hari ini."}{" "}
         {templateCount > 0 && "Target yang dibuat tetap mengikuti rencana awal."}
       </div>
+      <CycleConfirmation confirmed={confirmed} onChange={setConfirmed} />
       <Feedback />
-      <SubmitButton>Mulai cycle</SubmitButton>
+      <SubmitButton disabled={!confirmed}>Saya setuju, mulai cycle</SubmitButton>
     </ActionForm>
   );
 }
