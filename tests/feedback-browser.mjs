@@ -92,6 +92,10 @@ export async function checkFeedbackUnavailable(
         AUTH_SECRET: secret,
         AUTH_URL: origin,
         SITE_URL: "",
+        VAPID_PUBLIC_KEY: "",
+        VAPID_PRIVATE_KEY: "",
+        VAPID_SUBJECT: "",
+        CRON_SECRET: "",
         AUTH_GOOGLE_ID: "browser-test-only",
         AUTH_GOOGLE_SECRET: "browser-test-only",
         GOOGLE_FEEDBACK_SPREADSHEET_ID: "",
@@ -119,6 +123,9 @@ export async function checkFeedbackUnavailable(
     assert.doesNotMatch(await (await fetch(`${origin}/robots.txt`)).text(), /Sitemap:/);
     page = await context.newPage();
     await page.goto(`${origin}/profil`);
+    const notifications = page.getByRole("region", { name: "Pengingat Kiki" });
+    await notifications.getByText("Layanan notifikasi sedang disiapkan.").waitFor();
+    assert.equal(await notifications.getByRole("switch").isDisabled(), true);
     const section = page.getByRole("region", { name: "Masukan untuk Jatahin" });
     await section
       .getByRole("status")

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { checkPublicSeo } from "./seo-browser.mjs";
+import { checkNotifications } from "./notifications-browser.mjs";
 import { PrismaClient } from "@prisma/client";
-import { randomUUID, randomBytes, generateKeyPairSync } from "node:crypto";
+import { randomUUID, randomBytes, generateKeyPairSync, createECDH } from "node:crypto";
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import {
@@ -21,6 +22,8 @@ const { chromium } = await import(
 );
 const db = new PrismaClient({ datasourceUrl: databaseUrl });
 const secret = randomBytes(48).toString("hex");
+const vapid = createECDH("prime256v1"); vapid.generateKeys();
+const cronSecret = randomBytes(32).toString("hex");
 let browser, server, userId, activePage;
 let serverLog = "";
 const feedbackCalls = { attempts: 0, authRequests: 0, rows: [] };
@@ -93,6 +96,10 @@ async function checkMobileLayout(page) {
         AUTH_GOOGLE_SECRET: "browser-test-only",
         AUTH_URL: origin,
         SITE_URL: "https://jatahin.example",
+        VAPID_PUBLIC_KEY: vapid.getPublicKey().toString("base64url"),
+        VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString("base64url"),
+        VAPID_SUBJECT: "https://jatahin.example",
+        CRON_SECRET: cronSecret,
         GOOGLE_FEEDBACK_SPREADSHEET_ID: "browser-feedback-sheet",
         GOOGLE_FEEDBACK_SHEET_NAME: "Masukan Kiki's",
         GOOGLE_SERVICE_ACCOUNT_EMAIL:
@@ -286,6 +293,7 @@ async function checkMobileLayout(page) {
     .filter({ hasText: "Tanggal gajian tersimpan" })
     .waitFor();
   await checkFeedback(page, feedbackCalls);
+  await checkNotifications(page, context, browser, { db, userId, origin, publicKey: vapid.getPublicKey().toString("base64url"), cronSecret });
   await checkFeedbackUnavailable(context, {
     databaseUrl,
     secret,
@@ -667,6 +675,13 @@ async function checkMobileLayout(page) {
       kikiOverTarget: true,
       kikiReducedMotion: true,
       kikiNoBiteOnError: true,
+      pushNotificationSettings: true,
+      pushPermissionDenied: true,
+      pushServerValidation: true,
+      pushMultiDeviceAndLogout: true,
+      cronAuthentication: true,
+      pwaManifestAndWorker: true,
+      noPrivateOfflineCache: true,
       seo: true,
       publicHomeWithoutLogin: true,
       publicGuideAndPrivacy: true,

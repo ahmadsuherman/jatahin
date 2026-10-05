@@ -15,12 +15,61 @@ model User {
   image            String?        @db.Text
   paydayDay        Int?           @db.UnsignedTinyInt
   onboardingSeenAt DateTime?      @db.DateTime(3)
+  dailyReminderEnabled Boolean    @default(false)
   createdAt        DateTime       @default(now()) @db.DateTime(3)
   updatedAt        DateTime       @updatedAt @db.DateTime(3)
   cycles           Cycle[]
   planTemplates    PlanTemplate[]
+  pushSubscriptions PushSubscription[]
 
+  @@index([dailyReminderEnabled])
   @@map("users")
+}
+
+model PushSubscription {
+  id           String         @id @default(cuid()) @db.VarChar(30)
+  userId       String         @db.VarChar(30)
+  deviceHash   String         @unique @db.Char(64)
+  endpointHash String         @unique @db.Char(64)
+  endpoint     String         @db.Text
+  p256dh       String         @db.VarChar(128)
+  auth         String         @db.VarChar(64)
+  expiresAt    DateTime?      @db.DateTime(3)
+  createdAt    DateTime       @default(now()) @db.DateTime(3)
+  updatedAt    DateTime       @updatedAt @db.DateTime(3)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries   PushDelivery[]
+
+  @@index([userId, expiresAt])
+  @@map("push_subscriptions")
+}
+
+enum PushDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model PushDelivery {
+  id             String             @id @default(cuid()) @db.VarChar(30)
+  subscriptionId String             @db.VarChar(30)
+  reminderOn     DateTime           @db.Date
+  status         PushDeliveryStatus @default(PENDING)
+  attempts       Int                @default(0) @db.UnsignedTinyInt
+  leaseUntil     DateTime?          @db.DateTime(3)
+  claimToken     String?            @db.Char(36)
+  nextAttemptAt  DateTime           @default(now()) @db.DateTime(3)
+  sentAt         DateTime?          @db.DateTime(3)
+  statusCode     Int?               @db.UnsignedSmallInt
+  createdAt      DateTime           @default(now()) @db.DateTime(3)
+  updatedAt      DateTime           @updatedAt @db.DateTime(3)
+  subscription   PushSubscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, reminderOn])
+  @@index([reminderOn, status, nextAttemptAt])
+  @@map("push_deliveries")
 }
 
 model Cycle {

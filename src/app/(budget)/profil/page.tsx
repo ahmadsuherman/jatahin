@@ -6,8 +6,16 @@ import { Icon } from "@/components/ui/icon";
 import { FeedbackForm } from "@/features/feedback/feedback-form";
 import { feedbackIsConfigured } from "@/lib/feedback-env";
 import { TutorialTrigger } from "@/features/onboarding/tutorial-trigger";
+import { NotificationSettings } from "@/features/notifications/notification-settings";
+import { configuredPush } from "@/lib/push-env";
+import { pushDeviceHash } from "@/server/notifications/device";
+import { db } from "@/server/db";
 export default async function Profile() {
   const user = await requireUser();
+  const deviceHash = await pushDeviceHash();
+  const device = deviceHash ? await db.pushSubscription.findFirst({
+    where: { userId: user.id, deviceHash }, select: { endpointHash: true },
+  }) : null;
   return (
     <div className="mx-auto max-w-xl space-y-7">
       <header>
@@ -37,6 +45,7 @@ export default async function Profile() {
         <Icon name="chevron" className="h-5 w-5" />
       </Link>
       <TutorialTrigger />
+      <NotificationSettings enabled={user.dailyReminderEnabled} endpointHash={device?.endpointHash ?? null} publicKey={configuredPush()?.publicKey ?? null} />
       <FeedbackForm available={feedbackIsConfigured()} />
       <nav aria-label="Informasi Jatahin" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <Link href="/cara-pakai" className="text-accent underline underline-offset-4">

@@ -78,7 +78,7 @@ Next.js 15 App Router, React/React DOM 19.1.9 yang dikunci untuk kompatibilitas,
 
 Design token mencakup warna semantik light/dark, font Inter, radius panel, dan shadow. Theme mengikuti preferensi sistem sampai user memilih sendiri. Layout mobile menggunakan safe-area dan mendukung keyboard. MotionConfig menghormati prefers-reduced-motion.
 
-Fase 2: dashboard target vs aktual, progress dan insight anggaran. Fase 3: manifest, service worker, ikon install, offline fallback, transisi halaman, count-up saldo, dan polish animasi. Data pribadi dan respons autentikasi tidak akan dimasukkan ke cache offline publik.
+Fase 2: dashboard target vs aktual, progress dan insight anggaran. Fondasi PWA kini mencakup manifest, ikon install, dan service worker khusus push. Fase 3 berikutnya: offline fallback publik, transisi halaman, count-up saldo, dan polish animasi. Data pribadi dan respons autentikasi tidak dimasukkan ke cache offline publik.
 
 Uji browser opsional tersedia melalui `npm run test:browser`, sesudah build. Runner memakai Playwright dari lingkungan pengujian, tanpa menambahkannya ke dependency aplikasi. Jika tidak tersedia sebagai module lokal, isi `PLAYWRIGHT_MODULE_PATH` dengan path entry module Playwright dan `BROWSER_EXECUTABLE_PATH` dengan executable Chrome/Chromium. `DATABASE_URL` wajib menunjuk `jatahku_test`; port pengujian default 3101 dapat diubah melalui `BROWSER_TEST_PORT`.
 
@@ -149,3 +149,60 @@ Private key dapat ditulis di dalam tanda kutip dengan pemisah baris literal `\n`
 Baris ditambahkan melalui [Sheets values.append](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append) dengan `valueInputOption=RAW`, sehingga pesan yang diawali `=` tetap menjadi teks. Konfirmasi sukses hanya muncul setelah Google melaporkan satu baris ditulis. Saat pengiriman gagal, draft tetap ada di form. Pengiriman tidak diulang otomatis; jika koneksi putus setelah Google menulis, hasil dapat belum diketahui dan pengiriman ulang secara manual dapat membuat baris duplikat.
 
 Unit test menguji validasi, konfigurasi, penulisan literal, konfirmasi penyimpanan, timeout, dan respons gagal tanpa membocorkan kredensial. Browser check memakai key sementara dan respons OAuth/Sheets yang disimulasikan hanya dalam proses test; menguji validasi server, autentikasi bertanda tangan, identitas sesi, draft saat gagal, pengiriman ulang, pencegahan klik ganda, dan reset form. Test tidak menulis spreadsheet sungguhan.
+
+## Push notification dan cron Hostinger
+
+Profil menyediakan **Pengingat Kiki** pukul **12.00 WIB**. Preferensi akun default nonaktif. Mengaktifkannya meminta izin browser hanya setelah pengguna menekan tombol. Izin dan langganan dibutuhkan pada setiap perangkat; pengguna yang sudah mengaktifkan di perangkat lain dapat memilih **Aktifkan di perangkat ini**. Mematikan pengingat menghapus seluruh langganan akun. **Lepaskan perangkat ini** dan logout hanya menghapus langganan perangkat tersebut. Perangkat dibatasi 10 per akun. Menghapus cookie browser tidak menghapus catatan anggaran; langganan push yang tidak lagi dapat dijangkau dibersihkan setelah penyedia memberi 404/410 atau saat tanggal kedaluwarsa lewat.
+
+Pesan hanya pengingat umum dari Kiki, tanpa saldo, email, atau rincian anggaran. Mengetuk notifikasi membuka `/hari-ini`; jika sesi habis, pengguna perlu masuk kembali. Preferensi akun berlaku lintas perangkat, tetapi izin browser tetap terpisah. Pesan yang telah diterima layanan push bisa muncul setelah logout/opt-out. Izin yang diblokir harus diubah melalui pengaturan browser/perangkat; aplikasi tidak bisa mengubah izin itu sendiri.
+
+Manifest memakai `display: standalone`, `start_url: /beranda`, dan ikon PNG 192/512. Service worker `/sw.js` hanya menangani push dan klik notifikasi; tidak memiliki fetch handler, CacheStorage, atau cache catatan pribadi. Worker disiapkan ketika Profil dibuka. Untuk iPhone/iPad, tambahkan Jatahin ke Layar Utama, buka dari ikon tersebut, masuk, lalu aktifkan pengingat. Browser yang tidak mendukung push menampilkan penjelasan. Produksi wajib HTTPS; localhost bisa digunakan untuk pengembangan.
+
+### Konfigurasi produksi
+
+1. Deploy kode dan terapkan migrasi `202610040001_push_notifications`. `npm run build:deploy` menjalankan migrasi lalu build; pilih sebagai build command di Hostinger jika tersedia. `postinstall` tetap menghasilkan Prisma Client. Jangan gunakan database pengujian untuk deployment.
+2. Isi variabel berikut pada environment Node.js di Hostinger, lalu restart/redeploy:
+
+| Variabel | Fungsi |
+| --- | --- |
+| `VAPID_PUBLIC_KEY` | Kunci publik untuk mendaftarkan browser; dikirim sebagai prop Profil agar konfigurasi runtime digunakan. |
+| `VAPID_PRIVATE_KEY` | Kunci privat pasangan VAPID; hanya dibaca server. |
+| `VAPID_SUBJECT` | URL HTTPS pengelola, misalnya `https://jatahin.com`, atau `mailto:` dengan email kontak yang nyata. |
+| `CRON_SECRET` | Secret acak minimal 32 karakter untuk autentikasi penjadwal. |
+
+Kunci VAPID dan cron lokal sudah dapat disimpan di `.env` yang tidak dicommit. Gunakan pasangan VAPID yang konsisten saat deployment dan restart; menggantinya membuat browser perlu berlangganan ulang. Untuk environment baru yang belum memiliki kunci, jalankan `npx web-push generate-vapid-keys --json`, lalu simpan hasilnya secara privat. Buat secret cron dengan `openssl rand -hex 32`. Jangan memakai Google OAuth secret sebagai VAPID atau secret cron. `SITE_URL` dan `AUTH_URL` produksi tetap `https://jatahin.com`.
+
+### Menyiapkan Cron Jobs di hPanel
+
+Cron memanggil endpoint **POST** `https://jatahin.com/api/cron/daily-reminder` dengan header `Authorization: Bearer <CRON_SECRET>`. Jangan menaruh secret di query URL. GET ditolak; request tanpa secret yang tepat menerima 401. Endpoint tidak menerima body maupun parameter waktu dari pemanggil.
+
+Agar secret tidak berada di folder publik, buat file konfigurasi curl di direktori privat akun hosting, misalnya `/home/USERNAME/private/jatahin-cron.conf`. Sesuaikan USERNAME dan lokasi berdasarkan akun Hostinger; contoh ini bukan path yang bisa disalin langsung. Beri akses file hanya untuk pemilik akun (mode 600). Isi:
+
+```text
+url = "https://jatahin.com/api/cron/daily-reminder"
+request = "POST"
+header = "Authorization: Bearer GANTI_DENGAN_CRON_SECRET"
+connect-timeout = 10
+max-time = 35
+fail
+silent
+show-error
+```
+
+Pada **Websites → Dashboard → Cron Jobs**, pilih **Custom** dengan command berikut setelah path disesuaikan:
+
+```sh
+/usr/bin/curl --config /home/USERNAME/private/jatahin-cron.conf
+```
+
+Pastikan lokasi executable curl sesuai hostingmu. Jadwal hPanel memakai UTC. Gunakan **`*/5 5 * * *`**, yaitu setiap lima menit pukul 05.00–05.55 UTC / **12.00–12.55 WIB**. Pengiriman pertama dimulai pukul 12.00; panggilan berikutnya memproses antrean tersisa dan retry. Respons HTTP 200 berisi jumlah antrean, diterima penyedia, gagal, dan langganan yang dihapus. Jika pengujian command dilakukan di luar jam 12.00–12.59 WIB, `outsideWindow: true` adalah hasil normal dan tidak mengirim pesan. Secret yang salah menghasilkan 401; pasangan VAPID belum valid menghasilkan 503. Uji command secara manual sebelum menyimpan jadwal. Lihat [panduan cron Hostinger](https://www.hostinger.com/support/1583465-how-to-set-up-a-cron-job-at-hostinger/).
+
+### Pengiriman dan batas praktis
+
+Antrean memakai constraint unik langganan + tanggal WIB, klaim atomik dengan lease 60 detik, maksimum tiga percobaan, dan jeda retry 5/10/15 menit; `Retry-After` penyedia dihormati. Job memeriksa preferensi lagi sebelum mengirim, menghapus endpoint 404/410, serta membersihkan riwayat pengiriman yang lebih lama dari tujuh hari. Satu request mengambil maksimal 100 langganan/pekerjaan, bekerja dengan lima pengiriman paralel, dan berhenti mengambil pekerjaan baru setelah 20 detik. Jika jumlah perangkat meningkat, pantau CPU, waktu respons dan kapasitas antrean; kebutuhan yang melampaui jendela satu jam memerlukan peningkatan throughput atau penjadwal lebih sering.
+
+`SENT` berarti penyedia push menerima pesan, bukan bukti perangkat menampilkan atau pengguna membacanya. TTL dibatasi sampai akhir jendela pukul 13.00 WIB. Waktu tampilan dipengaruhi koneksi, browser, dan pengaturan OS/Focus. Jika koneksi putus setelah penyedia menerima pesan, hasil bisa belum diketahui; retry dapat mengulang pesan. Tag notifikasi dan topic per tanggal membantu mengganti pesan yang sama tanpa meminta bunyi ulang, tetapi tidak menjamin pengiriman persis satu kali pada semua platform. Aktivasi ulang yang membuat langganan baru dihitung sebagai langganan baru.
+
+Endpoint browser hanya menerima HTTPS dari penyedia push yang dikenal, tanpa kredensial, port khusus, atau redirect. Semua perubahan pengaturan memakai sesi akun dan Zod; caller tidak dapat mengirim userId. Kunci dan URL langganan tidak dicatat dalam log maupun respons cron. Kebijakan Privasi sudah menjelaskan data preferensi, cookie perangkat, langganan, dan penyedia push.
+
+Test otomatis meliputi jadwal/TTL WIB, SSRF dan kunci invalid, VAPID bertanda tangan serta payload terenkripsi, izin ditolak, opt-in/out, dua perangkat, logout, idempotensi cron, recovery lease, retry terbatas, endpoint kedaluwarsa, retensi, manifest, service worker, dan tidak adanya cache data pribadi. Browser test mensimulasikan API izin/PushManager dengan fixture; registrasi service worker nyata tetap diuji. Pengiriman ke penyedia dimock agar test tidak mengirim notifikasi sungguhan. Sesudah deploy, lakukan uji perangkat Android dan iPhone/iPad yang nyata dengan mengaktifkan pengingat dan memeriksa pengiriman cron pukul 12.00 WIB.

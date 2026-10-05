@@ -127,6 +127,25 @@ export default function PrivacyPage() {
         <AppLink href="/profil" className="secondary mt-4">Buka formulir masukan di Profil</AppLink>
       </section>
       <section>
+        <h2 className="section-title text-ink">Pengingat harian dan notifikasi</h2>
+        <p className="mt-3">
+          Pengingat default nonaktif. Jika kamu mengaktifkannya dan memberikan
+          izin browser, Jatahin menyimpan preferensi akun, alamat langganan push,
+          kunci enkripsi perangkat, dan identitas perangkat melalui cookie.
+          Informasi tersebut digunakan untuk mengirim pengingat pukul 12.00 WIB
+          melalui layanan push penyedia browser, seperti Google, Mozilla, Apple,
+          atau Microsoft.
+        </p>
+        <p className="mt-3">
+          Pesan tidak memuat saldo atau rincian pengeluaran. Mematikan pengingat
+          menghapus langganan yang tersimpan untuk akunmu; logout atau melepas
+          perangkat menghapus langganan perangkat tersebut. Pesan yang sudah
+          dikirim ke layanan push mungkin masih muncul. Riwayat teknis pengiriman
+          yang lebih lama dari tujuh hari dibersihkan ketika job pengingat berjalan.
+          Data langganan kedaluwarsa juga dibersihkan oleh job tersebut.
+        </p>
+      </section>
+      <section>
         <h2 className="section-title text-ink">7. Pembaruan kebijakan</h2>
         <p className="mt-3">
           Kebijakan ini dapat diperbarui ketika layanan atau cara pemrosesan data

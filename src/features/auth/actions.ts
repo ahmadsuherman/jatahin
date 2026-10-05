@@ -2,9 +2,11 @@
 import { z } from "zod";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
-import { signIn, signOut } from "@/auth";
+import { auth, signIn, signOut } from "@/auth";
 import { authIsConfigured } from "@/lib/env";
 import { validated } from "@/lib/validation";
+import { pushDeviceHash, forgetPushDevice } from "@/server/notifications/device";
+import { detachPushDevice } from "@/server/notifications/subscriptions";
 export async function googleSignIn(form: FormData) {
   validated(
     z.object({ intent: z.literal("google") }),
@@ -23,5 +25,8 @@ export async function logout(form: FormData) {
     z.object({ intent: z.literal("logout") }),
     Object.fromEntries(form),
   );
+  const session = await auth();
+  if (session?.user.id) await detachPushDevice(session.user.id, await pushDeviceHash());
+  await forgetPushDevice();
   await signOut({ redirectTo: "/masuk" });
 }
