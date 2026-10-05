@@ -189,6 +189,7 @@ async function checkMobileLayout(page) {
     "https://jatahin.example/",
     "https://jatahin.example/cara-pakai",
     "https://jatahin.example/kebijakan-privasi",
+    "https://jatahin.example/changelog",
   ]);
   assert.match(
     await (await fetch(`${origin}/robots.txt`)).text(),
@@ -283,6 +284,14 @@ async function checkMobileLayout(page) {
     await page.locator('meta[name="robots"]').getAttribute("content"),
     /noindex/,
   );
+  await page.goto(`${origin}/profil`);
+  await page.getByLabel("Biasanya gajian tanggal berapa?").waitFor();
+  const expectedVersion = JSON.parse(fs.readFileSync("src/generated/releases.json", "utf8")).version;
+  const versionLink = page.getByRole("link", { name: expectedVersion ? new RegExp(`Jatahin ${expectedVersion.replaceAll(".", "\\.")}`) : /Jatahin · Versi pengembangan/ });
+  assert.equal(await versionLink.getAttribute("href"), "/changelog");
+  await versionLink.click();
+  await page.waitForURL(`${origin}/changelog`);
+  await page.getByRole("heading", { name: "Pembaruan Jatahin", exact: true }).waitFor();
   await page.goto(`${origin}/profil`);
   await page.getByLabel("Biasanya gajian tanggal berapa?").waitFor();
   await checkMobileLayout(page);
@@ -683,6 +692,7 @@ async function checkMobileLayout(page) {
       pwaManifestAndWorker: true,
       noPrivateOfflineCache: true,
       seo: true,
+      changelogAndProfileVersion: true,
       publicHomeWithoutLogin: true,
       publicGuideAndPrivacy: true,
       legacyAboutRedirect: true,

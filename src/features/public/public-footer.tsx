@@ -1,4 +1,5 @@
 import AppLink from "@/components/ui/app-link";
+import { VersionLink } from "@/features/changelog/version-link";
 
 export function PublicFooter() {
   return (
@@ -8,7 +9,9 @@ export function PublicFooter() {
         <AppLink href="/" className="text-accent underline underline-offset-4">Tentang Jatahin</AppLink>
         <AppLink href="/cara-pakai" className="text-accent underline underline-offset-4">Cara pakai</AppLink>
         <AppLink href="/kebijakan-privasi" className="text-accent underline underline-offset-4">Kebijakan Privasi</AppLink>
+        <AppLink href="/changelog" className="text-accent underline underline-offset-4">Pembaruan Jatahin</AppLink>
       </nav>
+      <div className="mt-3"><VersionLink /></div>
     </footer>
   );
 }

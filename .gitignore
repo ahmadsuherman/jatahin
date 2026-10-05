@@ -8,3 +8,5 @@ node_modules/
 .DS_Store
 .integration-build/
 artifacts/
+src/generated/releases.json
+src/generated/releases.json.*.tmp

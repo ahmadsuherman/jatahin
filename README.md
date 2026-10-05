@@ -4,7 +4,7 @@ Web app budgeting harian berbahasa Indonesia. Fase 1 menyediakan login Google, p
 
 ## Menjalankan aplikasi
 
-Gunakan Node.js 22 dan MySQL 8.0.16 atau lebih baru. Constraint CHECK membutuhkan versi tersebut.
+Gunakan Node.js minimal 22.14.0 (Node.js 22/24 direkomendasikan) dan MySQL 8.0.16 atau lebih baru. Persiapan rilis memakai dukungan TypeScript bawaan Node.js. Constraint CHECK membutuhkan versi tersebut.
 
 ```sh
 npm ci
@@ -90,7 +90,7 @@ Status simpan form dikelola terpisah dari transisi router agar tombol selesai se
 
 Halaman utama `/` selalu publik dan merespons HTTP 200, termasuk bagi pengguna yang sudah masuk. Dashboard dipindahkan ke `/beranda` dan tetap memerlukan autentikasi. Login serta pembuatan/penerapan cycle mengarah ke `/beranda`. Tautan lama `/tentang` memakai redirect permanen 308 ke `/`.
 
-Halaman publik terdiri dari `/` (pengenalan Jatahin), `/cara-pakai` (panduan dan pertanyaan umum), dan `/kebijakan-privasi` (pemrosesan data). Masing-masing memiliki judul, deskripsi, canonical, Open Graph, dan Twitter yang sesuai. Halaman utama menyediakan structured data WebSite dengan nama Jatahin; tidak ada rating atau ulasan buatan. `/sitemap.xml` hanya memuat tiga URL canonical tersebut ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; login dan seluruh halaman anggaran selalu noindex. Autentikasi melindungi catatan pribadi, bukan tag SEO saja.
+Halaman publik terdiri dari `/` (pengenalan Jatahin), `/cara-pakai` (panduan dan pertanyaan umum), `/kebijakan-privasi` (pemrosesan data), dan `/changelog` (versi dan pembaruan). Masing-masing memiliki judul, deskripsi, canonical, Open Graph, dan Twitter yang sesuai. Halaman utama menyediakan structured data WebSite dengan nama Jatahin; tidak ada rating atau ulasan buatan. `/sitemap.xml` memuat empat URL canonical tersebut ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; login dan seluruh halaman anggaran selalu noindex. Autentikasi melindungi catatan pribadi, bukan tag SEO saja.
 
 Untuk deployment `jatahin.com`:
 
@@ -206,3 +206,40 @@ Antrean memakai constraint unik langganan + tanggal WIB, klaim atomik dengan lea
 Endpoint browser hanya menerima HTTPS dari penyedia push yang dikenal, tanpa kredensial, port khusus, atau redirect. Semua perubahan pengaturan memakai sesi akun dan Zod; caller tidak dapat mengirim userId. Kunci dan URL langganan tidak dicatat dalam log maupun respons cron. Kebijakan Privasi sudah menjelaskan data preferensi, cookie perangkat, langganan, dan penyedia push.
 
 Test otomatis meliputi jadwal/TTL WIB, SSRF dan kunci invalid, VAPID bertanda tangan serta payload terenkripsi, izin ditolak, opt-in/out, dua perangkat, logout, idempotensi cron, recovery lease, retry terbatas, endpoint kedaluwarsa, retensi, manifest, service worker, dan tidak adanya cache data pribadi. Browser test mensimulasikan API izin/PushManager dengan fixture; registrasi service worker nyata tetap diuji. Pengiriman ke penyedia dimock agar test tidak mengirim notifikasi sungguhan. Sesudah deploy, lakukan uji perangkat Android dan iPhone/iPad yang nyata dengan mengaktifkan pengingat dan memeriksa pengiriman cron pukul 12.00 WIB.
+
+## Versi aplikasi dan changelog
+
+`/changelog` adalah halaman publik yang menampilkan versi terpasang dan catatan pembaruan dari GitHub Releases. Profil dan footer publik menyediakan tautan versi. Tag stabil memakai format `vMAJOR.MINOR.PATCH`, misalnya `v1.0.0`, `v1.0.1`, dan `v1.1.0`. `package.json.version` adalah metadata paket, bukan sumber nomor versi yang ditampilkan ke pengguna.
+
+`npm run dev` membuat snapshot pengembangan tanpa menghubungi GitHub. Instalasi baru menginisialisasi snapshot tersebut melalui `postinstall`. `npm run build` menjalankan `release:prepare` sebelum Next.js; `build:deploy` tetap menerapkan migrasi kemudian menjalankan build yang sama. Informasi versi disimpan pada `src/generated/releases.json`, diabaikan Git dan disertakan dalam hasil build. Jangan mengedit file ini secara manual. Untuk menjalankan typecheck sebelum dev/build pada checkout baru yang diinstal dengan `--ignore-scripts`, jalankan `node --experimental-strip-types scripts/prepare-release.mjs --initialize` terlebih dahulu.
+
+### Environment rilis
+
+| Variabel | Fungsi |
+| --- | --- |
+| `GITHUB_REPOSITORY` | Repo sumber tag dan catatan, misalnya `ahmadsuherman/jatahin`. Bisa dideteksi dari origin Git bila tersedia. |
+| `GITHUB_TOKEN` | Untuk repo privat: fine-grained personal access token dengan akses hanya repo Jatahin dan permission **Contents: Read-only**. Tidak perlu prefix `NEXT_PUBLIC_`. |
+| `APP_RELEASE_TAG` | Tag yang benar-benar dideploy, misalnya `v1.0.0`. Wajib untuk arsip Hostinger tanpa metadata Git. |
+| `APP_RELEASE_COMMIT` | Opsional: SHA lengkap commit rilis. Diverifikasi terhadap tag dan terhadap checkout Git bila tersedia. |
+
+Token dibaca hanya oleh proses persiapan build. Snapshot tidak memuat token, identitas penulis, URL repo privat, atau metadata akun GitHub. Catatan GitHub Release yang dipilih akan ditampilkan secara publik di Jatahin: tulis catatan yang memang ditujukan kepada pengguna. Draft, prerelease, tag non-SemVer, versi yang lebih baru dari build, dan rilis yang tidak berada pada riwayat commit build tidak ditampilkan. Format catatan yang didukung: judul Markdown, daftar berpoin/bernomor, dan paragraf. HTML selalu menjadi teks, bukan dijalankan; pemformatan inline Markdown dan tautan ditampilkan sebagai teks.
+
+Dengan metadata Git, tag harus menunjuk HEAD dan checkout harus bersih. Jika metadata Git tidak tersedia, skrip memeriksa file aplikasi, aset publik, Prisma, scripts, package/lockfile, dan konfigurasi terhadap blob commit tag di GitHub. Karena itu menaruh tag terbaru pada source arsip lama ditolak. File hasil build, `.env`, test, dan dokumentasi tidak digunakan untuk verifikasi source. Perubahan source selama packaging harus disertai commit/tag yang sesuai. API GitHub diberi timeout dan tidak mengikuti redirect dengan token. Gagal autentikasi/API atau ketidakcocokan tag menggagalkan build rilis, sehingga metadata lama tidak diam-diam dipakai sebagai versi baru. Halaman deployment yang sudah berjalan tidak bergantung pada API GitHub saat dibuka pengguna.
+
+### Menerbitkan rilis pertama v1.0.0
+
+1. Setelah perubahan selesai ditinjau, commit semua file aplikasi dan pastikan checkout bersih. Jangan commit `.env` atau snapshot generated.
+2. Untuk deployment pertama, nonaktifkan auto-deploy sementara bila build branch berjalan sebelum tag/catatan rilis selesai dibuat. Push commit ke GitHub, buat tag `v1.0.0` pada commit tersebut, lalu push tag. Jangan memberi tag pada commit lama yang belum mengandung fitur ini.
+3. Buat **GitHub Release** memakai tag `v1.0.0`, judul `Jatahin v1.0.0 — Budget harian, ditemani Kiki`, dan isi dari `releases/v1.0.0.md`. Publikasikan sebagai rilis stabil. File Markdown tersebut adalah draf catatan, bukan catatan produksi yang dipaksakan sebelum tag ada.
+4. Pasang `GITHUB_REPOSITORY`, token baca repo privat, `APP_RELEASE_TAG=v1.0.0`, dan bila digunakan `APP_RELEASE_COMMIT` di environment build Hostinger. Deployment harus memakai commit yang ditunjuk tag. Gunakan `npm run build:deploy` bila migrasi perlu dijalankan.
+5. Jalankan/redeploy setelah tag dan Release tersedia. Periksa `/changelog`, tautan versi Profil, footer publik, dan `/sitemap.xml`.
+
+Contoh perintah setelah kode sudah dicommit dan ditinjau:
+
+```sh
+git tag -a v1.0.0 -m 'Jatahin v1.0.0'
+git push origin v1.0.0
+git rev-parse 'v1.0.0^{commit}'
+```
+
+Untuk pembaruan berikutnya, pilih `v1.0.1` bagi perbaikan atau `v1.1.0` bagi fitur baru, publish catatannya, ubah `APP_RELEASE_TAG` (dan SHA jika diisi), lalu deploy commit tersebut. Jangan memindahkan tag rilis yang sudah dipakai. Membuat tag/Release atau mengedit catatannya tidak mengubah deployment yang sedang berjalan; build ulang diperlukan agar snapshot diperbarui. Tag tanpa catatan Release tetap menampilkan nomor yang benar dengan pesan bahwa catatan belum tersedia; tanggal rilis tidak direka-reka. Build lokal yang belum bertag menampilkan **Versi pengembangan**. Build untuk `SITE_URL` publik memerlukan rilis yang valid.

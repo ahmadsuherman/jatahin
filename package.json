@@ -5,17 +5,21 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "build:deploy": "prisma migrate deploy && next build",
+    "build:deploy": "npm run db:migrate && npm run build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js",
+    "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js && node --experimental-strip-types --test tests/release-build.test.mjs",
     "test:integration": "tsc -p tests/integration/tsconfig.json && node --test .integration-build/tests/integration/*.test.js",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
-    "postinstall": "prisma generate",
-    "test:browser": "node tests/browser-check.mjs"
+    "postinstall": "prisma generate && node --experimental-strip-types scripts/prepare-release.mjs --initialize",
+    "test:browser": "node tests/browser-check.mjs",
+    "predev": "node --experimental-strip-types scripts/prepare-release.mjs --development",
+    "release:prepare": "node --experimental-strip-types scripts/prepare-release.mjs",
+    "prebuild": "npm run release:prepare",
+    "test:changelog:browser": "node tests/changelog-browser.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -51,5 +55,8 @@
     "@prisma/config": {
       "deepmerge-ts": "^8.0.0"
     }
+  },
+  "engines": {
+    "node": ">=22.14.0"
   }
 }

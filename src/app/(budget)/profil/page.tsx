@@ -10,6 +10,7 @@ import { NotificationSettings } from "@/features/notifications/notification-sett
 import { configuredPush } from "@/lib/push-env";
 import { pushDeviceHash } from "@/server/notifications/device";
 import { db } from "@/server/db";
+import { VersionLink } from "@/features/changelog/version-link";
 export default async function Profile() {
   const user = await requireUser();
   const deviceHash = await pushDeviceHash();
@@ -55,6 +56,7 @@ export default async function Profile() {
           Kebijakan Privasi
         </Link>
       </nav>
+      <VersionLink />
       <p className="text-xs leading-5 text-muted">
         Tanggal dan pergantian hari mengikuti Waktu Indonesia Barat (WIB).
       </p>
