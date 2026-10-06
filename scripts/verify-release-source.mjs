@@ -28,11 +28,15 @@ export async function verifyArchive(client, commit, cwd) {
   const expected = tree.filter((entry) => entry.type === "blob" && isReleaseSource(entry.path));
   const actual = sourceFiles(cwd);
   const expectedNames = expected.map((entry) => entry.path).sort();
-  if (JSON.stringify(expectedNames) !== JSON.stringify(actual))
-    throw new Error("File source arsip berbeda dari tag GitHub. Deploy source commit tag tersebut.");
+  if (JSON.stringify(expectedNames) !== JSON.stringify(actual)) {
+    const expectedSet = new Set(expectedNames), actualSet = new Set(actual);
+    const added = actual.filter((path) => !expectedSet.has(path)).slice(0, 10);
+    const removed = expectedNames.filter((path) => !actualSet.has(path)).slice(0, 10);
+    throw new Error(`File source berbeda dari tag GitHub. Ditambahkan: ${JSON.stringify(added)}. Dihapus: ${JSON.stringify(removed)}. Deploy source commit tag tersebut.`);
+  }
   for (const entry of expected) {
     const file = join(cwd, entry.path);
     if (lstatSync(file).isSymbolicLink() || blobHash(readFileSync(file)) !== entry.sha)
-      throw new Error("Isi source arsip berbeda dari tag GitHub. Deploy source commit tag tersebut.");
+      throw new Error(`Isi source berbeda dari tag GitHub: ${JSON.stringify(entry.path)}. Deploy source commit tag tersebut.`);
   }
 }

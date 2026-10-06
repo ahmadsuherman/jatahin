@@ -37,11 +37,12 @@ export async function prepareSnapshot({ env, checkout, development = false, clie
   if (configuredTag && !releaseTagSchema.safeParse(configuredTag).success)
     throw new Error("APP_RELEASE_TAG harus berupa tag stabil seperti v1.0.0.");
   const candidates = [...checkout.tags].sort((a, b) => compareReleaseTags(b, a));
-  if (!configuredTag && (checkout.dirty || (!checkout.commit && !env.APP_RELEASE_COMMIT))) {
+  if (!configuredTag && !checkout.commit && !env.APP_RELEASE_COMMIT) {
     if (publicBuild(env))
-      throw new Error("Build publik memerlukan checkout bersih bertag atau APP_RELEASE_TAG dari rilis yang dideploy.");
+      throw new Error("Build publik memerlukan commit Git atau APP_RELEASE_TAG dari rilis yang dideploy.");
     return developmentSnapshot(checkout.commit);
   }
+  if (!configuredTag && checkout.dirty && !publicBuild(env)) return developmentSnapshot(checkout.commit);
   const repository = repositorySchema.safeParse(env.GITHUB_REPOSITORY?.trim() || checkout.repository);
   const selectedTag = configuredTag || candidates[0];
   if (!selectedTag && !env.GITHUB_TOKEN && !publicBuild(env)) return developmentSnapshot(checkout.commit);
@@ -62,8 +63,7 @@ export async function prepareSnapshot({ env, checkout, development = false, clie
   }
   if (expectedCommit && selected.commit.sha !== expectedCommit)
     throw new Error("Tag GitHub tidak menunjuk commit build. Deploy commit tag tersebut atau koreksi APP_RELEASE_TAG.");
-  if (checkout.dirty) throw new Error("Build rilis memerlukan checkout bersih. Commit perubahan sebelum memberi tag.");
-  if (!checkout.commit) await archiveVerifier(client, selected.commit.sha, cwd);
+  if (checkout.dirty || !checkout.commit) await archiveVerifier(client, selected.commit.sha, cwd);
   const published = await client.releases();
   const releases = [];
   for (const tag of tags.filter((tag) => compareReleaseTags(tag.name, selected.name) <= 0)) {

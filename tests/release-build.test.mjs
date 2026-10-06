@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -60,12 +60,11 @@ test("arsip tanpa Git harus cocok dengan blob source tag, bukan hanya nomor vers
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
-test("tag hilang, tag commit lain, prerelease dan checkout kotor menolak build rilis", async () => {
+test("tag hilang, tag commit lain dan prerelease menolak build rilis", async () => {
   for (const [env, info, tags, expected] of [
     [{ APP_RELEASE_TAG: "v9.0.0" }, checkout, [tag("v1.0.0")], /belum ditemukan/],
     [{ APP_RELEASE_TAG: "v1.0.0" }, checkout, [tag("v1.0.0", older)], /commit build/],
     [{ APP_RELEASE_TAG: "v1.0.0-rc.1" }, checkout, [], /stabil/],
-    [{ APP_RELEASE_TAG: "v1.0.0" }, { ...checkout, dirty: true }, [tag("v1.0.0")], /checkout bersih/],
   ]) await assert.rejects(prepareSnapshot({ env, checkout: info, clientFactory: () => fixtureClient(tags) }), expected);
 });
 
@@ -74,8 +73,48 @@ test("development tidak menghubungi GitHub dan tidak mengarang versi", async () 
   assert.equal((await prepareSnapshot({ env: {}, checkout, development: true, clientFactory })).version, null);
   assert.equal((await prepareSnapshot({ env: {}, checkout: { ...checkout, dirty: true }, clientFactory })).version, null);
   assert.equal((await prepareSnapshot({ env: { SITE_URL: "http://localhost:3000" }, checkout: { ...checkout, tags: [] }, clientFactory })).version, null);
-  await assert.rejects(prepareSnapshot({ env: { SITE_URL: "https://jatahin.example" }, checkout: { ...checkout, dirty: true }, clientFactory }), /Build publik/);
+  await assert.rejects(prepareSnapshot({ env: { SITE_URL: "https://jatahin.example" }, checkout: { ...checkout, commit: null }, clientFactory }), /Build publik/);
   await assert.rejects(prepareSnapshot({ env: { SITE_URL: "https://jatahin.example" }, checkout: { ...checkout, tags: [] }, clientFactory: () => fixtureClient([]) }), /Tag rilis/);
+});
+
+test("checkout hosting yang kotor tetap menerima source asli dan menolak source berubah", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "jatahin-hosting-checkout-"));
+  try {
+    writeFileSync(join(directory, "package.json"), '{"name":"test-only"}');
+    writeFileSync(join(directory, "README.md"), "Panduan sebelum deployment");
+    const tree = [{ path: "package.json", type: "blob", sha: blobHash(readFileSync(join(directory, "package.json"))) }];
+    const git = (args) => execFileSync("git", args, { cwd: directory, stdio: "ignore" });
+    git(["init"]); git(["add", "."]);
+    git(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "test fixture"]);
+    const commit = checkoutInfo(directory).commit;
+    const clientFactory = () => ({ ...fixtureClient([tag("v1.0.0", commit)]), sourceTree: async () => tree });
+    writeFileSync(join(directory, "hosting-build.log"), "Generated deployment file");
+    writeFileSync(join(directory, "README.md"), "Panduan diubah saat deployment");
+    mkdirSync(join(directory, "src", "generated"), { recursive: true });
+    writeFileSync(join(directory, "src", "generated", "releases.json"), "{}");
+    const env = { SITE_URL: "https://jatahin.example", GITHUB_REPOSITORY: "test-owner/jatahin" };
+    const info = checkoutInfo(directory);
+    assert.equal(info.dirty, true);
+    const snapshot = await prepareSnapshot({ env, checkout: info, clientFactory, cwd: directory });
+    assert.equal(snapshot.version, "v1.0.0");
+    assert.equal(snapshot.commit, commit);
+    assert.equal((await prepareSnapshot({ env: { ...env, APP_RELEASE_TAG: "v1.0.0" }, checkout: info, clientFactory, cwd: directory })).version, "v1.0.0");
+    writeFileSync(join(directory, "package.json"), '{"name":"changed"}');
+    await assert.rejects(prepareSnapshot({ env, checkout: info, clientFactory, cwd: directory }), /Isi source.*package\.json/);
+    writeFileSync(join(directory, "package.json"), '{"name":"test-only"}');
+    writeFileSync(join(directory, "src", "uncommitted.ts"), 'export const value = "changed";');
+    await assert.rejects(prepareSnapshot({ env, checkout: info, clientFactory, cwd: directory }), /Ditambahkan:.*src\/uncommitted\.ts/);
+    rmSync(join(directory, "src", "uncommitted.ts"));
+    rmSync(join(directory, "package.json"));
+    await assert.rejects(prepareSnapshot({ env, checkout: info, clientFactory, cwd: directory }), /Dihapus:.*package\.json/);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("checkout kotor membatalkan build bila verifikasi source GitHub gagal", async () => {
+  await assert.rejects(prepareSnapshot({
+    env: { APP_RELEASE_TAG: "v1.0.0" }, checkout: { ...checkout, dirty: true },
+    clientFactory: () => ({ ...fixtureClient(), sourceTree: async () => { throw new Error("GitHub tidak dapat dihubungi."); } }),
+  }), /GitHub tidak dapat dihubungi/);
 });
 
 test("tag tanpa GitHub Release tetap benar dengan catatan dan tanggal kosong", async () => {
