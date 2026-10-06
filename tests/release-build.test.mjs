@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { prepareSnapshot, writeSnapshot, checkoutInfo } from "../scripts/prepare-release.mjs";
 import { githubClient } from "../scripts/github-releases.mjs";
 import { sourceFiles, blobHash, verifyArchive } from "../scripts/verify-release-source.mjs";
+import "./hostinger-release.test.mjs";
 
 const sha = "a".repeat(40), older = "b".repeat(40), unrelated = "c".repeat(40);
 const tag = (name, commit = sha) => ({ name, commit: { sha: commit } });
