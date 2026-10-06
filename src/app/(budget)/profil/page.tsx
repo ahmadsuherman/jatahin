@@ -38,9 +38,9 @@ export default async function Profile() {
         className="flex items-center justify-between gap-3 rounded-2xl border border-line/10 bg-surface/40 p-5"
       >
         <span>
-          <span className="block font-semibold">Template rutinitas</span>
+          <span className="block font-semibold">Pengeluaran rutin</span>
           <span className="mt-1 block text-sm text-muted">
-            Nama, nominal, dan hari aktif
+            Biaya per hari dan pilihan hari pengeluaran
           </span>
         </span>
         <Icon name="chevron" className="h-5 w-5" />

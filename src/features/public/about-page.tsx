@@ -1,0 +1,51 @@
+import AppLink from "@/components/ui/app-link";
+import { KikiMotionArtwork } from "@/components/mascot/kiki-motion-artwork";
+import { BudgetFormulas } from "./budget-formulas";
+
+export function AboutPage() {
+  return (
+    <>
+      <header>
+        <p className="eyebrow">Kenalan dengan Jatahin</p>
+        <h1 className="page-title mt-4">Tentang Jatahin</h1>
+        <p className="mt-4 text-sm leading-7 text-muted">
+          Jatahin membantu kamu mengatur pengeluaran sehari-hari dari gajian ke gajian. Kamu menentukan dana yang tersedia, menyusun kebutuhan rutin, lalu mencatat yang benar-benar dibayar.
+        </p>
+      </header>
+      <section aria-labelledby="periode-jatah" className="mt-8 border-t border-line/15 pt-6">
+        <h2 id="periode-jatah" className="text-xl font-semibold tracking-tight">Satu periode, satu rencana</h2>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Periode jatah dimulai dari tanggal yang kamu pilih sampai sehari sebelum gajian berikutnya. Saldo awal adalah dana yang kamu siapkan untuk periode tersebut. Tanggal gajian di Profil membantu mengisi perkiraan tanggal berikutnya.
+        </p>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Pengeluaran rutin berisi anggaran untuk satu hari dan pilihan hari pengeluarannya. Jatahin membuat daftar harian untuk tanggal yang sesuai. Jika periode masih kosong, kamu bisa menambahkan pengeluaran rutin lalu menerapkannya mulai hari ini.
+        </p>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Saldo awal dan tanggal periode tidak bisa diedit setelah disimpan. Perubahan pengeluaran rutin dipakai pada daftar harian yang dibuat berikutnya. Pembayaran, nominal aktual, dan pengeluaran tambahan tetap bisa dikoreksi.
+        </p>
+      </section>
+      <section aria-labelledby="teman-harian" className="mt-7 flex items-start gap-4">
+        <KikiMotionArtwork pose="ready" className="h-24 w-24 shrink-0" />
+        <div>
+          <h2 id="teman-harian" className="text-lg font-semibold">Ditemani Kiki</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Kiki makan satu suap saat kamu mencentang pembayaran. Jika pengeluaran hari itu melewati anggaran, Kiki memegang perut sebagai pengingat untuk mengecek catatanmu.
+          </p>
+        </div>
+      </section>
+      <BudgetFormulas />
+      <section aria-labelledby="data-catatan" className="mt-8 border-t border-line/15 pt-6">
+        <h2 id="data-catatan" className="text-xl font-semibold tracking-tight">Catatanmu, kendalimu</h2>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Semua nominal dicatat manual dalam rupiah. Jatahin tidak mengambil saldo rekening atau melakukan transfer uang. Kamu masuk dengan Google dan bisa meninjau catatan lewat Riwayat.
+        </p>
+        <AppLink href="/kebijakan-privasi" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">Baca Kebijakan Privasi</AppLink>
+      </section>
+      <AppLink href="/masuk" className="primary mt-7 w-full">Mulai mengatur jatah</AppLink>
+      <div className="mt-4 flex flex-wrap justify-between gap-3 text-sm">
+        <AppLink href="/" className="inline-flex min-h-11 items-center text-accent">Kembali ke homepage</AppLink>
+        <AppLink href="/cara-pakai" className="inline-flex min-h-11 items-center text-accent">Lihat panduan langkah demi langkah</AppLink>
+      </div>
+    </>
+  );
+}

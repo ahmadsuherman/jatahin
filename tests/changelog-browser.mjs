@@ -75,7 +75,7 @@ try {
   await page.getByRole("button", { name: /Gunakan tema gelap/ }).click();
   await page.screenshot({ path: join(root, "artifacts/changelog/release-dark.png"), fullPage: true });
   await page.goto(`${origin}/`);
-  await page.getByRole("link", { name: "Pembaruan Jatahin", exact: true }).click();
+  await page.getByRole("link", { name: /Jatahin v1\.0\.0/ }).click();
   await page.waitForURL(`${origin}/changelog`);
   assert.equal(new URL(page.url()).pathname, "/changelog");
   assert.match(await page.getByRole("link", { name: /Jatahin v1.0.0/ }).textContent(), /v1.0.0/);

@@ -40,7 +40,7 @@ export default async function Login({
             <span className="text-accent">Besok tetap aman.</span>
           </h1>
           <p className="mt-4 text-sm leading-6 text-muted">
-            Dari gajian ke gajian, beri setiap rupiah tempatnya. Atur rutinitas,
+            Dari gajian ke gajian, beri setiap rupiah tempatnya. Atur pengeluaran rutin,
             catat yang terpakai, dan tahu kapan masih ada ruang.
           </p>
         </section>

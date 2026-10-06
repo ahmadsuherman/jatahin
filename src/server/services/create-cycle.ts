@@ -9,7 +9,7 @@ export async function createCycle(
   data: z.infer<typeof cycleSchema>,
 ) {
   if (data.startsOn > todayKey())
-    throw new InputError("Cycle baru bisa dimulai hari ini atau sebelumnya.");
+    throw new InputError("Periode jatah baru bisa dimulai hari ini atau sebelumnya.");
   return userTransaction(userId, async (tx) => {
     const duplicate = await tx.cycle.findUnique({
       where: { userId_requestKey: { userId, requestKey: data.requestKey } },
@@ -21,7 +21,7 @@ export async function createCycle(
         duplicate.depositAmount !== data.depositAmount
       ) {
         throw new InputError(
-          "Permintaan ini sudah digunakan. Muat ulang halaman untuk membuat cycle baru.",
+          "Permintaan ini sudah digunakan. Muat ulang halaman untuk membuat periode jatah baru.",
         );
       }
       return duplicate;
@@ -36,11 +36,11 @@ export async function createCycle(
     });
     if (overlap)
       throw new InputError(
-        "Tanggal ini bertumpuk dengan cycle yang sudah ada.",
+        "Tanggal ini bertumpuk dengan periode jatah yang sudah ada.",
       );
     const templates = await tx.planTemplate.findMany({
       where: { userId, archivedAt: null },
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     });
     const targets = generateDailyTargets(data.startsOn, data.endsOn, templates);
     const cycle = await tx.cycle.create({

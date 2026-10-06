@@ -13,10 +13,10 @@ export function generateRemainingTargets(
 ) {
   parseDay(today);
   const days = cycleDayCount(startsOn, endsOn);
-  if (days < 1 || days > 62) throw new Error("Cycle harus berlangsung 1–62 hari.");
+  if (days < 1 || days > 62) throw new Error("Periode jatah harus berlangsung 1–62 hari.");
   if (today < startsOn || today >= endsOn)
     throw new Error(
-      "Rutinitas hanya bisa diterapkan ke cycle yang sedang berjalan.",
+      "Pengeluaran rutin hanya bisa diterapkan ke periode jatah yang sedang berjalan.",
     );
   return generateDailyTargets(today, endsOn, templates);
 }

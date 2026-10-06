@@ -1,5 +1,6 @@
 "use server";
-import { templateSchema } from "./schema";
+import { templateSchema, reorderTemplatesSchema } from "./schema";
+import { reorderTemplates } from "@/server/services/reorder-templates";
 import { validated, idSchema } from "@/lib/validation";
 import {
   actionError,
@@ -26,20 +27,25 @@ export async function saveTemplateAction(
         name: data.name,
         plannedAmount: data.plannedAmount,
         activeDaysMask: data.days.reduce((mask, day) => mask | Number(day), 0),
-        sortOrder: data.sortOrder,
       };
       if (data.id) {
         const result = await tx.planTemplate.updateMany({
           where: { id: data.id, userId: user.id, archivedAt: null },
           data: fields,
         });
-        if (!result.count) throw new InputError("Template tidak ditemukan.");
+        if (!result.count) throw new InputError("Pengeluaran rutin tidak ditemukan.");
       } else {
         const count = await tx.planTemplate.count({
           where: { userId: user.id, archivedAt: null },
         });
-        if (count >= 100) throw new InputError("Maksimal 100 template aktif.");
-        await tx.planTemplate.create({ data: { ...fields, userId: user.id } });
+        if (count >= 100) throw new InputError("Maksimal 100 pengeluaran rutin aktif.");
+        const last = await tx.planTemplate.aggregate({
+          where: { userId: user.id, archivedAt: null },
+          _max: { sortOrder: true },
+        });
+        await tx.planTemplate.create({
+          data: { ...fields, userId: user.id, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+        });
       }
     });
     refreshTemplates();
@@ -56,9 +62,27 @@ export async function saveTemplateAction(
     return {
       status: "success",
       message: emptyCycle
-        ? "Rutinitas tersimpan. Tambahkan kebutuhan lainnya, lalu pilih Terapkan ke cycle ini."
-        : "Template tersimpan. Berlaku mulai cycle berikutnya.",
+        ? "Pengeluaran rutin tersimpan. Tambahkan kebutuhan lainnya, lalu pilih Terapkan ke periode jatah ini."
+        : "Pengeluaran rutin tersimpan. Dipakai saat daftar harian berikutnya dibuat.",
     };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function reorderTemplatesAction(
+  _previous: ActionResult,
+  form: FormData,
+): Promise<ActionResult> {
+  try {
+    const data = validated(reorderTemplatesSchema, {
+      ...Object.fromEntries(form),
+      ids: form.getAll("ids"),
+    });
+    const user = await actionUser();
+    await reorderTemplates(user.id, data.ids);
+    refreshTemplates();
+    return { status: "success", message: "Urutan pengeluaran tersimpan." };
   } catch (error) {
     return actionError(error);
   }
@@ -75,12 +99,12 @@ export async function archiveTemplateAction(
         where: { id, userId: user.id, archivedAt: null },
         data: { archivedAt: new Date() },
       });
-      if (!result.count) throw new InputError("Template tidak ditemukan.");
+      if (!result.count) throw new InputError("Pengeluaran rutin tidak ditemukan.");
     });
     refreshTemplates();
     return {
       status: "success",
-      message: "Template diarsipkan. Target yang sudah dibuat tetap tersedia.",
+      message: "Pengeluaran rutin diarsipkan. Target yang sudah dibuat tetap tersedia.",
     };
   } catch (error) {
     return actionError(error);

@@ -7,13 +7,14 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { initialResult, type ActionResult } from "@/lib/action-result";
+import { useFormValidity, type FormValidator } from "@/lib/use-form-validity";
 type ServerAction = (
   previous: ActionResult,
   form: FormData,
 ) => Promise<ActionResult>;
-const FormContext = createContext({ result: initialResult, pending: false });
+const FormContext = createContext({ result: initialResult, pending: false, valid: false });
 export function useActionForm() {
   return useContext(FormContext);
 }
@@ -22,16 +23,20 @@ export function ActionForm({
   children,
   className,
   onSuccess,
+  validate,
 }: {
   serverAction: ServerAction;
   children: ReactNode;
   className?: string;
   onSuccess?: (form: FormData) => void;
+  validate?: FormValidator;
 }) {
+  const { form: formRef, valid } = useFormValidity(validate);
   const [result, setResult] = useState(initialResult);
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
   const router = useRouter();
+  const pathname = usePathname();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
@@ -45,7 +50,7 @@ export function ActionForm({
       if (next.status === "success") {
         onSuccess?.(data);
         form.reset();
-        if (next.redirectTo) router.push(next.redirectTo);
+        if (next.redirectTo && next.redirectTo !== pathname) router.push(next.redirectTo);
         else router.refresh();
       }
     } catch {
@@ -59,8 +64,8 @@ export function ActionForm({
     }
   }
   return (
-    <FormContext.Provider value={{ result, pending }}>
-      <form onSubmit={submit} className={className} aria-busy={pending}>
+    <FormContext.Provider value={{ result, pending, valid }}>
+      <form ref={formRef} onSubmit={submit} className={className} aria-busy={pending}>
         {children}
       </form>
     </FormContext.Provider>

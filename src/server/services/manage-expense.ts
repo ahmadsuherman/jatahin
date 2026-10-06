@@ -14,7 +14,7 @@ export async function saveExpense(
     const cycle = await tx.cycle.findFirst({
       where: { id: data.cycleId, userId },
     });
-    if (!cycle) throw new InputError("Cycle tidak ditemukan.");
+    if (!cycle) throw new InputError("Periode jatah tidak ditemukan.");
     const spentOn = parseDay(data.spentOn);
     if (
       spentOn < cycle.startsOn ||
@@ -22,7 +22,7 @@ export async function saveExpense(
       data.spentOn > todayKey()
     ) {
       throw new InputError(
-        "Tanggal pengeluaran harus berada dalam cycle dan tidak melewati hari ini.",
+        "Tanggal pengeluaran harus berada dalam periode jatah dan tidak melewati hari ini.",
       );
     }
     const fields = {

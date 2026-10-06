@@ -16,7 +16,7 @@ export function AppShell({
   return (
     <KikiProvider>
       <OnboardingProvider initialOpen={initialTutorialOpen}>
-        <div className="px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <div className="px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
           <header className="mb-7 flex items-center justify-between">
             <Link
               href="/beranda"

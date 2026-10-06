@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-ink">Catatan anggaran:</strong> tanggal gajian,
-            deposit dan tanggal cycle, nama rutinitas, hari aktif, nominal target
+            saldo awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari, nominal rencana
             dan aktual, status pembayaran, serta tanggal, nominal, dan catatan
             pengeluaran tambahan yang kamu input.
           </li>
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
         <h2 className="section-title text-ink">5. Penyimpanan data</h2>
         <p className="mt-3">
           Data akun dan anggaran disimpan untuk menyediakan akses dan riwayat
-          penggunaan. Berakhirnya cycle atau keluar dari akun tidak menghapus
+          penggunaan. Berakhirnya periode jatah atau keluar dari akun tidak menghapus
           catatan. Saat ini belum tersedia penghapusan akun mandiri atau
           penghapusan catatan otomatis berdasarkan usia data.
         </p>
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
         <h2 className="section-title text-ink">6. Pilihan dan permintaan terkait data</h2>
         <p className="mt-3">
           Kamu bisa mengoreksi preferensi, pembayaran, dan pengeluaran tambahan
-          melalui aplikasi. Deposit dan tanggal cycle yang telah disimpan tidak
+          melalui aplikasi. Saldo awal dan tanggal periode jatah yang telah disimpan tidak
           dapat diedit melalui form. Untuk meminta akses, koreksi lain, atau
           penghapusan data, hubungi Pengelola Jatahin melalui formulir
           Masukan untuk Jatahin di Profil dan pilih Masukan lainnya.

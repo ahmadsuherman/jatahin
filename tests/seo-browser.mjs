@@ -5,6 +5,7 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
   fs.mkdirSync("artifacts/seo", { recursive: true });
   const routes = [
     ["/", /Jatahin\./, "halaman-utama"],
+    ["/tentang", "Tentang Jatahin", "tentang"],
     ["/cara-pakai", "Cara pakai Jatahin", "cara-pakai"],
     ["/kebijakan-privasi", "Kebijakan Privasi Jatahin", "kebijakan-privasi"],
     ["/changelog", "Pembaruan Jatahin", "changelog"],
@@ -33,6 +34,32 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
     assert.equal(await page.getByRole("navigation", { name: "Navigasi utama" }).count(), 0);
     await checkMobileLayout(page);
     if (path === "/") {
+      assert.ok((await page.locator("main").innerText()).trim().split(/\s+/).length < 160);
+      const tabs = page.getByRole("tablist", { name: "Cara kerja Jatahin" });
+      assert.equal(await tabs.getByRole("tab").count(), 3);
+      for (const name of ["1. Saldo", "2. Rencana", "3. Centang"]) {
+        await tabs.getByRole("tab", { name }).click();
+        const img = page.getByRole("tabpanel").getByRole("img");
+        assert.match(await img.getAttribute("alt"), /Contoh/);
+        await img.evaluate((element) => element.decode());
+        assert.equal(await img.evaluate((element) => element.naturalWidth > 0), true);
+        assert.equal(await img.evaluate((element) => element.naturalHeight / element.naturalWidth), 2);
+      }
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        const layouts = [];
+        for (const name of ["1. Saldo", "2. Rencana", "3. Centang"]) {
+          await tabs.getByRole("tab", { name }).click();
+          layouts.push(await page.getByRole("tabpanel").boundingBox());
+        }
+        assert.equal(new Set(layouts.map((box) => box.height)).size, 1, `Tinggi pratinjau ${width}`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+      await tabs.getByRole("tab", { name: "1. Saldo" }).focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await tabs.getByRole("tab", { name: "2. Rencana" }).getAttribute("aria-selected"), "true");
+      await page.keyboard.press("Home");
+      assert.equal(await tabs.getByRole("tab", { name: "1. Saldo" }).getAttribute("aria-selected"), "true");
       const scripts = page.locator('script[type="application/ld+json"]');
       assert.equal(await scripts.count(), 1);
       assert.deepEqual(JSON.parse(await scripts.textContent()), {
@@ -43,9 +70,14 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
         inLanguage: "id-ID",
       });
     }
+    if (path === "/tentang") {
+      await page.getByRole("heading", { name: "Cara Jatahin menghitung" }).waitFor();
+      assert.match(await page.locator("main").innerText(), /Hari ini ikut dihitung/);
+      assert.match(await page.locator("main").innerText(), /Hasil dibulatkan ke bawah/);
+    }
     if (path === "/cara-pakai") {
       await page.locator("summary").filter({ hasText: "Apa bedanya tanggal gajian" }).click();
-      await page.getByText(/Mengubah preferensi gajian tidak mengubah cycle/).waitFor();
+      await page.getByText(/Mengubah preferensi gajian tidak mengubah periode jatah/).waitFor();
     }
     if (path === "/kebijakan-privasi") {
       await page.getByRole("link", { name: "Buka formulir masukan di Profil" }).waitFor();
@@ -55,12 +87,18 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
     await page.screenshot({ path: `artifacts/seo/${image}-light.png`, fullPage: true });
     await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
+    if (path === "/") {
+      for (const name of ["1. Saldo", "2. Rencana", "3. Centang", "1. Saldo"]) {
+        await page.getByRole("tab", { name }).click();
+        const img = page.getByRole("tabpanel").getByRole("img");
+        assert.match(await img.getAttribute("src"), /dark/);
+        await img.evaluate((element) => element.decode());
+        assert.equal(await img.evaluate((element) => element.naturalWidth > 0), true);
+      }
+    }
     await page.screenshot({ path: `artifacts/seo/${image}-dark.png`, fullPage: true });
     await page.getByRole("button", { name: "Gunakan tema terang" }).click();
   }
-  const legacy = await fetch(`${origin}/tentang`, { redirect: "manual" });
-  assert.equal(legacy.status, 308);
-  assert.equal(legacy.headers.get("location"), "/");
   const dashboard = await fetch(`${origin}/beranda`, { redirect: "manual" });
   assert.equal(dashboard.status, 307);
   assert.equal(dashboard.headers.get("location"), "/masuk");

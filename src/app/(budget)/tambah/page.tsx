@@ -9,10 +9,10 @@ export default async function Add() {
   if (!cycle)
     return (
       <EmptyState
-        title="Buat cycle terlebih dahulu."
-        description="Pengeluaran tambahan dicatat dalam cycle agar saldo sisa tetap akurat."
+        title="Buat periode jatah terlebih dahulu."
+        description="Pengeluaran tambahan dicatat dalam periode jatah agar saldo sisa tetap akurat."
         href="/cycle/baru"
-        action="Buat cycle"
+        action="Buat periode jatah"
       />
     );
   return (

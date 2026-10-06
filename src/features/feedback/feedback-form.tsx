@@ -5,6 +5,9 @@ import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { feedbackCategories } from "./categories";
 import { sendFeedbackAction } from "./actions";
+import { feedbackSchema } from "./schema";
+
+const validateFeedback = (data: FormData) => feedbackSchema.safeParse(Object.fromEntries(data)).success;
 
 function FeedbackFields({
   available,
@@ -54,16 +57,14 @@ function FeedbackFields({
             maxLength={2000}
             required
             placeholder="Fitur apa yang kamu butuhkan, atau bagian mana yang bisa dibuat lebih baik?"
-            aria-describedby={`${id}-length`}
+            aria-describedby={`${id}-hint ${id}-length`}
             onChange={(event) => setLength(event.target.value.length)}
           />
         </label>
-        <span
-          id={`${id}-length`}
-          className="block text-right text-xs tabular-nums text-muted"
-        >
-          {length}/2.000 karakter
-        </span>
+        <div className="flex justify-between gap-3 text-xs text-muted">
+          <p id={`${id}-hint`}>Minimal 10 karakter.</p>
+          <span id={`${id}-length`} className="text-right tabular-nums">{length}/2.000 karakter</span>
+        </div>
       </div>
       <p className="text-xs leading-5 text-muted">
         Nama dan email akunmu ikut dikirim ke pengelola Jatahin untuk memudahkan
@@ -95,7 +96,7 @@ export function FeedbackForm({ available }: { available: boolean }) {
           Layanan masukan sedang disiapkan. Silakan kembali lagi nanti.
         </p>
       )}
-      <ActionForm key={generation} serverAction={sendFeedbackAction}>
+      <ActionForm key={generation} serverAction={sendFeedbackAction} validate={validateFeedback}>
         <FeedbackFields
           available={available}
           onReset={() => setGeneration((value) => value + 1)}

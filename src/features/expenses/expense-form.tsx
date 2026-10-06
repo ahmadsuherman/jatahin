@@ -4,6 +4,9 @@ import { saveExpenseAction } from "./actions";
 import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Field, Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
+import { expenseSchema } from "./schema";
+
+const validateExpense = (data: FormData) => expenseSchema.safeParse(Object.fromEntries(data)).success;
 export interface ExpenseView {
   id: string;
   name: string;
@@ -101,6 +104,7 @@ export function ExpenseForm(props: ExpenseProps) {
     <ActionForm
       key={generation.index}
       serverAction={saveExpenseAction}
+      validate={validateExpense}
       className="space-y-5"
     >
       <ExpenseFields

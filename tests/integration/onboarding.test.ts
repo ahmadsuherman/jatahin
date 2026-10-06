@@ -32,7 +32,7 @@ after(async () => {
 test("cycle kosong membutuhkan rutinitas aktif milik pemiliknya", async () => {
   await db.planTemplate.create({ data: { userId: other, name: "Rutinitas orang lain", plannedAmount: 90000, activeDaysMask: 127 } });
   await db.planTemplate.create({ data: { userId: owner, name: "Diarsipkan", plannedAmount: 80000, activeDaysMask: 127, archivedAt: new Date() } });
-  await assert.rejects(applyCycleRoutines(owner, cycleId), /Tambahkan rutinitas/);
+  await assert.rejects(applyCycleRoutines(owner, cycleId), /Tambahkan pengeluaran rutin/);
   await assert.rejects(applyCycleRoutines(other, cycleId), /tidak ditemukan/);
   assert.equal(await db.dailyTarget.count({ where: { cycleId } }), 0);
 });
@@ -41,7 +41,7 @@ test("hari aktif di luar sisa cycle ditolak tanpa target sebagian", async () => 
   const fourthDay = offset(4);
   const mask = 1 << ((fourthDay.getUTCDay() + 6) % 7);
   const template = await db.planTemplate.create({ data: { userId: owner, name: "Belum jadwalnya", plannedAmount: 10000, activeDaysMask: mask } });
-  await assert.rejects(applyCycleRoutines(owner, cycleId), /Hari aktif/);
+  await assert.rejects(applyCycleRoutines(owner, cycleId), /Hari yang dipilih/);
   assert.equal(await db.dailyTarget.count({ where: { cycleId } }), 0);
   await db.planTemplate.update({ where: { id: template.id }, data: { archivedAt: new Date() } });
 });

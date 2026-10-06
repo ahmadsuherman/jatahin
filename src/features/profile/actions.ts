@@ -17,7 +17,8 @@ export async function saveProfileAction(
     return {
       status: "success",
       message:
-        "Tanggal gajian tersimpan. Cycle berjalan tetap mengikuti tanggal sebelumnya.",
+        "Tanggal gajian tersimpan. Periode jatah berjalan tetap mengikuti tanggal sebelumnya.",
+      ...(user.paydayDay === null ? { redirectTo: "/beranda" } : {}),
     };
   } catch (error) {
     return actionError(error);

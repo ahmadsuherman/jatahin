@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
   deleteMoneySeparator,
   formatMoneyInput,
@@ -33,6 +34,7 @@ export function MoneyField({
   className = "",
   onValueChange,
 }: MoneyFieldProps) {
+  const ready = useHydrated();
   const id = useId();
   const initial = defaultValue === undefined ? "" : String(defaultValue);
   const [value, setValue] = useState({
@@ -116,6 +118,7 @@ export function MoneyField({
         inputMode="numeric"
         autoComplete="off"
         required={required}
+        disabled={!ready}
         value={display}
         placeholder={placeholder}
         aria-describedby={hint ? `${id}-hint` : undefined}

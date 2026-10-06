@@ -1,22 +1,22 @@
 export const tutorialSteps = [
   {
     title: "Halo, aku Kiki. Mulai dari tanggal gajian, yuk.",
-    description: "Buka Profil dan atur tanggal biasanya kamu menerima gaji. Ini membantu Jatahin menentukan akhir periode anggaranmu.",
+    description: "Atur tanggal biasanya kamu menerima gaji di Profil. Setelah menyimpannya, kamu langsung menuju Beranda.",
     tip: "Tanggal gajian bisa kamu ubah di Profil kapan saja.",
   },
   {
-    title: "Gajian masuk? Buat cycle dulu.",
-    description: "Di Beranda, pilih Buat cycle dan masukkan deposit yang ingin kamu pakai sampai gajian berikutnya. Periksa tanggal mulai dan akhirnya sebelum menyimpan.",
-    tip: "Deposit adalah dana yang kamu sisihkan, tidak harus seluruh gajimu.",
+    title: "Gajian masuk? Mulai periode jatah, yuk.",
+    description: "Di Beranda, pilih Mulai periode jatah dan masukkan saldo awal yang ingin kamu pakai sampai gajian berikutnya. Periksa tanggal mulai dan akhirnya sebelum menyimpan.",
+    tip: "Saldo awal adalah dana yang kamu sisihkan, tidak harus seluruh gajimu.",
   },
   {
-    title: "Isi rantang kita dengan rutinitas.",
-    description: "Pilih Tambah rutinitas di Beranda. Isi nama, nominal, dan hari aktifnya. Susun semua kebutuhanmu, lalu pilih Terapkan ke cycle ini jika cycle belum memiliki target.",
-    tip: "Target mengikuti hari aktif. Untuk cycle kosong, penerapannya dimulai hari ini. Perubahan setelah target dibuat berlaku pada cycle berikutnya.",
+    title: "Isi rantang kita dengan pengeluaran rutin.",
+    description: "Pilih Tambah pengeluaran rutin di Beranda. Isi nama, biaya per hari, dan pilih hari pengeluarannya. Susun semua kebutuhanmu, lalu pilih Terapkan ke periode jatah ini jika periode jatah belum memiliki target.",
+    tip: "Rencana harian mengikuti hari yang dipilih. Untuk periode kosong, penerapannya dimulai hari ini. Perubahan setelah target dibuat berlaku pada periode jatah berikutnya.",
   },
   {
     title: "Sudah dibayar? Centang, aku ikut makan.",
-    description: "Buka Hari Ini dan centang rutinitas yang sudah dibayar. Kalau nominalnya berbeda dari rencana, ubah aktualnya. Belanja di luar rencana bisa dicatat lewat tombol Tambah.",
+    description: "Buka Hari Ini dan centang pengeluaran rutin yang sudah dibayar. Kalau nominalnya berbeda dari rencana, sesuaikan jumlah yang dibayar. Belanja di luar rencana bisa dicatat lewat tombol Tambah.",
     tip: "Riwayat menyimpan catatanmu dan memungkinkan koreksi jika ada yang terlewat.",
   },
   {

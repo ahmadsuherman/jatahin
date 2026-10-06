@@ -34,14 +34,14 @@ export function BudgetSummary({
               className={`text-xl font-semibold tracking-tight tabular-nums ${budget.safePerDay !== null && budget.safePerDay < 0 ? "text-danger" : "text-accent"}`}
             >
               {budget.safePerDay === null
-                ? "Cycle sudah berakhir"
+                ? "Periode jatah sudah berakhir"
                 : rupiah(budget.safePerDay)}
             </p>
           </div>
           <p className="mt-2 text-xs leading-5 text-muted">
             {budget.remainingDays > 0
               ? `${budget.remainingDays} hari tersisa, termasuk hari ini. Target yang belum dibayar sudah dicadangkan.`
-              : "Lihat rincian pembayaran dalam riwayat cycle."}
+              : "Lihat rincian pembayaran dalam riwayat periode jatah."}
           </p>
         </div>
       </div>

@@ -6,6 +6,9 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Field, Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
 import { CycleConfirmation } from "./cycle-confirmation";
+import { createCycleSchema } from "./schema";
+
+const validateCycle = (data: FormData) => createCycleSchema.safeParse(Object.fromEntries(data)).success;
 export function CycleForm({
   today,
   payday,
@@ -23,16 +26,17 @@ export function CycleForm({
   return (
     <ActionForm
       serverAction={createCycleAction}
+      validate={validateCycle}
       className="glass space-y-6 p-6"
     >
       <input type="hidden" name="requestKey" value={requestKey} />
       <MoneyField
-        label="Deposit untuk cycle ini"
+        label="Saldo awal untuk periode jatah ini"
         name="depositAmount"
         min={1}
         required
         placeholder="5.000.000"
-        hint="Masukkan dana yang benar-benar ingin kamu gunakan. Sisa cycle sebelumnya tidak dipindahkan otomatis."
+        hint="Masukkan dana yang benar-benar ingin kamu gunakan. Sisa periode jatah sebelumnya tidak dipindahkan otomatis."
         onValueChange={() => setConfirmed(false)}
       />
       <div className="grid gap-5">
@@ -65,18 +69,18 @@ export function CycleForm({
             if (value !== end) setConfirmed(false);
             setEnd(value);
           }}
-          hint="Tanggal ini menjadi awal cycle berikutnya."
+          hint="Pilih tanggal setelah tanggal mulai, maksimal 62 hari. Tanggal ini menjadi awal periode jatah berikutnya."
         />
       </div>
       <div className="rounded-2xl bg-accent/5 p-4 text-sm leading-6 text-muted">
         {templateCount
-          ? `${templateCount} template aktif akan menjadi target harian untuk periode ini.`
-          : "Belum ada rutinitas. Setelah cycle dibuat, tambahkan rutinitas lalu pilih Terapkan ke cycle ini untuk membuat target mulai hari ini."}{" "}
+          ? `${templateCount} pengeluaran rutin aktif akan menjadi target harian untuk periode ini.`
+          : "Belum ada pengeluaran rutin. Setelah periode jatah dibuat, tambahkan pengeluaran rutin lalu pilih Terapkan ke periode jatah ini untuk membuat target mulai hari ini."}{" "}
         {templateCount > 0 && "Target yang dibuat tetap mengikuti rencana awal."}
       </div>
       <CycleConfirmation confirmed={confirmed} onChange={setConfirmed} />
       <Feedback />
-      <SubmitButton disabled={!confirmed}>Saya setuju, mulai cycle</SubmitButton>
+      <SubmitButton disabled={!confirmed}>Saya setuju, mulai periode jatah</SubmitButton>
     </ActionForm>
   );
 }

@@ -1,20 +1,26 @@
 "use client";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { useActionForm } from "./action-form";
 import type { ActionResult } from "@/lib/action-result";
+import { useHydrated } from "@/lib/use-hydrated";
 export function Field({
   label,
   hint,
+  id: providedId,
+  "aria-describedby": describedBy,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
+  const description = [describedBy, hint ? `${id}-hint` : undefined].filter(Boolean).join(" ") || undefined;
   return (
-    <label className="block space-y-2">
-      <span className="text-sm font-medium">{label}</span>
-      <input className="field" {...props} />
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-medium">{label}</label>
+      <input className="field" {...props} id={id} aria-describedby={description} />
       {hint && (
-        <span className="block text-xs leading-relaxed text-muted">{hint}</span>
+        <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted">{hint}</p>
       )}
-    </label>
+    </div>
   );
 }
 export function SubmitButton({
@@ -29,12 +35,13 @@ export function SubmitButton({
   name?: string;
   value?: string;
 }) {
-  const { pending } = useActionForm();
+  const { pending, valid } = useActionForm();
+  const ready = useHydrated();
   return (
     <button
       type="submit"
       className={secondary ? "secondary" : "primary"}
-      disabled={pending || disabled}
+      disabled={pending || disabled || !ready || !valid}
       {...props}
     >
       {pending ? "Menyimpan…" : children}

@@ -13,12 +13,12 @@ export default async function History() {
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Setiap cycle, ada ceritanya</p>
+          <p className="eyebrow">Setiap periode jatah, ada ceritanya</p>
           <h1 className="page-title mt-3">Riwayat jatahmu.</h1>
         </div>
         <Link href="/cycle/baru" className="secondary">
           <Icon name="plus" className="h-4 w-4" />
-          Cycle baru
+          Periode jatah baru
         </Link>
       </header>
       {cycles.length ? (
@@ -56,9 +56,9 @@ export default async function History() {
       ) : (
         <EmptyState
           title="Catatanmu dimulai dari sini."
-          description="Setelah membuat cycle, seluruh periode dan pengeluaranmu bisa ditelusuri di sini."
+          description="Setelah membuat periode jatah, seluruh periode dan pengeluaranmu bisa ditelusuri di sini."
           href="/cycle/baru"
-          action="Buat cycle"
+          action="Buat periode jatah"
           icon="history"
         />
       )}

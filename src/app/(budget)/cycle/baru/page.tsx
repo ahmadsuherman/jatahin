@@ -10,7 +10,7 @@ export default async function NewCycle() {
     return (
       <EmptyState
         title="Kapan tanggal gajianmu?"
-        description="Atur tanggal gajian sebelum mulai membuat cycle."
+        description="Atur tanggal gajian sebelum mulai membuat periode jatah."
         href="/profil"
         action="Atur tanggal gajian"
       />
@@ -22,14 +22,14 @@ export default async function NewCycle() {
         <p className="eyebrow">Dari gajian ke gajian</p>
         <h1 className="page-title mt-3">Jatah baru, mulai lagi.</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Tentukan deposit dan periode yang ingin kamu rencanakan.
+          Tentukan saldo awal dan rentang waktu sampai gajian berikutnya.
         </p>
       </header>
       <Link
         href="/profil/template"
         className="block text-sm font-medium text-accent"
       >
-        Periksa {templates.length} template aktif sebelum mulai →
+        Periksa {templates.length} pengeluaran rutin sebelum mulai →
       </Link>
       <CycleForm
         today={todayKey()}

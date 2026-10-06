@@ -27,7 +27,7 @@ export function calculateBudget(input: BudgetInput) {
   const start = parseDay(input.startsOn).getTime();
   const end = parseDay(input.endsOn).getTime();
   const today = parseDay(input.today).getTime();
-  if (end <= start) throw new Error("Periode cycle tidak valid.");
+  if (end <= start) throw new Error("Periode jatah tidak valid.");
   for (const target of input.targets) {
     if ((target.paidAt === null) !== (target.actualAmount === null))
       throw new Error("Status pembayaran tidak konsisten.");

@@ -2,9 +2,8 @@ import { z } from "zod";
 import {
   amountSchema,
   idSchema,
-  integerSchema,
   nameSchema,
-} from "@/lib/validation";
+} from "../../lib/validation";
 export const templateSchema = z.object({
   id: idSchema.optional(),
   name: nameSchema,
@@ -14,5 +13,11 @@ export const templateSchema = z.object({
     .min(1, "Pilih setidaknya satu hari.")
     .max(7)
     .refine((days) => new Set(days).size === days.length),
-  sortOrder: integerSchema,
+});
+
+export const reorderTemplatesSchema = z.strictObject({
+  ids: z.array(idSchema).min(1).max(100).refine(
+    (ids) => new Set(ids).size === ids.length,
+    "Daftar pengeluaran tidak boleh berisi item yang sama.",
+  ),
 });

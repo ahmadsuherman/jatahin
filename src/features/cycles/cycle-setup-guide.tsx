@@ -34,15 +34,15 @@ export function CycleSetupGuide({
           <p className="eyebrow">Langkah selanjutnya</p>
           <h2 id="cycle-setup-title" className="mt-2 text-lg font-semibold leading-snug">
             {templates.length
-              ? "Rutinitas siap. Yuk, jadikan target."
-              : "Deposit sudah masuk. Yuk, isi rencananya."}
+              ? "Pengeluaran rutin siap. Yuk, jadikan target."
+              : "Saldo awal sudah dicatat. Yuk, isi rencananya."}
           </h2>
         </div>
       </div>
       <p className="mt-3 text-sm leading-6 text-muted">
         {templates.length
-          ? "Selesaikan daftar rutinitasmu dulu, lalu terapkan sekaligus ke cycle ini."
-          : "Tambahkan kebutuhan berulang, nominal, dan hari aktifnya. Setelah itu, terapkan ke cycle ini agar muncul di checklist harian."}
+          ? "Lengkapi pengeluaran rutinmu, lalu terapkan sekaligus ke periode jatah ini."
+          : "Tambahkan pengeluaran rutin, biaya per hari, dan pilihan harinya. Setelah itu, terapkan ke periode jatah ini agar muncul di daftar harian."}
         {" "}Jatah aman akan menyesuaikan setelah target tersedia.
       </p>
       {templates.length > 0 && (
@@ -50,7 +50,7 @@ export function CycleSetupGuide({
           {targets.length ? (
             <>
               <p className="font-medium">
-                {templates.length} rutinitas · {targets.length} target · {rupiah(planned)}
+                {templates.length} pengeluaran rutin · {targets.length} target · {rupiah(planned)}
               </p>
               <p className="text-muted">
                 Mulai {displayDay(todayKey())} sampai sebelum {displayDay(cycle.endsOn)}.
@@ -59,8 +59,8 @@ export function CycleSetupGuide({
             </>
           ) : (
             <p className="text-muted">
-              Hari aktif rutinitasmu tidak jatuh di sisa cycle ini. Kamu bisa mengubah
-              hari aktif atau memakainya pada cycle berikutnya.
+              Hari yang dipilih tidak jatuh di sisa periode jatah ini. Kamu bisa
+              memilih hari lain atau memakainya pada periode berikutnya.
             </p>
           )}
         </div>
@@ -68,12 +68,12 @@ export function CycleSetupGuide({
       <div className="mt-4 flex flex-col items-start gap-3">
         {targets.length > 0 && <ApplyRoutinesForm cycleId={cycle.id} />}
         {inTemplates ? (
-          <a href="#tambah-rutinitas" className="secondary">
-            Tambah rutinitas lagi<Icon name="plus" className="h-4 w-4" />
+          <a href="#tambah-pengeluaran" className="secondary">
+            Tambah pengeluaran lagi<Icon name="plus" className="h-4 w-4" />
           </a>
         ) : (
           <Link href="/profil/template" className={templates.length ? "secondary" : "primary"}>
-            {templates.length ? "Kelola rutinitas" : "Tambah rutinitas"}
+            {templates.length ? "Kelola pengeluaran rutin" : "Tambah pengeluaran rutin"}
             <Icon name="plus" className="h-4 w-4" />
           </Link>
         )}

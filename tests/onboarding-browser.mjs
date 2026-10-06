@@ -93,43 +93,43 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     assert.equal((await db.user.findUniqueOrThrow({ where: { id: other.id } })).onboardingSeenAt, null);
     await page.reload();
     assert.equal(await dialog.count(), 0);
-    await page.getByRole("heading", { name: "Deposit sudah masuk. Yuk, isi rencananya." }).waitFor();
+    await page.getByRole("heading", { name: "Saldo awal sudah dicatat. Yuk, isi rencananya." }).waitFor();
     await page.screenshot({ path: "artifacts/onboarding/cycle-kosong-mobile.png", fullPage: true });
     const secondPage = await context.newPage();
     await secondPage.goto(`${origin}/beranda`);
     assert.equal(await secondPage.getByRole("dialog").count(), 0);
     await secondPage.close();
-    await page.getByRole("link", { name: "Tambah rutinitas", exact: true }).first().click();
-    const addForm = page.locator("#tambah-rutinitas");
+    await page.getByRole("link", { name: "Tambah pengeluaran rutin", exact: true }).first().click();
+    const addForm = page.locator("#tambah-pengeluaran");
     for (const [name, amount] of [["Sarapan", "15000"], ["Makan siang", "25000"]]) {
       await addForm.getByLabel("Nama pengeluaran").fill(name);
-      await addForm.getByLabel("Target nominal (Rp)").fill(amount);
-      await addForm.getByRole("button", { name: "Tambah template" }).click();
-      await page.locator("summary").filter({ hasText: name }).waitFor();
+      await addForm.getByLabel("Anggaran per hari (Rp)").fill(amount);
+      await addForm.getByRole("button", { name: "Tambah pengeluaran rutin" }).click();
+      await page.getByRole("list", { name: "Urutan pengeluaran rutin" }).getByText(name, { exact: true }).waitFor();
     }
-    await page.getByText("2 rutinitas · 6 target · Rp 120.000", { exact: true }).waitFor();
+    await page.getByText("2 pengeluaran rutin · 6 target · Rp 120.000", { exact: true }).waitFor();
     assert.equal(await db.dailyTarget.count({ where: { cycleId: cycle.id } }), 0);
     await page.screenshot({ path: "artifacts/onboarding/rutinitas-siap-mobile.png", fullPage: true });
-    const applyForm = page.locator("form").filter({ has: page.getByRole("button", { name: "Terapkan ke cycle ini" }) });
+    const applyForm = page.locator("form").filter({ has: page.getByRole("button", { name: "Terapkan ke periode jatah ini" }) });
     await applyForm.locator('input[name="cycleId"]').evaluate((element, value) => { element.value = value; }, otherCycle.id);
-    await applyForm.getByRole("button", { name: "Terapkan ke cycle ini" }).click();
+    await applyForm.getByRole("button", { name: "Terapkan ke periode jatah ini" }).click();
     await applyForm.getByRole("alert").filter({ hasText: "tidak ditemukan" }).waitFor();
     assert.equal(await db.dailyTarget.count({ where: { cycleId: otherCycle.id } }), 0);
     await applyForm.locator('input[name="cycleId"]').evaluate((element, value) => { element.value = value; }, cycle.id);
     await applyForm.evaluate((element, value) => {
       const input = document.createElement("input"); input.type = "hidden"; input.name = "userId"; input.value = value; element.append(input);
     }, other.id);
-    await applyForm.getByRole("button", { name: "Terapkan ke cycle ini" }).click();
+    await applyForm.getByRole("button", { name: "Terapkan ke periode jatah ini" }).click();
     await applyForm.getByRole("alert").filter({ hasText: "userId" }).waitFor();
     assert.equal(await db.dailyTarget.count({ where: { cycleId: cycle.id } }), 0);
     await applyForm.locator('input[name="userId"]').evaluate((element) => element.remove());
     await page.goto(`${origin}/beranda`);
-    await page.getByRole("heading", { name: "Rutinitas siap. Yuk, jadikan target." }).waitFor();
-    await applyForm.getByRole("button", { name: "Terapkan ke cycle ini" }).dblclick();
+    await page.getByRole("heading", { name: "Pengeluaran rutin siap. Yuk, jadikan target." }).waitFor();
+    await applyForm.getByRole("button", { name: "Terapkan ke periode jatah ini" }).dblclick();
     await page.waitForURL(`${origin}/beranda`);
     await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).waitFor();
-    assert.equal(await page.getByRole("button", { name: "Terapkan ke cycle ini" }).count(), 0);
-    assert.equal(await page.getByRole("link", { name: "Kelola rutinitas", exact: true }).count(), 1);
+    assert.equal(await page.getByRole("button", { name: "Terapkan ke periode jatah ini" }).count(), 0);
+    assert.equal(await page.getByRole("link", { name: "Kelola pengeluaran rutin", exact: true }).count(), 1);
     const targets = await db.dailyTarget.findMany({ where: { cycleId: cycle.id } });
     assert.equal(targets.length, 6);
     assert.equal(targets.every((target) => target.targetOn >= offset(0) && target.targetOn < offset(3)), true);
@@ -141,8 +141,8 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     await db.user.update({ where: { id: user.id }, data: { onboardingSeenAt: null } });
     await page.reload();
     assert.equal(await page.getByRole("dialog").count(), 0);
-    assert.equal(await page.getByRole("heading", { name: /Deposit sudah masuk|Rutinitas siap/ }).count(), 0);
-    await page.getByText(/Tidak ada rutinitas yang dijadwalkan hari ini/).waitFor();
+    assert.equal(await page.getByRole("heading", { name: /Saldo awal sudah dicatat|Pengeluaran rutin siap/ }).count(), 0);
+    await page.getByText(/Tidak ada pengeluaran rutin yang dijadwalkan hari ini/).waitFor();
     assert.deepEqual(errors, []);
   } catch (error) {
     const page = context?.pages().at(-1);

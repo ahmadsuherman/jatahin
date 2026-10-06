@@ -59,7 +59,7 @@ npm test
 npm run build
 ```
 
-Unit test memakai node:test dan node:assert bawaan Node. Fixture hanya berada dalam test. Pengujian meliputi hari aktif, akhir eksklusif, tahun kabisat, tanggal gajian, snapshot, pergantian hari Jakarta, nominal aktual, pengeluaran tambahan, target tertunggak, defisit, dan safe integer.
+Unit test memakai node:test dan node:assert bawaan Node. Fixture hanya berada dalam test. Pengujian meliputi hari aktif, akhir eksklusif, tahun kabisat, tanggal gajian, snapshot, pergantian hari Jakarta, nominal aktual, pengeluaran tambahan, target tertunggak, defisit, safe integer, dan validasi pengurutan pengeluaran.
 
 Uji integrasi harus menggunakan database terpisah dengan nama **jatahku_test**. Test membuat fixture, menjalankan service transaksi sungguhan, lalu membersihkan fixture miliknya. Jangan arahkan pada database aplikasi.
 
@@ -68,7 +68,7 @@ DATABASE_URL='mysql://USER:PASSWORD@127.0.0.1:3307/jatahku_test' npm run db:migr
 DATABASE_URL='mysql://USER:PASSWORD@127.0.0.1:3307/jatahku_test' npm run test:integration
 ```
 
-Test integrasi meliputi request concurrent, idempotensi, penolakan cycle bertumpuk, isolasi user, perubahan nominal, konflik versi, rollback transaksi, dan constraint MySQL.
+Test integrasi meliputi request concurrent, idempotensi, penolakan cycle bertumpuk, isolasi user, perubahan nominal, konflik versi, rollback transaksi, dan constraint MySQL. Pengurutan memeriksa seluruh daftar aktif milik pengguna di dalam transaksi: ID asing, duplikat, arsip, dan daftar kedaluwarsa ditolak. Pengurutan tidak mengubah snapshot target harian yang sudah dibuat.
 
 Untuk build produksi, jalankan `npm run build` lalu `npm start`. Konfigurasi OAuth dan database tetap wajib untuk penggunaan sungguhan.
 
@@ -88,9 +88,9 @@ Status simpan form dikelola terpisah dari transisi router agar tombol selesai se
 
 ## SEO dan input nominal
 
-Halaman utama `/` selalu publik dan merespons HTTP 200, termasuk bagi pengguna yang sudah masuk. Dashboard dipindahkan ke `/beranda` dan tetap memerlukan autentikasi. Login serta pembuatan/penerapan cycle mengarah ke `/beranda`. Tautan lama `/tentang` memakai redirect permanen 308 ke `/`.
+Halaman utama `/` selalu publik dan merespons HTTP 200, termasuk bagi pengguna yang sudah masuk. Dashboard dipindahkan ke `/beranda` dan tetap memerlukan autentikasi. Login serta pembuatan/penerapan cycle mengarah ke `/beranda`. Halaman `/tentang` merespons HTTP 200 sebagai penjelasan publik tentang Jatahin, periode jatah, dan rumus saldo/jatah aman. Homepage tetap ringkas, sementara panduan langkah demi langkah tersedia di `/cara-pakai`. Kelima halaman publik dicantumkan dalam sitemap.
 
-Halaman publik terdiri dari `/` (pengenalan Jatahin), `/cara-pakai` (panduan dan pertanyaan umum), `/kebijakan-privasi` (pemrosesan data), dan `/changelog` (versi dan pembaruan). Masing-masing memiliki judul, deskripsi, canonical, Open Graph, dan Twitter yang sesuai. Halaman utama menyediakan structured data WebSite dengan nama Jatahin; tidak ada rating atau ulasan buatan. `/sitemap.xml` memuat empat URL canonical tersebut ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; login dan seluruh halaman anggaran selalu noindex. Autentikasi melindungi catatan pribadi, bukan tag SEO saja.
+Halaman publik terdiri dari `/` (pengenalan singkat Jatahin), `/tentang` (penjelasan aplikasi dan rumus), `/cara-pakai` (panduan dan pertanyaan umum), `/kebijakan-privasi` (pemrosesan data), dan `/changelog` (versi dan pembaruan). Masing-masing memiliki judul, deskripsi, canonical, Open Graph, dan Twitter yang sesuai. Halaman utama menyediakan structured data WebSite dengan nama Jatahin; tidak ada rating atau ulasan buatan. `/sitemap.xml` memuat lima URL canonical tersebut ketika `SITE_URL` diisi dengan origin publik. Origin lokal atau konfigurasi kosong memakai noindex; login dan seluruh halaman anggaran selalu noindex. Autentikasi melindungi catatan pribadi, bukan tag SEO saja.
 
 Untuk deployment `jatahin.com`:
 
@@ -207,6 +207,10 @@ Endpoint browser hanya menerima HTTPS dari penyedia push yang dikenal, tanpa kre
 
 Test otomatis meliputi jadwal/TTL WIB, SSRF dan kunci invalid, VAPID bertanda tangan serta payload terenkripsi, izin ditolak, opt-in/out, dua perangkat, logout, idempotensi cron, recovery lease, retry terbatas, endpoint kedaluwarsa, retensi, manifest, service worker, dan tidak adanya cache data pribadi. Browser test mensimulasikan API izin/PushManager dengan fixture; registrasi service worker nyata tetap diuji. Pengiriman ke penyedia dimock agar test tidak mengirim notifikasi sungguhan. Sesudah deploy, lakukan uji perangkat Android dan iPhone/iPad yang nyata dengan mengaktifkan pengingat dan memeriksa pengiriman cron pukul 12.00 WIB.
 
+## Navigasi liquid glass
+
+Navigasi bawah memakai dock liquid glass dengan lima label yang selalu terlihat, penanda menu aktif yang berpindah, dan tombol Tambah di tengah. Tema terang/gelap menggunakan token `dock`, `dock-highlight`, `dock-tint`, dan `dock-edge` di Tailwind. Animasi mengikuti prefers-reduced-motion; perangkat tanpa backdrop-filter memakai panel solid. Pemeriksaan navigasi dijalankan lewat `npm run test:browser`, dengan screenshot di `artifacts/navigation`.
+
 ## Versi aplikasi dan changelog
 
 `/changelog` adalah halaman publik yang menampilkan versi terpasang dan catatan pembaruan dari GitHub Releases. Profil dan footer publik menyediakan tautan versi. Tag stabil memakai format `vMAJOR.MINOR.PATCH`, misalnya `v1.0.0`, `v1.0.1`, dan `v1.1.0`. `package.json.version` adalah metadata paket, bukan sumber nomor versi yang ditampilkan ke pengguna.
@@ -224,7 +228,7 @@ Test otomatis meliputi jadwal/TTL WIB, SSRF dan kunci invalid, VAPID bertanda ta
 
 Token dibaca hanya oleh proses persiapan build. Snapshot tidak memuat token, identitas penulis, URL repo privat, atau metadata akun GitHub. Catatan GitHub Release yang dipilih akan ditampilkan secara publik di Jatahin: tulis catatan yang memang ditujukan kepada pengguna. Draft, prerelease, tag non-SemVer, versi yang lebih baru dari build, dan rilis yang tidak berada pada riwayat commit build tidak ditampilkan. Format catatan yang didukung: judul Markdown, daftar berpoin/bernomor, dan paragraf. HTML selalu menjadi teks, bukan dijalankan; pemformatan inline Markdown dan tautan ditampilkan sebagai teks.
 
-Dengan metadata Git, tag harus menunjuk HEAD dan checkout harus bersih. Jika metadata Git tidak tersedia, skrip memeriksa file aplikasi, aset publik, Prisma, scripts, package/lockfile, dan konfigurasi terhadap blob commit tag di GitHub. Karena itu menaruh tag terbaru pada source arsip lama ditolak. File hasil build, `.env`, test, dan dokumentasi tidak digunakan untuk verifikasi source. Perubahan source selama packaging harus disertai commit/tag yang sesuai. API GitHub diberi timeout dan tidak mengikuti redirect dengan token. Gagal autentikasi/API atau ketidakcocokan tag menggagalkan build rilis, sehingga metadata lama tidak diam-diam dipakai sebagai versi baru. Halaman deployment yang sudah berjalan tidak bergantung pada API GitHub saat dibuka pengguna.
+Dengan metadata Git, tag harus menunjuk HEAD. Jika checkout berubah selama deployment atau metadata Git tidak tersedia, skrip memeriksa file aplikasi, aset publik, Prisma, scripts, package/lockfile, dan konfigurasi terhadap blob commit tag di GitHub. File tambahan hosting di luar source aplikasi tidak menggagalkan build apabila source tetap cocok. Karena itu menaruh tag terbaru pada source arsip lama tetap ditolak. File hasil build, `.env`, test, dan dokumentasi tidak digunakan untuk verifikasi source. Perubahan source selama packaging harus disertai commit/tag yang sesuai; pesan error menyebut nama file yang berubah, ditambahkan, atau dihapus tanpa menampilkan isinya. API GitHub diberi timeout dan tidak mengikuti redirect dengan token. Gagal autentikasi/API atau ketidakcocokan tag menggagalkan build rilis, sehingga metadata lama tidak diam-diam dipakai sebagai versi baru. Halaman deployment yang sudah berjalan tidak bergantung pada API GitHub saat dibuka pengguna.
 
 ### Menerbitkan rilis pertama v1.0.0
 
@@ -243,3 +247,14 @@ git rev-parse 'v1.0.0^{commit}'
 ```
 
 Untuk pembaruan berikutnya, pilih `v1.0.1` bagi perbaikan atau `v1.1.0` bagi fitur baru, publish catatannya, ubah `APP_RELEASE_TAG` (dan SHA jika diisi), lalu deploy commit tersebut. Jangan memindahkan tag rilis yang sudah dipakai. Membuat tag/Release atau mengedit catatannya tidak mengubah deployment yang sedang berjalan; build ulang diperlukan agar snapshot diperbarui. Tag tanpa catatan Release tetap menampilkan nomor yang benar dengan pesan bahwa catatan belum tersedia; tanggal rilis tidak direka-reka. Build lokal yang belum bertag menampilkan **Versi pengembangan**. Build untuk `SITE_URL` publik memerlukan rilis yang valid.
+
+## Alur awal dan istilah pengguna
+
+UI memakai Periode jatah, Saldo awal, dan Pengeluaran rutin. Tanggal gajian tetap menjadi preferensi bulanan. Nama model database dan route lama dipertahankan, sehingga perubahan ini tidak membutuhkan migrasi. Setelah pertama kali menyimpan tanggal gajian, pengguna diarahkan ke Beranda; pengubahan berikutnya tetap di Profil.
+
+Anggaran pengeluaran rutin berlaku sekali per hari yang dipilih. Nomor urutan dihapus dari form. Pengguna menggeser pegangan daftar atau menggunakan tombol naik/turun; server menyimpan urutan untuk target yang dibuat berikutnya. Pengeluaran baru masuk ke posisi terakhir, sedangkan edit nama atau nominal mempertahankan posisi.
+
+Homepage menampilkan tiga capture layar aplikasi dengan ukuran dan bingkai yang seragam melalui tab yang bisa dioperasikan dengan keyboard. Gambar di `public/images/previews` adalah contoh dari fixture akun pengujian, tanpa data pengguna asli; gambar diberi label Contoh tampilan aplikasi. Tidak ada fixture anggaran yang dimasukkan ke komponen produksi. Untuk memperbarui capture, jalankan browser check pada database `jatahku_test` dengan `BROWSER_CAPTURE_PREVIEWS=1`, tinjau hasil di `artifacts/ux-preview`, lalu salin enam PNG untuk tema terang dan gelap. Browser check juga memeriksa redirect tanggal gajian, pengurutan mouse/sentuh/keyboard, pemulihan koneksi gagal, dan snapshot periode. Input rupiah dan tombol simpan menunggu hydration selesai; pengujian menunda JavaScript untuk memastikan angka yang terlihat sama dengan nilai yang dikirim.
+
+
+Formulir menonaktifkan tombol simpan/kirim sampai isian wajib lengkap dan valid. Validasi klien memakai schema Zod yang sama dengan server untuk tanggal gajian, periode jatah, pengeluaran rutin, nominal aktual, pengeluaran tambahan, dan feedback. Nilai Rp0 dibedakan dari kolom kosong; minimal satu hari wajib dipilih pada pengeluaran rutin. Catatan opsional tidak menghalangi penyimpanan. Validitas diperiksa ulang setelah perubahan input, hydration, reset, dan pergantian data edit. Form tindakan tanpa isian pengguna (centang, terapkan, arsip, hapus) tetap berfungsi; validasi server dan pemeriksaan kepemilikan data tetap wajib.

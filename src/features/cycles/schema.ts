@@ -7,17 +7,17 @@ export const cycleSchema = z
     endsOn: dateSchema,
     depositAmount: amountSchema.refine(
       (value) => value > 0,
-      "Deposit harus lebih dari Rp0.",
+      "Saldo awal harus lebih dari Rp0.",
     ),
     requestKey: z.uuid(),
   })
   .refine((value) => {
     const days = cycleDayCount(value.startsOn, value.endsOn);
     return days >= 1 && days <= 62;
-  }, "Cycle harus berlangsung 1–62 hari.");
+  }, "Periode jatah harus berlangsung 1–62 hari.");
 
 export const createCycleSchema = cycleSchema.safeExtend({
   confirmed: z.literal("yes", {
-    error: "Centang persetujuan setelah memeriksa deposit dan tanggal cycle.",
+    error: "Centang persetujuan setelah memeriksa saldo awal dan tanggal periode jatah.",
   }),
 });

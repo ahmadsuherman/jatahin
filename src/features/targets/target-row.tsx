@@ -8,6 +8,9 @@ import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
 import { useKiki } from "@/components/mascot/kiki-provider";
+import { targetSchema } from "./schema";
+
+const validateTarget = (data: FormData) => targetSchema.safeParse(Object.fromEntries(data)).success;
 export interface TargetView {
   id: string;
   name: string;
@@ -102,6 +105,7 @@ export function TargetRow({
           </summary>
           <ActionForm
             serverAction={updateTargetAction}
+            validate={validateTarget}
             className="mt-3 space-y-2"
           >
             <input type="hidden" name="id" value={target.id} />

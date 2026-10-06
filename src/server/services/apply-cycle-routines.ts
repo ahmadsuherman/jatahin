@@ -16,16 +16,16 @@ export async function applyCycleRoutines(userId: string, cycleId: string) {
       },
       include: { _count: { select: { dailyTargets: true } } },
     });
-    if (!cycle) throw new InputError("Cycle berjalan tidak ditemukan.");
+    if (!cycle) throw new InputError("Periode jatah berjalan tidak ditemukan.");
     if (cycle._count.dailyTargets)
       throw new InputError(
-        "Cycle ini sudah memiliki target. Rencana yang tersimpan tetap digunakan.",
+        "Periode jatah ini sudah memiliki target. Rencana yang tersimpan tetap digunakan.",
       );
     const templates = await tx.planTemplate.findMany({
       where: { userId, archivedAt: null },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     });
-    if (!templates.length) throw new InputError("Tambahkan rutinitas terlebih dahulu.");
+    if (!templates.length) throw new InputError("Tambahkan pengeluaran rutin terlebih dahulu.");
     const targets = generateRemainingTargets(
       dayKey(cycle.startsOn),
       dayKey(cycle.endsOn),
@@ -34,7 +34,7 @@ export async function applyCycleRoutines(userId: string, cycleId: string) {
     );
     if (!targets.length)
       throw new InputError(
-        "Hari aktif rutinitas tidak jatuh di sisa cycle ini. Periksa hari aktifnya.",
+        "Hari yang dipilih tidak jatuh di sisa periode jatah ini. Periksa pilihan harinya.",
       );
     await tx.dailyTarget.createMany({
       data: targets.map((target) => ({ ...target, cycleId: cycle.id })),

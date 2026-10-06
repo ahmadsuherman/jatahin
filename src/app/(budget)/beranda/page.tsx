@@ -34,18 +34,18 @@ export default async function Home() {
           }
           description={
             user.paydayDay
-              ? "Masukkan deposit untuk memulai cycle. Setelah itu, tambahkan rutinitas dan terapkan sebagai target harian. Template yang sudah tersedia akan diterapkan saat cycle dibuat."
-              : "Atur tanggal gajian agar Jatahin bisa menghitung periode anggaranmu."
+              ? "Tentukan uang yang ingin kamu pakai sampai gajian, lalu tambahkan pengeluaran rutin seperti makan dan transportasi."
+              : "Atur tanggal gajian agar Jatahin bisa menghitung periode jatahmu."
           }
           href={user.paydayDay ? "/cycle/baru" : "/profil"}
-          action={user.paydayDay ? "Buat cycle pertama" : "Atur tanggal gajian"}
+          action={user.paydayDay ? "Mulai periode jatah" : "Atur tanggal gajian"}
           icon="wallet"
         />
         <Link
           href="/profil/template"
           className="flex items-center justify-between border-y border-line/10 py-5 text-sm font-medium"
         >
-          Siapkan template pengeluaran rutin
+          Siapkan pengeluaran rutin
           <Icon name="arrow" className="h-5 w-5" />
         </Link>
       </div>
@@ -67,7 +67,7 @@ export default async function Home() {
           </p>
         </div>
         <Link href={`/riwayat/${cycle.id}`} className="secondary text-xs">
-          Cycle berjalan
+          Periode jatah berjalan
           <Icon name="chevron" className="h-4 w-4" />
         </Link>
       </div>
@@ -81,7 +81,7 @@ export default async function Home() {
           </h2>
           <dl className="mt-6 space-y-4 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-muted">Deposit awal</dt>
+              <dt className="text-muted">Saldo awal</dt>
               <dd className="font-medium tabular-nums">
                 {rupiah(cycle.depositAmount)}
               </dd>
@@ -103,7 +103,7 @@ export default async function Home() {
       </div>
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="section-title">Rutinitas hari ini</h2>
+          <h2 className="section-title">Pengeluaran hari ini</h2>
           <Link
             href="/hari-ini"
             className="flex items-center gap-1 text-xs font-medium text-accent"
@@ -114,7 +114,7 @@ export default async function Home() {
         </div>
         <Link href="/profil/template" className="secondary mb-4 w-full">
           <Icon name="plus" className="h-4 w-4" />
-          {cycle.dailyTargets.length ? "Kelola rutinitas" : "Tambah rutinitas"}
+          {cycle.dailyTargets.length ? "Kelola pengeluaran rutin" : "Tambah pengeluaran rutin"}
         </Link>
         <div className="rounded-2xl border border-line/10 bg-surface/30 px-4 mb-3">
           <DailyChecklist
@@ -128,8 +128,8 @@ export default async function Home() {
         {!targets.length && (
           <p className="rounded-2xl border border-dashed border-line/20 p-6 text-sm leading-6 text-muted">
             {cycle.dailyTargets.length
-              ? "Tidak ada rutinitas yang dijadwalkan hari ini. Pengeluaran lainnya tetap bisa dicatat lewat Tambah."
-              : "Checklist akan muncul setelah rutinitas diterapkan ke cycle ini. Pengeluaran tambahan tetap bisa dicatat lewat Tambah."}
+              ? "Tidak ada pengeluaran rutin yang dijadwalkan hari ini. Pengeluaran lainnya tetap bisa dicatat lewat Tambah."
+              : "Checklist akan muncul setelah pengeluaran rutin diterapkan ke periode jatah ini. Pengeluaran tambahan tetap bisa dicatat lewat Tambah."}
           </p>
         )}
       </section>

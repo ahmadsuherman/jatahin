@@ -36,7 +36,7 @@ export default async function Detail({
   return (
     <div className="space-y-7">
       <header>
-        <p className="eyebrow">Rincian cycle</p>
+        <p className="eyebrow">Rincian periode jatah</p>
         <h1 className="page-title mt-3">{displayDay(cycle.startsOn)}</h1>
         <p className="mt-3 text-sm text-muted">
           Sampai sebelum {displayDay(cycle.endsOn)}.
@@ -73,7 +73,7 @@ export default async function Detail({
           </div>
         ) : (
           <p className="text-sm text-muted">
-            Cycle ini tidak memiliki target rutin.
+            Periode jatah ini tidak memiliki rencana pengeluaran rutin.
           </p>
         )}
       </section>
@@ -92,7 +92,7 @@ export default async function Detail({
           />
         ) : (
           <p className="text-sm text-muted">
-            Belum ada pengeluaran tambahan dalam cycle ini.
+            Belum ada pengeluaran tambahan dalam periode jatah ini.
           </p>
         )}
       </section>

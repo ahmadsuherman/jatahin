@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return isPublicSite
-    ? ["/", "/cara-pakai", "/kebijakan-privasi", "/changelog"].map((path) => ({
+    ? ["/", "/tentang", "/cara-pakai", "/kebijakan-privasi", "/changelog"].map((path) => ({
         url: new URL(path, siteUrl).href,
       }))
     : [];

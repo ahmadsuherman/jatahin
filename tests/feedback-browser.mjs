@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { expectDisabled } from "./form-validity-browser.mjs";
 
 export async function checkFeedback(page, calls) {
   const section = page.getByRole("region", { name: "Masukan untuk Jatahin" });
@@ -15,11 +16,9 @@ export async function checkFeedback(page, calls) {
   });
   await section.getByLabel("Jenis masukan").selectOption("issue");
   await message.fill("          ");
-  await submit.click();
-  await section
-    .getByRole("alert")
-    .filter({ hasText: "minimal 10 karakter" })
-    .waitFor();
+  await expectDisabled(submit, true);
+  await message.fill("Sembilan!");
+  await expectDisabled(submit, true);
   assert.equal(calls.attempts, 0);
   const draft = "Tolong tambahkan pengingat sebelum tanggal gajian.";
   await message.fill(draft);
@@ -54,6 +53,7 @@ export async function checkFeedback(page, calls) {
     "feature",
   );
   await section.getByText("0/2.000 karakter", { exact: true }).waitFor();
+  await expectDisabled(submit, true);
   const literal = '=HYPERLINK("https://example.invalid", "saran fitur")';
   await message.fill(literal);
   await submit.click();

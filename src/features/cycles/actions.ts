@@ -19,7 +19,7 @@ export async function createCycleAction(
   } catch (error) {
     return actionError(error);
   }
-  return { status: "success", message: "Cycle dimulai.", redirectTo: "/beranda" };
+  return { status: "success", message: "Periode jatah dimulai.", redirectTo: "/beranda" };
 }
 
 export async function applyCycleRoutinesAction(
@@ -33,7 +33,7 @@ export async function applyCycleRoutinesAction(
     refreshBudget();
     return {
       status: "success",
-      message: `${count} target harian sudah dibuat. Yuk, cek rutinitas hari ini.`,
+      message: `${count} target harian sudah dibuat. Yuk, cek pengeluaran rutin hari ini.`,
       redirectTo: "/beranda",
     };
   } catch (error) {

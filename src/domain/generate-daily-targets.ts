@@ -21,11 +21,11 @@ export function generateDailyTargets(
 ): GeneratedTarget[] {
   const count = cycleDayCount(start, end);
   if (count < 1 || count > 62)
-    throw new Error("Cycle harus berlangsung 1–62 hari.");
+    throw new Error("Periode jatah harus berlangsung 1–62 hari.");
   if (
     new Set(templates.map((template) => template.id)).size !== templates.length
   ) {
-    throw new Error("Template duplikat.");
+    throw new Error("Pengeluaran rutin duplikat.");
   }
   for (const template of templates) {
     if (
@@ -36,7 +36,7 @@ export function generateDailyTargets(
       template.activeDaysMask < 1 ||
       template.activeDaysMask > 127
     ) {
-      throw new Error("Template tidak valid.");
+      throw new Error("Pengeluaran rutin tidak valid.");
     }
   }
   const targets: GeneratedTarget[] = [];

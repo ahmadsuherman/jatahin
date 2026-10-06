@@ -11,27 +11,27 @@ export default async function Templates() {
     <div className="mx-auto max-w-xl space-y-7">
       <header>
         <p className="eyebrow">Kebutuhan yang berulang</p>
-        <h1 className="page-title mt-3">Rutinitasmu.</h1>
+        <h1 className="page-title mt-3">Pengeluaran rutin.</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Susun sekali, jadi target setiap cycle. Jika cycle berjalan belum memiliki target, kamu bisa menerapkannya mulai hari ini. Setelah target dibuat, perubahan template berlaku pada cycle berikutnya.
+          Simpan kebutuhan sehari-hari, seperti makan atau transportasi. Daftar ini akan mengisi rencana harian dalam periode jatahmu.
         </p>
       </header>
       {cycle && !cycle.dailyTargets.length && <CycleSetupGuide cycle={cycle} templates={templates} inTemplates />}
       <section>
         <h2 className="section-title mb-4">
-          Template aktif{" "}
+          Pengeluaran tersimpan{" "}
           <span className="text-muted">· {templates.length}</span>
         </h2>
         {templates.length ? (
           <TemplateList templates={templates} />
         ) : (
           <p className="rounded-2xl border border-dashed border-line/20 p-5 text-sm text-muted">
-            Belum ada template. Tambahkan kebutuhan rutin pertamamu di bawah.
+            Belum ada pengeluaran rutin. Tambahkan kebutuhan pertamamu di bawah.
           </p>
         )}
       </section>
-      <section id="tambah-rutinitas" className="scroll-mt-5">
-        <h2 className="section-title mb-4">Tambah rutinitas</h2>
+      <section id="tambah-pengeluaran" className="scroll-mt-5">
+        <h2 className="section-title mb-4">Tambah pengeluaran rutin</h2>
         <TemplateForm />
       </section>
     </div>

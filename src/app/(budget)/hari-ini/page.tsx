@@ -12,10 +12,10 @@ export default async function Today() {
   if (!cycle)
     return (
       <EmptyState
-        title="Belum ada cycle berjalan."
-        description="Mulai cycle agar rutinitasmu punya target harian."
+        title="Belum ada periode jatah berjalan."
+        description="Mulai periode jatah agar pengeluaran rutinmu punya rencana harian."
         href="/cycle/baru"
-        action="Mulai cycle"
+        action="Mulai periode jatah"
       />
     );
   const targets = cycle.dailyTargets.filter(
@@ -48,7 +48,7 @@ export default async function Today() {
         <DailyChecklist targets={targets} today={today} extras={extras} />
         {!targets.length && (
           <p className="py-5 text-sm text-muted">
-            Tidak ada rutinitas terjadwal hari ini.
+            Tidak ada pengeluaran rutin terjadwal hari ini.
           </p>
         )}
       </section>

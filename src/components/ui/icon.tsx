@@ -13,6 +13,9 @@ const paths = {
   logout: "M9 3H4v18h5M9 12h12m-4-4 4 4-4 4",
   leaf: "M20 3C9 2 3 7 5 15s14 7 15-12ZM5 21 16 9",
   edit: "m16 3 5 5-12 12-6 1 1-6ZM13 6l5 5",
+  grip: "M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01",
+  up: "m6 15 6-6 6 6",
+  down: "m6 9 6 6 6-6",
 } satisfies Record<string, string>;
 export type IconName = keyof typeof paths;
 export function Icon({

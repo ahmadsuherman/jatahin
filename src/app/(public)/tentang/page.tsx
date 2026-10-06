@@ -1,5 +1,13 @@
-import { permanentRedirect } from "next/navigation";
+import { AboutPage } from "@/features/public/about-page";
+import { publicPageMetadata } from "@/lib/seo";
 
-export default function LegacyAboutPage() {
-  permanentRedirect("/");
+export const dynamic = "force-dynamic";
+export const metadata = publicPageMetadata(
+  "/tentang",
+  "Tentang Jatahin — Kenali periode jatah dan perhitungannya",
+  "Kenali Jatahin, aplikasi budget harian dari gajian ke gajian. Pelajari periode jatah, pengeluaran rutin, rumus saldo tersisa, dan cara menghitung jatah aman per hari.",
+);
+
+export default function About() {
+  return <AboutPage />;
 }
