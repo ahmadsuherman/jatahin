@@ -194,6 +194,7 @@ async function checkMobileLayout(page) {
     "https://jatahin.example/cara-pakai",
     "https://jatahin.example/kebijakan-privasi",
     "https://jatahin.example/changelog",
+    "https://jatahin.example/traktir-kopi",
   ]);
   assert.match(
     await (await fetch(`${origin}/robots.txt`)).text(),

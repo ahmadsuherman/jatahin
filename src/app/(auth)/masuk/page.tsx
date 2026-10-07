@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { KikiMascot } from "@/components/mascot/kiki-mascot";
 import { ThemeToggle } from "@/components/shell/theme-provider";
 import { PublicFooter } from "@/features/public/public-footer";
+import { SupportButton } from "@/features/support/support-button";
 export const metadata: Metadata = {
   title: "Masuk",
   robots: { ...privateRobots, follow: true },
@@ -24,9 +25,12 @@ export default async function Login({
   const { error } = await searchParams;
   return (
     <div className="flex min-h-dvh flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-3">
         <BrandLogo />
-        <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-2">
+          <SupportButton compact />
+          <ThemeToggle />
+        </div>
       </header>
       <main id="main-content" className="flex flex-1 flex-col gap-6 py-8">
         <section>

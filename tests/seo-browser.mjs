@@ -9,6 +9,7 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
     ["/cara-pakai", "Cara pakai Jatahin", "cara-pakai"],
     ["/kebijakan-privasi", "Kebijakan Privasi Jatahin", "kebijakan-privasi"],
     ["/changelog", "Pembaruan Jatahin", "changelog"],
+    ["/traktir-kopi", "Traktir kopi untuk Jatahin.", "traktir-kopi"],
   ];
   for (const [path, heading, image] of routes) {
     for (const userAgent of ["Mozilla/5.0", "Googlebot/2.1 (+http://www.google.com/bot.html)"]) {

@@ -16,6 +16,8 @@ const paths = {
   grip: "M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01",
   up: "m6 15 6-6 6 6",
   down: "m6 9 6 6 6-6",
+  coffee: "M4 8h12v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Zm12 1h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2M2 22h18",
+  download: "M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4",
 } satisfies Record<string, string>;
 export type IconName = keyof typeof paths;
 export function Icon({

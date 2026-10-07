@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
-import { PublicHeader } from "@/features/public/public-header";
-import { PublicFooter } from "@/features/public/public-footer";
+import { auth } from "@/auth";
+import { authIsConfigured } from "@/lib/env";
+import { PublicShell } from "@/features/public/public-shell";
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
-      <PublicHeader />
-      <main id="main-content" className="py-10">{children}</main>
-      <PublicFooter />
-    </div>
-  );
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  const session = authIsConfigured() ? await auth() : null;
+  return <PublicShell signedIn={Boolean(session?.user.id)}>{children}</PublicShell>;
 }

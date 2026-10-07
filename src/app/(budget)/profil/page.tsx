@@ -11,6 +11,7 @@ import { configuredPush } from "@/lib/push-env";
 import { pushDeviceHash } from "@/server/notifications/device";
 import { db } from "@/server/db";
 import { VersionLink } from "@/features/changelog/version-link";
+import { SupportCard } from "@/features/support/support-card";
 export default async function Profile() {
   const user = await requireUser();
   const deviceHash = await pushDeviceHash();
@@ -48,6 +49,7 @@ export default async function Profile() {
       <TutorialTrigger />
       <NotificationSettings enabled={user.dailyReminderEnabled} endpointHash={device?.endpointHash ?? null} publicKey={configuredPush()?.publicKey ?? null} />
       <FeedbackForm available={feedbackIsConfigured()} />
+      <SupportCard />
       <nav aria-label="Informasi Jatahin" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <Link href="/cara-pakai" className="text-accent underline underline-offset-4">
           Cara pakai
@@ -62,7 +64,7 @@ export default async function Profile() {
       </p>
       <form action={logout}>
         <input type="hidden" name="intent" value="logout" />
-        <button className="secondary">
+        <button className="secondary border-danger/60 text-danger hover:border-danger hover:bg-danger/10 focus-visible:outline-danger">
           <Icon name="logout" className="h-4 w-4" />
           Keluar dari akun
         </button>
