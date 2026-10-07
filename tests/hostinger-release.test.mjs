@@ -43,6 +43,21 @@ test("pembungkus menerima spasi dan tanda kutip setara", async () => {
   });
 });
 
+test("salinan Hostinger tanpa newline terakhir tetap cocok dengan blob tag", async () => {
+  await withWrappedConfig(async (directory) => {
+    writeFileSync(join(directory, "next.config.ts"), wrapper.replace("6ac4b6247d6eb", "6ac4c2c394e21"));
+    writeFileSync(join(directory, "6ac4c2c394e21.next.config.ts"), original.subarray(0, -1));
+    await verifyArchive(client, commit, directory);
+  });
+});
+
+test("newline terakhir yang ditambahkan Hostinger juga diperbolehkan", async () => {
+  await withWrappedConfig(async (directory) => {
+    writeFileSync(join(directory, originalName), Buffer.concat([original, Buffer.from("\n")]));
+    await verifyArchive(client, commit, directory);
+  });
+});
+
 for (const hasGit of [false, true]) {
   test(`persiapan rilis menerima pembungkus ${hasGit ? "pada checkout kotor" : "pada arsip tanpa Git"}`, async () => {
     await withWrappedConfig(async (directory) => {
@@ -90,13 +105,13 @@ test("konfigurasi asli wajib ada dan berupa file biasa", async () => {
   await withWrappedConfig(async (directory) => {
     const file = join(directory, originalName);
     rmSync(file);
-    await assert.rejects(verifyArchive(client, commit, directory), /Isi source/);
+    await assert.rejects(verifyArchive(client, commit, directory), /Konfigurasi asli Hostinger tidak ditemukan/);
     mkdirSync(file);
-    await assert.rejects(verifyArchive(client, commit, directory), /Isi source/);
+    await assert.rejects(verifyArchive(client, commit, directory), /Konfigurasi asli Hostinger harus berupa file biasa/);
     rmSync(file, { recursive: true });
     writeFileSync(join(directory, "real-config.ts"), original);
     symlinkSync("real-config.ts", file);
-    await assert.rejects(verifyArchive(client, commit, directory), /Isi source/);
+    await assert.rejects(verifyArchive(client, commit, directory), /Konfigurasi asli Hostinger harus berupa file biasa/);
   });
 });
 
@@ -113,8 +128,8 @@ test("file asli yang diimpor harus cocok, bukan salinan lain atau pembungkus ber
     writeFileSync(join(directory, "abcdef1234567.next.config.ts"), original);
     writeFileSync(join(directory, originalName), wrapper);
     await assert.rejects(verifyArchive(client, commit, directory), /Isi source/);
-    writeFileSync(join(directory, originalName), Buffer.concat([original, Buffer.from("\n")]));
-    await assert.rejects(verifyArchive(client, commit, directory), /Isi source/);
+    writeFileSync(join(directory, originalName), Buffer.concat([original, Buffer.from("\n\n")]));
+    await assert.rejects(verifyArchive(client, commit, directory), /Konfigurasi asli Hostinger berbeda dari tag/);
   });
 });
 

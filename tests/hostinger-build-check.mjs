@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -22,6 +22,10 @@ try {
     recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE,
   });
   renameSync(join(directory, "next.config.ts"), join(directory, "6ac4b6247d6eb.next.config.ts"));
+  const originalPath = join(directory, "6ac4b6247d6eb.next.config.ts");
+  const original = readFileSync(originalPath);
+  if (original.at(-1) !== 10) throw new Error("Fixture konfigurasi asli harus memiliki newline terakhir.");
+  writeFileSync(originalPath, original.subarray(0, -1));
   copyFileSync(join(directory, "tests/fixtures/hostinger-next.config.txt"), join(directory, "next.config.ts"));
   const preload = join(directory, "hostinger-build-fixture.mjs");
   writeFileSync(preload, `import './tests/fixtures/github-releases-mock.mjs';
@@ -34,7 +38,7 @@ globalThis.fetch = async (input, options) => {
   if (url.startsWith('https://api.github.com/repos/test-owner/jatahin/git/trees/')) {
     const data = await response.json();
     data.tree = data.tree.map(entry => entry.path === 'next.config.ts'
-      ? { ...entry, sha: blobHash(readFileSync('6ac4b6247d6eb.next.config.ts')) } : entry);
+      ? { ...entry, sha: blobHash(Buffer.concat([readFileSync('6ac4b6247d6eb.next.config.ts'), Buffer.from('\\n')])) } : entry);
     return Response.json(data);
   }
   return response;

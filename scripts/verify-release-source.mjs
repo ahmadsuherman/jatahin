@@ -11,12 +11,18 @@ const hostingerWrapper = new RegExp([
   String.raw`export\s+default\s+config\s*;\s*$`,
 ].join(String.raw`\s*`), "u");
 
-function matchesHostingerConfig(contents, expectedHash, cwd) {
+function hostingerConfigIssue(contents, expectedHash, cwd) {
   const originalName = hostingerWrapper.exec(contents.toString("utf8"))?.groups?.original;
-  if (!originalName) return false;
+  if (!originalName) return "Pembungkus Hostinger tidak dikenali.";
   const original = join(cwd, `${originalName}.ts`);
-  if (!existsSync(original) || !lstatSync(original).isFile()) return false;
-  return blobHash(readFileSync(original)) === expectedHash;
+  const label = JSON.stringify(`${originalName}.ts`);
+  if (!existsSync(original)) return `Konfigurasi asli Hostinger tidak ditemukan: ${label}.`;
+  if (!lstatSync(original).isFile()) return `Konfigurasi asli Hostinger harus berupa file biasa: ${label}.`;
+  const source = readFileSync(original);
+  if (blobHash(source) === expectedHash) return null;
+  const alternate = source.at(-1) === 10 ? source.subarray(0, -1) : Buffer.concat([source, Buffer.from("\n")]);
+  if (blobHash(alternate) === expectedHash) return null;
+  return `Konfigurasi asli Hostinger berbeda dari tag: ${label} (hash aktual ${blobHash(source)}, hash tag ${expectedHash}).`;
 }
 
 export function isReleaseSource(path) {
@@ -54,8 +60,9 @@ export async function verifyArchive(client, commit, cwd) {
     if (!lstatSync(file).isFile())
       throw new Error(`Isi source berbeda dari tag GitHub: ${JSON.stringify(entry.path)}. Deploy source commit tag tersebut.`);
     const contents = readFileSync(file);
-    if (blobHash(contents) !== entry.sha &&
-      !(entry.path === "next.config.ts" && matchesHostingerConfig(contents, entry.sha, cwd)))
-      throw new Error(`Isi source berbeda dari tag GitHub: ${JSON.stringify(entry.path)}. Deploy source commit tag tersebut.`);
+    if (blobHash(contents) === entry.sha) continue;
+    const issue = entry.path === "next.config.ts" ? hostingerConfigIssue(contents, entry.sha, cwd) : "";
+    if (issue === null) continue;
+    throw new Error(`Isi source berbeda dari tag GitHub: ${JSON.stringify(entry.path)}. ${issue} Deploy source commit tag tersebut.`);
   }
 }

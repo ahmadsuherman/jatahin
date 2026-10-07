@@ -8,6 +8,7 @@ import { prepareSnapshot, writeSnapshot, checkoutInfo } from "../scripts/prepare
 import { githubClient } from "../scripts/github-releases.mjs";
 import { sourceFiles, blobHash, verifyArchive } from "../scripts/verify-release-source.mjs";
 import "./hostinger-release.test.mjs";
+import "./selector-parser-security.test.mjs";
 
 const sha = "a".repeat(40), older = "b".repeat(40), unrelated = "c".repeat(40);
 const tag = (name, commit = sha) => ({ name, commit: { sha: commit } });
