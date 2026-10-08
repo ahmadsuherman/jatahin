@@ -22,7 +22,7 @@ export const isPublicSite =
   !["localhost", "127.0.0.1", "0.0.0.0", "[::1]"].includes(siteUrl.hostname) &&
   !siteUrl.hostname.endsWith(".localhost");
 export const siteDescription =
-  "Atur budget harian dari gajian ke gajian. Buat rencana pengeluaran rutin, catat pembayaran aktual, dan pantau jatah aman per hari bersama Jatahin.";
+  "Atur jatah harian dari uang saku, penghasilan, atau uang yang disisihkan. Buat rencana pengeluaran rutin, catat pembayaran aktual, dan pantau jatah aman per hari bersama Jatahin.";
 export const privateRobots = {
   index: false,
   follow: false,
@@ -52,7 +52,7 @@ export const siteMetadata: Metadata = {
   metadataBase: siteUrl,
   applicationName: "Jatahin",
   title: {
-    default: "Jatahin — Budget harian sampai gajian",
+    default: "Jatahin — Atur jatah harian sesuai kebutuhanmu",
     template: "%s · Jatahin",
   },
   description: siteDescription,
@@ -61,20 +61,20 @@ export const siteMetadata: Metadata = {
     type: "website",
     siteName: "Jatahin",
     locale: "id_ID",
-    title: "Jatahin — Budget harian sampai gajian",
+    title: "Jatahin — Atur jatah harian sesuai kebutuhanmu",
     description: siteDescription,
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Jatahin — Atur budget harian, tenang sampai gajian",
+        alt: "Jatahin — Atur jatah hari ini, lebih tenang besok",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jatahin — Budget harian sampai gajian",
+    title: "Jatahin — Atur jatah harian sesuai kebutuhanmu",
     description: siteDescription,
     images: ["/opengraph-image"],
   },

@@ -93,7 +93,7 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     assert.equal((await db.user.findUniqueOrThrow({ where: { id: other.id } })).onboardingSeenAt, null);
     await page.reload();
     assert.equal(await dialog.count(), 0);
-    await page.getByRole("heading", { name: "Saldo awal sudah dicatat. Yuk, isi rencananya." }).waitFor();
+    await page.getByRole("heading", { name: "Jatah awal sudah dicatat. Yuk, isi rencananya." }).waitFor();
     await page.screenshot({ path: "artifacts/onboarding/cycle-kosong-mobile.png", fullPage: true });
     const secondPage = await context.newPage();
     await secondPage.goto(`${origin}/beranda`);
@@ -107,7 +107,7 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
       await addForm.getByRole("button", { name: "Tambah pengeluaran rutin" }).click();
       await page.getByRole("list", { name: "Urutan pengeluaran rutin" }).getByText(name, { exact: true }).waitFor();
     }
-    await page.getByText("2 pengeluaran rutin · 6 target · Rp 120.000", { exact: true }).waitFor();
+    await page.getByText("2 pengeluaran rutin · 10 target · Rp 200.000", { exact: true }).waitFor();
     assert.equal(await db.dailyTarget.count({ where: { cycleId: cycle.id } }), 0);
     await page.screenshot({ path: "artifacts/onboarding/rutinitas-siap-mobile.png", fullPage: true });
     const applyForm = page.locator("form").filter({ has: page.getByRole("button", { name: "Terapkan ke periode jatah ini" }) });
@@ -125,14 +125,16 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     await applyForm.locator('input[name="userId"]').evaluate((element) => element.remove());
     await page.goto(`${origin}/beranda`);
     await page.getByRole("heading", { name: "Pengeluaran rutin siap. Yuk, jadikan target." }).waitFor();
+    await page.goto(`${origin}/profil/template`);
     await applyForm.getByRole("button", { name: "Terapkan ke periode jatah ini" }).dblclick();
     await page.waitForURL(`${origin}/beranda`);
     await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Terapkan ke periode jatah ini" }).count(), 0);
     assert.equal(await page.getByRole("link", { name: "Kelola pengeluaran rutin", exact: true }).count(), 1);
     const targets = await db.dailyTarget.findMany({ where: { cycleId: cycle.id } });
-    assert.equal(targets.length, 6);
-    assert.equal(targets.every((target) => target.targetOn >= offset(0) && target.targetOn < offset(3)), true);
+    assert.equal(targets.length, 10);
+    assert.equal(targets.every((target) => target.targetOn >= offset(-2) && target.targetOn < offset(3)), true);
+    assert.ok(targets.every((target) => target.paidAt === null && target.actualAmount === null));
     assert.equal(await db.extraExpense.count({ where: { cycleId: cycle.id } }), 1);
     await page.getByRole("checkbox", { name: "Tandai dibayar: Sarapan" }).click();
     await page.getByRole("checkbox", { name: "Batalkan pembayaran: Sarapan" }).waitFor();
@@ -141,7 +143,7 @@ export async function checkEmptyCycleSetup(browser, { db, secret, origin }) {
     await db.user.update({ where: { id: user.id }, data: { onboardingSeenAt: null } });
     await page.reload();
     assert.equal(await page.getByRole("dialog").count(), 0);
-    assert.equal(await page.getByRole("heading", { name: /Saldo awal sudah dicatat|Pengeluaran rutin siap/ }).count(), 0);
+    assert.equal(await page.getByRole("heading", { name: /Jatah awal sudah dicatat|Pengeluaran rutin siap/ }).count(), 0);
     await page.getByText(/Tidak ada pengeluaran rutin yang dijadwalkan hari ini/).waitFor();
     assert.deepEqual(errors, []);
   } catch (error) {

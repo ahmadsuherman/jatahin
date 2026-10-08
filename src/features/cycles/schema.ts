@@ -7,7 +7,7 @@ export const cycleSchema = z
     endsOn: dateSchema,
     depositAmount: amountSchema.refine(
       (value) => value > 0,
-      "Saldo awal harus lebih dari Rp0.",
+      "Jatah awal harus lebih dari Rp0.",
     ),
     requestKey: z.uuid(),
   })
@@ -18,6 +18,6 @@ export const cycleSchema = z
 
 export const createCycleSchema = cycleSchema.safeExtend({
   confirmed: z.literal("yes", {
-    error: "Centang persetujuan setelah memeriksa saldo awal dan tanggal periode jatah.",
+    error: "Centang persetujuan setelah memeriksa jatah awal dan tanggal periode jatah.",
   }),
 });

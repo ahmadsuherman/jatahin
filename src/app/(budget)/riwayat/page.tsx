@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { ReportFilterForm } from "@/features/history/report-filter";
 import { HistoryReport } from "@/features/history/history-report";
 import { parseReportFilter, type ReportFilter } from "@/features/history/schema";
+import { NewCycleButton } from "@/features/cycles/new-cycle-button";
 
 export default async function History({
   searchParams,
@@ -27,6 +28,7 @@ export default async function History({
   const validFilter: ReportFilter = filter.success && !unavailable
     ? filter.data : { view: "all", period: [] };
   const today = todayKey();
+  const running = cycles.find((cycle) => dayKey(cycle.startsOn) <= today && dayKey(cycle.endsOn) > today);
   return (
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -34,17 +36,14 @@ export default async function History({
           <p className="eyebrow">Setiap periode jatah, ada ceritanya</p>
           <h1 className="page-title mt-3">Riwayat jatahmu.</h1>
         </div>
-        <Link href="/cycle/baru" className="secondary">
-          <Icon name="plus" className="h-4 w-4" />
-          Periode jatah baru
-        </Link>
+        <NewCycleButton endsOn={running ? dayKey(running.endsOn) : undefined} />
       </header>
       {cycles.length > 0 && (
         <section aria-labelledby="history-report-title" className="space-y-4">
           <div>
             <h2 id="history-report-title" className="section-title">Laporan uang masuk & keluar</h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Uang masuk berasal dari saldo awal periode. Uang keluar mencakup pengeluaran rutin yang sudah dibayar dan pengeluaran tambahan.
+              Uang masuk berasal dari jatah awal periode. Uang keluar mencakup pengeluaran rutin yang sudah dibayar dan pengeluaran tambahan.
             </p>
           </div>
           <ReportFilterForm

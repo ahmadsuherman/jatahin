@@ -4,9 +4,6 @@ export function refreshBudget() {
     revalidatePath(path);
   revalidatePath("/riwayat/[cycleId]", "page");
 }
-export function refreshProfile() {
-  for (const path of ["/profil", "/cycle/baru", "/beranda"]) revalidatePath(path);
-}
 export function refreshTemplates() {
   revalidatePath("/profil/template");
   revalidatePath("/cycle/baru");

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "../../src/server/db";
 import { applyCycleRoutines } from "../../src/server/services/apply-cycle-routines";
 import { markOnboardingSeen } from "../../src/server/services/mark-onboarding-seen";
-import { todayKey, dayKey, parseDay, DAY_MS } from "../../src/lib/calendar";
+import { todayKey, parseDay, DAY_MS } from "../../src/lib/calendar";
 
 const url = process.env.DATABASE_URL;
 if (!url || new URL(url).pathname !== "/jatahku_test") throw new Error("Gunakan database terpisah bernama jatahku_test.");
@@ -37,7 +37,7 @@ test("cycle kosong membutuhkan rutinitas aktif milik pemiliknya", async () => {
   assert.equal(await db.dailyTarget.count({ where: { cycleId } }), 0);
 });
 
-test("hari aktif di luar sisa cycle ditolak tanpa target sebagian", async () => {
+test("hari aktif di luar seluruh periode ditolak tanpa target sebagian", async () => {
   const fourthDay = offset(4);
   const mask = 1 << ((fourthDay.getUTCDay() + 6) % 7);
   const template = await db.planTemplate.create({ data: { userId: owner, name: "Belum jadwalnya", plannedAmount: 10000, activeDaysMask: mask } });
@@ -46,7 +46,7 @@ test("hari aktif di luar sisa cycle ditolak tanpa target sebagian", async () => 
   await db.planTemplate.update({ where: { id: template.id }, data: { archivedAt: new Date() } });
 });
 
-test("penerapan concurrent hanya sekali, dari hari ini, semua template aktif menjadi snapshot", async () => {
+test("penerapan concurrent hanya sekali, sejak tanggal mulai, semua template aktif menjadi snapshot", async () => {
   await db.planTemplate.createMany({ data: [
     { userId: owner, name: "Sarapan", plannedAmount: 15000, activeDaysMask: 127, sortOrder: 0 },
     { userId: owner, name: "Makan siang", plannedAmount: 25000, activeDaysMask: 127, sortOrder: 1 },
@@ -55,9 +55,9 @@ test("penerapan concurrent hanya sekali, dari hari ini, semua template aktif men
   const results = await Promise.allSettled([applyCycleRoutines(owner, cycleId), applyCycleRoutines(owner, cycleId)]);
   assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
   const targets = await db.dailyTarget.findMany({ where: { cycleId } });
-  assert.equal(targets.length, 6);
-  assert.equal(targets.reduce((total, target) => total + target.plannedAmount, 0), 120000);
-  assert.equal(targets.every((target) => dayKey(target.targetOn) >= today && target.targetOn < offset(3)), true);
+  assert.equal(targets.length, 10);
+  assert.equal(targets.reduce((total, target) => total + target.plannedAmount, 0), 200000);
+  assert.equal(targets.every((target) => target.targetOn >= offset(-2) && target.targetOn < offset(3)), true);
   assert.equal(targets.every((target) => !target.paidAt && target.actualAmount === null), true);
   assert.equal(await db.extraExpense.count({ where: { cycleId } }), 1);
 });

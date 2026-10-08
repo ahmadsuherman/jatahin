@@ -7,11 +7,11 @@ export function LandingPage() {
   return (
     <>
       <section aria-labelledby="jatahin-title">
-        <p className="eyebrow">Jatah harian, dari gajian ke gajian</p>
+        <p className="eyebrow">Jatah harian untuk setiap kebutuhan</p>
         <h1 id="jatahin-title" className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-.055em]">
           Jatahin.<br />
           Atur jatah hari ini,<br />
-          <span className="text-accent">tenang sampai gajian.</span>
+          <span className="text-accent">lebih tenang besok.</span>
         </h1>
         <div className="mt-4 flex items-center gap-3">
           <p className="flex-1 text-sm leading-6 text-muted">

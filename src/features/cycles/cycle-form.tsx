@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { createCycleAction } from "./actions";
-import { nextPayday } from "@/domain/cycle-dates";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
@@ -11,17 +10,15 @@ import { createCycleSchema } from "./schema";
 const validateCycle = (data: FormData) => createCycleSchema.safeParse(Object.fromEntries(data)).success;
 export function CycleForm({
   today,
-  payday,
   requestKey,
   templateCount,
 }: {
   today: string;
-  payday: number;
   requestKey: string;
   templateCount: number;
 }) {
   const [start, setStart] = useState(today);
-  const [end, setEnd] = useState(nextPayday(today, payday));
+  const [end, setEnd] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   return (
     <ActionForm
@@ -31,12 +28,12 @@ export function CycleForm({
     >
       <input type="hidden" name="requestKey" value={requestKey} />
       <MoneyField
-        label="Saldo awal untuk periode jatah ini"
+        label="Jatah untuk periode ini"
         name="depositAmount"
         min={1}
         required
         placeholder="5.000.000"
-        hint="Masukkan dana yang benar-benar ingin kamu gunakan. Sisa periode jatah sebelumnya tidak dipindahkan otomatis."
+        hint="Masukkan uang yang kamu siapkan sejak tanggal mulai. Catat pembayaran rutin atau pengeluaran tambahan sebelumnya lewat Riwayat agar saldo sesuai. Sisa periode sebelumnya tidak dipindahkan otomatis."
         onValueChange={() => setConfirmed(false)}
       />
       <div className="grid gap-5">
@@ -51,15 +48,10 @@ export function CycleForm({
             const value = event.target.value;
             if (value !== start) setConfirmed(false);
             setStart(value);
-            if (value) {
-              try {
-                setEnd(nextPayday(value, payday));
-              } catch {}
-            }
           }}
         />
         <Field
-          label="Gajian berikutnya"
+          label="Tanggal akhir"
           type="date"
           name="endsOn"
           required
@@ -69,14 +61,21 @@ export function CycleForm({
             if (value !== end) setConfirmed(false);
             setEnd(value);
           }}
-          hint="Pilih tanggal setelah tanggal mulai, maksimal 62 hari. Tanggal ini menjadi awal periode jatah berikutnya."
+          hint="Jatah berlaku sampai sehari sebelum tanggal ini. Pilih tanggal setelah tanggal mulai, dengan panjang periode maksimal 62 hari."
         />
       </div>
       <div className="rounded-2xl bg-accent/5 p-4 text-sm leading-6 text-muted">
         {templateCount
-          ? `${templateCount} pengeluaran rutin aktif akan menjadi target harian untuk periode ini.`
-          : "Belum ada pengeluaran rutin. Setelah periode jatah dibuat, tambahkan pengeluaran rutin lalu pilih Terapkan ke periode jatah ini untuk membuat target mulai hari ini."}{" "}
-        {templateCount > 0 && "Target yang dibuat tetap mengikuti rencana awal."}
+          ? `${templateCount} pengeluaran rutin aktif akan menjadi target harian sejak tanggal mulai periode, sesuai pilihan hari.`
+          : end && end <= today
+          ? "Belum ada pengeluaran rutin. Siapkan pengeluaran rutin sebelum menyimpan periode yang sudah selesai jika ingin membuat targetnya. Tanpa pengeluaran rutin, periode tetap bisa disimpan untuk mencatat pengeluaran tambahan."
+          : "Belum ada pengeluaran rutin. Setelah periode jatah dibuat, tambahkan pengeluaran rutin lalu pilih Terapkan ke periode jatah ini untuk membuat target sejak tanggal mulai periode."}
+        {templateCount > 0 && end && end <= today && (
+          <p className="mt-2">Periode ini sudah selesai. Catat pembayaran melalui Riwayat.</p>
+        )}
+        {start && start < today && (
+          <p className="mt-2">Target yang dibuat untuk tanggal sebelumnya tetap belum dicentang. Saldo baru berkurang saat pembayaran dicatat. Isi pembayaran yang sudah terjadi melalui Riwayat.</p>
+        )}
       </div>
       <CycleConfirmation confirmed={confirmed} onChange={setConfirmed} />
       <Feedback />

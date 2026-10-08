@@ -32,7 +32,6 @@ before(async () => {
       data: {
         googleSubject: `test-owner-${prefix}`,
         email: "owner@example.invalid",
-        paydayDay: 25,
       },
     })
   ).id;
@@ -100,7 +99,7 @@ test("cycle atomik, snapshot, idempotensi, dan overlap concurrent", async () => 
       .plannedAmount,
     15000,
   );
-  await assert.rejects(createCycle(owner, cycleInput()), /bertumpuk/);
+  await assert.rejects(createCycle(owner, cycleInput()), /masih berjalan/);
   const overlap = await Promise.allSettled([
     createCycle(other, cycleInput()),
     createCycle(other, cycleInput()),

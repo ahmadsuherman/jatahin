@@ -18,5 +18,5 @@ export function generateRemainingTargets(
     throw new Error(
       "Pengeluaran rutin hanya bisa diterapkan ke periode jatah yang sedang berjalan.",
     );
-  return generateDailyTargets(today, endsOn, templates);
+  return generateDailyTargets(startsOn, endsOn, templates);
 }

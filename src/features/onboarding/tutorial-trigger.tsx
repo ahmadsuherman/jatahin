@@ -14,7 +14,7 @@ export function TutorialTrigger() {
       <span>
         <span className="block font-semibold">Panduan Kiki</span>
         <span className="mt-1 block text-sm text-muted">
-          Pelajari alur dari saldo awal sampai jatah harian
+          Pelajari alur dari jatah awal sampai jatah harian
         </span>
       </span>
       <Icon name="chevron" className="h-5 w-5 shrink-0" />

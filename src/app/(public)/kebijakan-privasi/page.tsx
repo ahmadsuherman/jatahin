@@ -31,15 +31,14 @@ export default function PrivacyPage() {
             access token Google di database aplikasi.
           </li>
           <li>
-            <strong className="text-ink">Catatan anggaran:</strong> tanggal gajian,
-            saldo awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari, nominal rencana
+            <strong className="text-ink">Catatan anggaran:</strong> jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari, nominal rencana
             dan aktual, status pembayaran, serta tanggal, nominal, dan catatan
             pengeluaran tambahan yang kamu input.
           </li>
           <li>
             <strong className="text-ink">Preferensi dan data teknis:</strong> status
             panduan Kiki, waktu pembuatan atau pembaruan catatan, cookie sesi
-            login, dan preferensi tema yang disimpan di browser. Infrastruktur
+            login, serta preferensi tema dan penyembunyian nominal yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur
             hosting juga dapat mencatat akses dan kesalahan untuk operasional.
           </li>
           <li>
@@ -113,7 +112,7 @@ export default function PrivacyPage() {
         <h2 className="section-title text-ink">6. Pilihan dan permintaan terkait data</h2>
         <p className="mt-3">
           Kamu bisa mengoreksi preferensi, pembayaran, dan pengeluaran tambahan
-          melalui aplikasi. Saldo awal dan tanggal periode jatah yang telah disimpan tidak
+          melalui aplikasi. Jatah awal dan tanggal periode jatah yang telah disimpan tidak
           dapat diedit melalui form. Untuk meminta akses, koreksi lain, atau
           penghapusan data, hubungi Pengelola Jatahin melalui formulir
           Masukan untuk Jatahin di Profil dan pilih Masukan lainnya.

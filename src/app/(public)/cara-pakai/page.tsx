@@ -6,8 +6,8 @@ import { publicPageMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata(
   "/cara-pakai",
-  "Cara pakai Jatahin — Atur jatah sampai gajian",
-  "Panduan Jatahin: atur tanggal gajian, buat periode jatah, tambahkan pengeluaran rutin, catat pembayaran dan pengeluaran tambahan, lalu pahami jatah aman per hari.",
+  "Cara pakai Jatahin — Atur jatah sesuai kebutuhanmu",
+  "Panduan Jatahin: buat periode jatah sesuai kebutuhanmu, tambahkan pengeluaran rutin, catat pembayaran dan pengeluaran tambahan, lalu pahami jatah aman per hari.",
 );
 
 export default function GuidePage() {

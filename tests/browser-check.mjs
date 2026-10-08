@@ -154,7 +154,7 @@ async function checkMobileLayout(page) {
       .getAttribute("content"),
     "id_ID",
   );
-  assert.match(await publicPage.title(), /budget harian/i);
+  assert.match(await publicPage.title(), /jatah harian/i);
   assert.match(await publicPage.title(), /Jatahin/);
   assert.equal(await publicPage.getByText(/Jatahku/).count(), 0);
   await checkPublicSeo(publicPage, { origin, checkMobileLayout });
@@ -284,7 +284,7 @@ async function checkMobileLayout(page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`${origin}/beranda`);
   await page
-    .getByRole("heading", { name: "Mulai dari tanggal gajian." })
+    .getByRole("heading", { name: "Mulai dari jatahmu." })
     .waitFor();
   assert.match(
     await page.locator('meta[name="robots"]').getAttribute("content"),
@@ -292,7 +292,7 @@ async function checkMobileLayout(page) {
   );
   await checkLiquidNavigation(page, { origin });
   await page.goto(`${origin}/profil`);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").waitFor();
+  await page.getByRole("heading", { name: "Profil & preferensi", exact: true }).waitFor();
   const expectedVersion = JSON.parse(fs.readFileSync("src/generated/releases.json", "utf8")).version;
   const versionLink = page.getByRole("link", { name: expectedVersion ? new RegExp(`Jatahin ${expectedVersion.replaceAll(".", "\\.")}`) : /Jatahin · Versi pengembangan/ });
   assert.equal(await versionLink.getAttribute("href"), "/changelog");
@@ -300,29 +300,10 @@ async function checkMobileLayout(page) {
   await page.waitForURL(`${origin}/changelog`);
   await page.getByRole("heading", { name: "Pembaruan Jatahin", exact: true }).waitFor();
   await page.goto(`${origin}/profil`);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").waitFor();
+  await page.getByRole("heading", { name: "Profil & preferensi", exact: true }).waitFor();
   await checkMobileLayout(page);
-  const paydaySave = page.getByRole("button", { name: "Simpan tanggal gajian" });
-  await expectDisabled(paydaySave, true);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("32");
-  await expectDisabled(paydaySave, true);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("1");
-  await expectDisabled(paydaySave, false);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("");
-  await expectDisabled(paydaySave, true);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("25");
-  await page.getByRole("button", { name: "Simpan tanggal gajian" }).click();
-  await page.waitForURL(`${origin}/beranda`);
-  await page.getByRole("link", { name: "Mulai periode jatah", exact: true }).waitFor();
-  await page.goto(`${origin}/profil`);
-  await page.getByLabel("Biasanya gajian tanggal berapa?").fill("26");
-  await page.getByRole("button", { name: "Simpan tanggal gajian" }).click();
-  await page
-    .getByRole("status")
-    .filter({ hasText: "Tanggal gajian tersimpan" })
-    .waitFor();
-  assert.equal(new URL(page.url()).pathname, "/profil");
-  assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId } })).paydayDay, 26);
+  assert.equal(await page.getByRole("button", { name: "Simpan tanggal gajian" }).count(), 0);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId } })).paydayDay, null);
   await checkFeedback(page, feedbackCalls);
   await checkNotifications(page, context, browser, { db, userId, origin, publicKey: vapid.getPublicKey().toString("base64url"), cronSecret });
   await checkFeedbackUnavailable(context, {
@@ -344,7 +325,7 @@ async function checkMobileLayout(page) {
   await page.getByRole("list", { name: "Urutan pengeluaran rutin" }).getByText("Sarapan", { exact: true }).waitFor();
   await expectDisabled(page.getByRole("button", { name: "Tambah pengeluaran rutin", exact: true }), true);
   await page.goto(`${origin}/cycle/baru`);
-  const deposit = page.getByLabel("Saldo awal untuk periode jatah ini");
+  const deposit = page.getByLabel("Jatah untuk periode ini");
   await deposit.waitFor();
   await checkMobileLayout(page);
   await deposit.pressSequentially("5000000");
@@ -388,6 +369,8 @@ async function checkMobileLayout(page) {
   );
   const start = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   await page.getByLabel("Tanggal mulai").fill(start);
+  const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Tanggal akhir", { exact: true }).fill(nextWeek);
   const confirmation = page.getByRole("checkbox", {
     name: "Saya sudah memeriksa data dan memahami ketentuan ini.",
     exact: true,
@@ -434,7 +417,7 @@ async function checkMobileLayout(page) {
   assert.equal(await confirmation.isChecked(), false);
   await deposit.fill("1000000");
   await confirmation.check();
-  const end = page.getByLabel("Gajian berikutnya");
+  const end = page.getByLabel("Tanggal akhir");
   const previousEnd = await end.inputValue();
   await deposit.fill("");
   await confirmation.check();
@@ -465,7 +448,7 @@ async function checkMobileLayout(page) {
   await confirmation.check();
   await beginCycle.dblclick();
   await page.waitForURL(`${origin}/beranda`);
-  await page.getByText("Rp 1.000.000", { exact: true }).first().waitFor();
+  await page.locator("[data-budget-amount]:visible").filter({ hasText: /Rp\s*1\.000\.000/ }).first().waitFor();
   assert.equal(await db.cycle.count({ where: { userId } }), 1);
   await page.goto(`${origin}/hari-ini`);
   await page
@@ -520,7 +503,7 @@ async function checkMobileLayout(page) {
   await page.getByLabel("Aktual (Rp)").fill("17000");
   assert.equal(await page.getByLabel("Aktual (Rp)").inputValue(), "17.000");
   await page.getByRole("button", { name: "Simpan", exact: true }).click();
-  await page.getByText("Rp 17.000", { exact: true }).waitFor();
+  await page.locator("[data-budget-amount]:visible").filter({ hasText: /Rp\s*17\.000/ }).first().waitFor();
   await page.locator('[data-kiki-state="full"]').waitFor();
   await page.screenshot({
     path: "artifacts/phase-1/kiki-full.png",
@@ -654,9 +637,10 @@ async function checkMobileLayout(page) {
   await page
     .getByRole("checkbox", { name: "Tandai dibayar: Sarapan" })
     .waitFor();
-  const target = await db.dailyTarget.findFirstOrThrow({
-    where: { cycleId: cycle.id, paidAt: null },
+  const target = await db.dailyTarget.findUniqueOrThrow({
+    where: { id: actual.id },
   });
+  assert.equal(target.paidAt, null);
   if (target.actualAmount !== null)
     throw new Error("Pembatalan tidak mengosongkan aktual");
   await page.locator('[data-kiki-state="ready"]').waitFor();
@@ -767,13 +751,13 @@ async function checkMobileLayout(page) {
       onboardingAccountPersistence: true,
       onboardingKeyboardAndReducedMotion: true,
       emptyCycleSetup: true,
-      firstPaydayRedirect: true,
-      laterPaydayStaysInProfile: true,
+      noPaydaySetup: true,
+      directBudgetStart: true,
       templateDragTouchAndKeyboard: true,
       templateOrderPersistsAndPreservesSnapshots: true,
       moneyFormWaitsForHydration: true,
       applyRoutinesIsolationAndValidation: true,
-      applyRoutinesFromToday: true,
+      applyRoutinesFromPeriodStart: true,
       noSetupPromptOnRestDays: true,
       template: true,
       cycle: true,

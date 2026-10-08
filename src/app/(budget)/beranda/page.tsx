@@ -2,7 +2,9 @@ import Link from "@/components/ui/app-link";
 import { requireUser } from "@/server/require-user";
 import { activeCycle, cycleBudget } from "@/server/queries/cycles";
 import { dayKey, displayDay, todayKey } from "@/lib/calendar";
-import { rupiah } from "@/lib/money";
+import { BudgetAmount } from "@/features/budget/budget-amount";
+import { AmountVisibility } from "@/features/budget/amount-visibility";
+import { NewCycleButton } from "@/features/cycles/new-cycle-button";
 import { BudgetSummary } from "@/components/budget-summary";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -27,18 +29,10 @@ export default async function Home() {
         </div>
         <KikiMascot welcome />
         <EmptyState
-          title={
-            user.paydayDay
-              ? "Siap sampai gajian berikutnya?"
-              : "Mulai dari tanggal gajian."
-          }
-          description={
-            user.paydayDay
-              ? "Tentukan uang yang ingin kamu pakai sampai gajian, lalu tambahkan pengeluaran rutin seperti makan dan transportasi."
-              : "Atur tanggal gajian agar Jatahin bisa menghitung periode jatahmu."
-          }
-          href={user.paydayDay ? "/cycle/baru" : "/profil"}
-          action={user.paydayDay ? "Mulai periode jatah" : "Atur tanggal gajian"}
+          title="Mulai dari jatahmu."
+          description="Tentukan jatah dan rentang waktu yang kamu inginkan, lalu tambahkan pengeluaran rutin seperti makan dan transportasi."
+          href="/cycle/baru"
+          action="Mulai periode jatah"
           icon="wallet"
         />
         <Link
@@ -57,6 +51,7 @@ export default async function Home() {
   const paid = targets.filter((target) => target.paidAt !== null).length;
   const templates = cycle.dailyTargets.length ? [] : await userTemplates(user.id);
   return (
+    <AmountVisibility>
     <div className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 max-w-full">
@@ -75,30 +70,31 @@ export default async function Home() {
       <div className="grid gap-6">
         <BudgetSummary budget={budget} />
         <section className="flex flex-col justify-center px-1 py-2">
-          <p className="eyebrow">Sampai gajian berikutnya</p>
+          <p className="eyebrow">Batas periode jatah</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight">
             {displayDay(cycle.endsOn)}
           </h2>
           <dl className="mt-6 space-y-4 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-muted">Saldo awal</dt>
+              <dt className="text-muted">Jatah untuk periode ini</dt>
               <dd className="font-medium tabular-nums">
-                {rupiah(cycle.depositAmount)}
+                <BudgetAmount amount={cycle.depositAmount} />
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-muted">Target belum dibayar</dt>
+              <dt className="text-muted">Sisa anggaran rutin</dt>
               <dd className="font-medium tabular-nums">
-                {rupiah(budget.remainingTarget)}
+                <BudgetAmount amount={budget.remainingTarget} />
               </dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Pengeluaran tambahan</dt>
               <dd className="font-medium tabular-nums">
-                {rupiah(budget.extra)}
+                <BudgetAmount amount={budget.extra} />
               </dd>
             </div>
           </dl>
+          <p className="mt-3 text-xs leading-5 text-muted">Sisa anggaran rutin adalah dana yang disisihkan untuk pengeluaran rutin yang belum dicatat.</p>
         </section>
       </div>
       <section>
@@ -137,6 +133,8 @@ export default async function Home() {
         Periode {displayDay(cycle.startsOn)} sampai sebelum{" "}
         {displayDay(cycle.endsOn)}.
       </p>
+      <NewCycleButton endsOn={dayKey(cycle.endsOn)} />
     </div>
+    </AmountVisibility>
   );
 }

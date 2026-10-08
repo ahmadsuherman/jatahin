@@ -4,25 +4,29 @@ import { userTemplates } from "@/server/queries/profile";
 import { todayKey } from "@/lib/calendar";
 import { CycleForm } from "@/features/cycles/cycle-form";
 import { EmptyState } from "@/components/ui/empty-state";
+import { currentCycle } from "@/server/queries/cycles";
+import { dayKey } from "@/lib/calendar";
+import { NewCycleButton } from "@/features/cycles/new-cycle-button";
 export default async function NewCycle() {
   const user = await requireUser();
-  if (!user.paydayDay)
+  const running = await currentCycle(user.id);
+  if (running)
     return (
-      <EmptyState
-        title="Kapan tanggal gajianmu?"
-        description="Atur tanggal gajian sebelum mulai membuat periode jatah."
-        href="/profil"
-        action="Atur tanggal gajian"
-      />
+      <div className="space-y-6">
+        <EmptyState title="Selesaikan periode jatahmu dulu."
+          description="Satu periode berjalan membantu menjaga catatan dan jatah harianmu tetap jelas."
+          href="/beranda" action="Kembali ke Beranda" />
+        <NewCycleButton endsOn={dayKey(running.endsOn)} />
+      </div>
     );
   const templates = await userTemplates(user.id);
   return (
     <div className="mx-auto max-w-xl space-y-7">
       <header>
-        <p className="eyebrow">Dari gajian ke gajian</p>
+        <p className="eyebrow">Rencana sesuai kebutuhanmu</p>
         <h1 className="page-title mt-3">Jatah baru, mulai lagi.</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Tentukan saldo awal dan rentang waktu sampai gajian berikutnya.
+          Tentukan jatah dan rentang waktu pilihanmu, misalnya mingguan atau bulanan.
         </p>
       </header>
       <Link
@@ -33,7 +37,6 @@ export default async function NewCycle() {
       </Link>
       <CycleForm
         today={todayKey()}
-        payday={user.paydayDay}
         requestKey={crypto.randomUUID()}
         templateCount={templates.length}
       />

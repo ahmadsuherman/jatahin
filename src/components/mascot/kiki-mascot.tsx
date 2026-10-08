@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { rupiah } from "@/lib/money";
+import { BudgetAmount } from "@/features/budget/budget-amount";
 import { KikiMotionArtwork } from "./kiki-motion-artwork";
 import { useKiki } from "./kiki-provider";
 
@@ -64,8 +64,8 @@ export function KikiMascot({ date, budget, welcome = false }: KikiMascotProps) {
           </p>
           {budget && (
             <p className="mt-3 text-xs tabular-nums text-muted">
-              Terpakai {rupiah(budget.spent)} <span aria-hidden="true">/</span>{" "}
-              Target {rupiah(budget.planned)}
+              Terpakai <BudgetAmount amount={budget.spent} /> <span aria-hidden="true">/</span>{" "}
+              Target <BudgetAmount amount={budget.planned} />
             </p>
           )}
         </div>

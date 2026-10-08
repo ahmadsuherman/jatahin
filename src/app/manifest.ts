@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Jatahin",
     short_name: "Jatahin",
-    description: "Atur budget harian, tenang sampai gajian bersama Kiki.",
+    description: "Atur jatah harian sesuai kebutuhanmu bersama Kiki.",
     lang: "id-ID",
     start_url: "/beranda",
     scope: "/",

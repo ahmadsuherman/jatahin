@@ -4,7 +4,7 @@ import { VersionLink } from "@/features/changelog/version-link";
 export function PublicFooter() {
   return (
     <footer className="safe-bottom border-t border-line/10 pt-5 text-xs leading-6 text-muted">
-      <p>Jatahin — ruang untuk hidup, sampai gajian berikutnya.</p>
+      <p>Jatahin — ruang untuk hidup, satu hari setiap kali.</p>
       <nav aria-label="Informasi Jatahin" className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
         <AppLink href="/" className="text-accent underline underline-offset-4">Homepage</AppLink>
         <AppLink href="/tentang" className="text-accent underline underline-offset-4">Tentang Jatahin</AppLink>

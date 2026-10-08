@@ -2,13 +2,14 @@ import { z } from "zod";
 import { cycleSchema } from "../../features/cycles/schema";
 import { parseDay, todayKey, dayKey } from "../../lib/calendar";
 import { InputError } from "../../lib/action-result";
-import { generateDailyTargets } from "../../domain/generate-daily-targets";
+import { generateCycleTargets } from "../../domain/generate-cycle-targets";
 import { userTransaction } from "../transaction";
 export async function createCycle(
   userId: string,
   data: z.infer<typeof cycleSchema>,
 ) {
-  if (data.startsOn > todayKey())
+  const today = todayKey();
+  if (data.startsOn > today)
     throw new InputError("Periode jatah baru bisa dimulai hari ini atau sebelumnya.");
   return userTransaction(userId, async (tx) => {
     const duplicate = await tx.cycle.findUnique({
@@ -26,9 +27,12 @@ export async function createCycle(
       }
       return duplicate;
     }
-    const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-    if (!user.paydayDay)
-      throw new InputError("Atur tanggal gajian di Profil terlebih dahulu.");
+    const current = await tx.cycle.findFirst({
+      where: { userId, startsOn: { lte: parseDay(today) }, endsOn: { gt: parseDay(today) } },
+      select: { id: true },
+    });
+    if (current)
+      throw new InputError("Periode jatahmu masih berjalan. Kamu bisa membuat periode baru setelah periode ini selesai.");
     const startsOn = parseDay(data.startsOn),
       endsOn = parseDay(data.endsOn);
     const overlap = await tx.cycle.findFirst({
@@ -42,7 +46,7 @@ export async function createCycle(
       where: { userId, archivedAt: null },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     });
-    const targets = generateDailyTargets(data.startsOn, data.endsOn, templates);
+    const targets = generateCycleTargets(data.startsOn, data.endsOn, today, templates);
     const cycle = await tx.cycle.create({
       data: {
         userId,
@@ -50,7 +54,7 @@ export async function createCycle(
         startsOn,
         endsOn,
         depositAmount: data.depositAmount,
-        paydaySnapshot: user.paydayDay,
+        paydaySnapshot: endsOn.getUTCDate(),
       },
     });
     if (targets.length)

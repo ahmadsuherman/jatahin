@@ -1,4 +1,5 @@
-import { rupiah } from "@/lib/money";
+import { BudgetAmount } from "@/features/budget/budget-amount";
+import { AmountVisibilityToggle } from "@/features/budget/amount-visibility";
 import type { calculateBudget } from "@/domain/calculate-budget";
 import { Icon } from "./ui/icon";
 export function BudgetSummary({
@@ -17,15 +18,18 @@ export function BudgetSummary({
         aria-hidden="true"
       />
       <div className="relative">
-        <p className="eyebrow">Saldo yang tersisa</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="eyebrow">Saldo yang tersisa</p>
+          <AmountVisibilityToggle />
+        </div>
         <p
           className={`mt-4 break-words text-[2rem] font-semibold leading-tight tracking-[-.055em] tabular-nums ${budget.balance < 0 ? "text-danger" : ""}`}
         >
-          {rupiah(budget.balance)}
+          <BudgetAmount amount={budget.balance} />
         </p>
         <div className="mt-3 flex items-center gap-2 text-sm text-muted">
           <Icon name="wallet" className="h-4 w-4" />
-          Terpakai {rupiah(budget.spent)}
+          Terpakai <BudgetAmount amount={budget.spent} />
         </div>
         <div className="mt-7 border-t border-line/10 pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -35,12 +39,12 @@ export function BudgetSummary({
             >
               {budget.safePerDay === null
                 ? "Periode jatah sudah berakhir"
-                : rupiah(budget.safePerDay)}
+                : <BudgetAmount amount={budget.safePerDay} />}
             </p>
           </div>
           <p className="mt-2 text-xs leading-5 text-muted">
             {budget.remainingDays > 0
-              ? `${budget.remainingDays} hari tersisa, termasuk hari ini. Target yang belum dibayar sudah dicadangkan.`
+              ? `${budget.remainingDays} hari tersisa, termasuk hari ini. Anggaran rutin yang belum dicatat sudah disisihkan.`
               : "Lihat rincian pembayaran dalam riwayat periode jatah."}
           </p>
         </div>

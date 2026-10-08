@@ -63,7 +63,9 @@ export function MoneyField({
 
   useEffect(() => {
     const form = input.current?.form;
-    const reset = () => setValue({ digits: initial, caret: null });
+    const reset = (event: Event) => {
+      if (!event.defaultPrevented) setValue({ digits: initial, caret: null });
+    };
     form?.addEventListener("reset", reset);
     return () => form?.removeEventListener("reset", reset);
   }, [initial]);

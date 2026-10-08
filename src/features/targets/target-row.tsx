@@ -1,8 +1,10 @@
 "use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { updateTargetAction } from "./actions";
-import { rupiah } from "@/lib/money";
+import { BudgetAmount } from "@/features/budget/budget-amount";
+import { useAmountVisibility } from "@/features/budget/amount-visibility";
 import { Icon } from "@/components/ui/icon";
 import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Feedback, SubmitButton } from "@/components/ui/form-controls";
@@ -51,10 +53,13 @@ export function TargetRow({
   editable: boolean;
 }) {
   const { feed } = useKiki();
+  const { hidden, toggle } = useAmountVisibility();
+  const [payPending, setPayPending] = useState(false);
   return (
     <div className="border-b border-line/10 py-4 last:border-0">
       <ActionForm
         serverAction={updateTargetAction}
+        onPendingChange={setPayPending}
         onSuccess={(form) => {
           if (form.get("operation") === "pay") feed(target.date);
         }}
@@ -85,11 +90,11 @@ export function TargetRow({
           </div>
           <div className="text-right">
             <p className="text-sm font-semibold tabular-nums">
-              {rupiah(target.actualAmount ?? target.plannedAmount)}
+              <BudgetAmount amount={target.actualAmount ?? target.plannedAmount} />
             </p>
             {target.paid && target.actualAmount !== target.plannedAmount && (
               <p className="mt-1 text-[11px] text-muted">
-                Target {rupiah(target.plannedAmount)}
+                Target <BudgetAmount amount={target.plannedAmount} />
               </p>
             )}
           </div>
@@ -98,12 +103,17 @@ export function TargetRow({
           <Feedback />
         </div>
       </ActionForm>
-      {target.paid && editable && (
+      {target.paid && editable && !payPending && (
         <details className="ml-11 mt-2">
           <summary className="cursor-pointer text-xs text-accent">
             Ubah nominal aktual
           </summary>
-          <ActionForm
+          {hidden ? (
+            <p className="mt-3 text-xs leading-5 text-muted">
+              Tampilkan nominal terlebih dahulu untuk mengubah jumlahnya.
+              <button type="button" onClick={toggle} className="mt-2 block min-h-11 text-accent underline underline-offset-4">Tampilkan nominal untuk mengubah</button>
+            </p>
+          ) : <ActionForm
             serverAction={updateTargetAction}
             validate={validateTarget}
             className="mt-3 space-y-2"
@@ -124,7 +134,7 @@ export function TargetRow({
               <SubmitButton secondary>Simpan</SubmitButton>
             </div>
             <Feedback />
-          </ActionForm>
+          </ActionForm>}
         </details>
       )}
     </div>

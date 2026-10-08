@@ -1,15 +1,11 @@
 const steps = [
   {
-    title: "Atur tanggal gajian di Profil",
-    text: "Tanggal ini membantu mengisi perkiraan gajian berikutnya saat membuat periode jatah. Jika tanggal 29–31 tidak ada pada suatu bulan, perkiraan mengikuti hari terakhir bulan tersebut. Kamu tetap memeriksa dan memilih tanggal periode jatah yang sebenarnya.",
-  },
-  {
     title: "Mulai periode jatah dari Beranda",
-    text: "Periode jatah adalah rentang waktu untuk mengatur uangmu sampai gajian berikutnya. Masukkan saldo awal, tanggal mulai, dan tanggal gajian berikutnya. Jatah berlaku sampai sehari sebelum gajian berikutnya. Periksa sebelum menyetujui: saldo awal dan tanggal tidak bisa diedit setelah disimpan. Ini hanya pencatatan, bukan transfer uang.",
+    text: "Isi Jatah untuk periode ini, tanggal mulai, dan tanggal akhir sesuai kebutuhanmu, misalnya mingguan atau bulanan. Jatah berlaku sampai sehari sebelum tanggal akhir. Periksa sebelum menyetujui: jatah awal dan tanggal tidak bisa diedit setelah disimpan. Ini hanya pencatatan, bukan transfer uang. Selama ada periode berjalan, kamu belum bisa membuat periode baru.",
   },
   {
     title: "Tambah pengeluaran rutin, lalu terapkan",
-    text: "Pilih Tambah pengeluaran rutin di Beranda atau Pengeluaran rutin di Profil. Isi nama, anggaran untuk satu hari, dan pilih hari pengeluarannya. Contohnya sarapan Rp15.000 setiap Senin–Jumat: setiap hari yang dipilih mendapat anggaran Rp15.000. Jika periode masih kosong, pilih Terapkan ke periode jatah ini untuk membuat daftar harian mulai hari ini. Pengeluaran yang sudah disimpan sebelum periode dimulai langsung masuk ke daftar harian saat periode dibuat.",
+    text: "Pilih Tambah pengeluaran rutin di Beranda atau Pengeluaran rutin di Profil. Isi nama, anggaran untuk satu hari, dan pilih hari pengeluarannya. Contohnya sarapan Rp15.000 setiap Senin–Jumat: setiap hari yang dipilih mendapat anggaran Rp15.000. Target dibuat sejak tanggal mulai periode. Jika periode berjalan masih kosong, pilih Terapkan ke periode jatah ini. Target tanggal lampau tetap belum dicentang; catat pembayaran yang sudah terjadi melalui Riwayat.",
   },
   {
     title: "Centang pembayaran di Hari Ini",
@@ -17,7 +13,11 @@ const steps = [
   },
   {
     title: "Catat tambahan dan cek jatah aman",
-    text: "Gunakan tombol Tambah untuk belanja di luar rencana. Beranda menghitung saldo dari pembayaran dan pengeluaran tambahan, lalu menyisihkan anggaran yang belum dibayar untuk menghitung jatah aman per hari: (saldo sisa − target tersisa) ÷ hari tersisa. Hari ini ikut dihitung. Riwayat membantu mengecek dan mengoreksi catatan periode sebelumnya.",
+    text: "Gunakan tombol Tambah untuk belanja di luar rencana. Beranda menghitung saldo dari pembayaran dan pengeluaran tambahan, lalu menyisihkan sisa anggaran rutin untuk menghitung jatah aman per hari: (saldo sisa − sisa anggaran rutin) ÷ hari tersisa. Hari ini ikut dihitung. Pengeluaran tanggal sebelumnya bisa dicatat melalui Riwayat agar saldo sesuai.",
+  },
+  {
+    title: "Sembunyikan nominal jika perlu",
+    text: "Tekan tombol mata pada Beranda untuk menyembunyikan semua nominal, termasuk saldo dan daftar pengeluaran hari ini. Pilihan tersimpan di perangkatmu. Tampilkan kembali angka saat ingin melihat atau mengubah nominal.",
   },
 ];
 

@@ -23,12 +23,14 @@ export function ActionForm({
   children,
   className,
   onSuccess,
+  onPendingChange,
   validate,
 }: {
   serverAction: ServerAction;
   children: ReactNode;
   className?: string;
   onSuccess?: (form: FormData) => void;
+  onPendingChange?: (pending: boolean) => void;
   validate?: FormValidator;
 }) {
   const { form: formRef, valid } = useFormValidity(validate);
@@ -43,15 +45,15 @@ export function ActionForm({
     const form = event.currentTarget;
     busy.current = true;
     setPending(true);
+    onPendingChange?.(true);
     try {
       const data = new FormData(form);
       const next = await serverAction(result, data);
       setResult(next);
       if (next.status === "success") {
-        onSuccess?.(data);
         form.reset();
+        onSuccess?.(data);
         if (next.redirectTo && next.redirectTo !== pathname) router.push(next.redirectTo);
-        else router.refresh();
       }
     } catch {
       setResult({
@@ -61,6 +63,7 @@ export function ActionForm({
     } finally {
       busy.current = false;
       setPending(false);
+      onPendingChange?.(false);
     }
   }
   return (

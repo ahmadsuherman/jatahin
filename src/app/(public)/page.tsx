@@ -5,7 +5,7 @@ import { publicPageMetadata, siteDescription } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata(
   "/",
-  "Jatahin — Budget harian sampai gajian",
+  "Jatahin — Atur jatah harian sesuai kebutuhanmu",
   siteDescription,
 );
 

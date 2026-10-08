@@ -8,25 +8,30 @@ const breakfast = {
   activeDaysMask: 127, sortOrder: 0,
 };
 
-test("penerapan cycle kosong tidak menambah tanggal lampau atau akhir cycle", () => {
+test("penerapan periode kosong mencakup tanggal lampau sejak awal dan mengecualikan akhir", () => {
   const targets = generateRemainingTargets("2026-10-01", "2026-10-06", "2026-10-03", [breakfast]);
-  assert.deepEqual(targets.map((target) => target.targetOn.toISOString().slice(0, 10)), ["2026-10-03", "2026-10-04", "2026-10-05"]);
+  assert.deepEqual(targets.map((target) => target.targetOn.toISOString().slice(0, 10)), ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"]);
 });
 
 test("beberapa rutinitas mengikuti hari aktif dan snapshot saat diterapkan", () => {
   const lunch = { ...breakfast, id: "lunch", name: "Makan siang", plannedAmount: 25000, activeDaysMask: 31, sortOrder: 2 };
   const targets = generateRemainingTargets("2026-10-01", "2026-10-06", "2026-10-03", [breakfast, lunch]);
   lunch.plannedAmount = 30000;
-  assert.equal(targets.length, 4);
+  assert.equal(targets.length, 8);
   const lunchTarget = targets.find((target) => target.templateId === "lunch");
   assert.equal(lunchTarget?.plannedAmount, 25000);
   assert.equal(lunchTarget?.sortOrder, 2);
-  assert.equal(lunchTarget?.targetOn.toISOString().slice(0, 10), "2026-10-05");
+  assert.equal(lunchTarget?.targetOn.toISOString().slice(0, 10), "2026-10-01");
 });
 
-test("hari libur dan rutinitas yang tidak jatuh di sisa cycle menghasilkan nol target", () => {
-  assert.deepEqual(generateRemainingTargets("2026-10-01", "2026-10-05", "2026-10-03", [{ ...breakfast, activeDaysMask: 31 }]), []);
+test("hari yang tidak jatuh di seluruh periode dan daftar kosong menghasilkan nol target", () => {
+  assert.deepEqual(generateRemainingTargets("2026-10-03", "2026-10-05", "2026-10-03", [{ ...breakfast, activeDaysMask: 31 }]), []);
   assert.deepEqual(generateRemainingTargets("2026-10-01", "2026-10-05", "2026-10-03", []), []);
+});
+
+test("hari aktif yang hanya jatuh sebelum hari ini tetap dibuat saat penerapan belakangan", () => {
+  const targets = generateRemainingTargets("2026-10-01", "2026-10-05", "2026-10-03", [{ ...breakfast, activeDaysMask: 8 }]);
+  assert.deepEqual(targets.map((target) => target.targetOn.toISOString().slice(0, 10)), ["2026-10-01"]);
 });
 
 test("cycle belum mulai, selesai, terlalu panjang, dan tanggal tidak valid ditolak", () => {

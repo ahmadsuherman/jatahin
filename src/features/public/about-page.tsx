@@ -9,19 +9,19 @@ export function AboutPage() {
         <p className="eyebrow">Kenalan dengan Jatahin</p>
         <h1 className="page-title mt-4">Tentang Jatahin</h1>
         <p className="mt-4 text-sm leading-7 text-muted">
-          Jatahin membantu kamu mengatur pengeluaran sehari-hari dari gajian ke gajian. Kamu menentukan dana yang tersedia, menyusun kebutuhan rutin, lalu mencatat yang benar-benar dibayar.
+          Jatahin membantu kamu mengatur pengeluaran sehari-hari, baik dari uang saku, penghasilan, maupun uang yang sudah disisihkan. Kamu menentukan jatah yang tersedia, menyusun kebutuhan rutin, lalu mencatat yang benar-benar dibayar.
         </p>
       </header>
       <section aria-labelledby="periode-jatah" className="mt-8 border-t border-line/15 pt-6">
         <h2 id="periode-jatah" className="text-xl font-semibold tracking-tight">Satu periode, satu rencana</h2>
         <p className="mt-3 text-sm leading-7 text-muted">
-          Periode jatah dimulai dari tanggal yang kamu pilih sampai sehari sebelum gajian berikutnya. Saldo awal adalah dana yang kamu siapkan untuk periode tersebut. Tanggal gajian di Profil membantu mengisi perkiraan tanggal berikutnya.
+          Periode jatah dimulai dari tanggal yang kamu pilih sampai sehari sebelum tanggal akhir. Jatah untuk periode ini adalah uang yang kamu siapkan sejak tanggal mulai. Kamu bisa menentukan rentang mingguan atau bulanan tanpa mengatur tanggal penerimaan uang terlebih dahulu.
         </p>
         <p className="mt-3 text-sm leading-7 text-muted">
-          Pengeluaran rutin berisi anggaran untuk satu hari dan pilihan hari pengeluarannya. Jatahin membuat daftar harian untuk tanggal yang sesuai. Jika periode masih kosong, kamu bisa menambahkan pengeluaran rutin lalu menerapkannya mulai hari ini.
+          Pengeluaran rutin berisi anggaran untuk satu hari dan pilihan hari pengeluarannya. Target dibuat sejak tanggal mulai periode, termasuk tanggal yang sudah lewat, dalam keadaan belum dicentang. Catat pembayaran yang sudah terjadi melalui Riwayat. Jika periode berjalan masih kosong, kamu bisa menambahkan pengeluaran rutin lalu menerapkannya sejak tanggal mulai periode.
         </p>
         <p className="mt-3 text-sm leading-7 text-muted">
-          Saldo awal dan tanggal periode tidak bisa diedit setelah disimpan. Perubahan pengeluaran rutin dipakai pada daftar harian yang dibuat berikutnya. Pembayaran, nominal aktual, dan pengeluaran tambahan tetap bisa dikoreksi.
+          Jatah awal dan tanggal periode tidak bisa diedit setelah disimpan. Perubahan pengeluaran rutin dipakai pada daftar harian yang dibuat berikutnya. Pembayaran, nominal aktual, dan pengeluaran tambahan tetap bisa dikoreksi.
         </p>
       </section>
       <section aria-labelledby="teman-harian" className="mt-7 flex items-start gap-4">

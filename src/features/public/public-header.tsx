@@ -3,7 +3,7 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { ThemeToggle } from "@/components/shell/theme-provider";
 import { SupportButton } from "@/features/support/support-button";
 
-export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
+export function PublicHeader() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <AppLink href="/" aria-label="Jatahin, halaman utama"><BrandLogo /></AppLink>

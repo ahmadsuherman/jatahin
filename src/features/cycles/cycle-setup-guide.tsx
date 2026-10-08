@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { generateRemainingTargets } from "@/domain/generate-remaining-targets";
 import type { TargetTemplate } from "@/domain/generate-daily-targets";
 import { dayKey, displayDay, todayKey } from "@/lib/calendar";
-import { rupiah } from "@/lib/money";
+import { BudgetAmount } from "@/features/budget/budget-amount";
 import { ApplyRoutinesForm } from "./apply-routines-form";
 
 export function CycleSetupGuide({
@@ -35,7 +35,7 @@ export function CycleSetupGuide({
           <h2 id="cycle-setup-title" className="mt-2 text-lg font-semibold leading-snug">
             {templates.length
               ? "Pengeluaran rutin siap. Yuk, jadikan target."
-              : "Saldo awal sudah dicatat. Yuk, isi rencananya."}
+              : "Jatah awal sudah dicatat. Yuk, isi rencananya."}
           </h2>
         </div>
       </div>
@@ -50,16 +50,16 @@ export function CycleSetupGuide({
           {targets.length ? (
             <>
               <p className="font-medium">
-                {templates.length} pengeluaran rutin · {targets.length} target · {rupiah(planned)}
+                {templates.length} pengeluaran rutin · {targets.length} target · <BudgetAmount amount={planned} />
               </p>
               <p className="text-muted">
-                Mulai {displayDay(todayKey())} sampai sebelum {displayDay(cycle.endsOn)}.
-                Tanggal yang sudah lewat tidak ditambahkan.
+                Mulai {displayDay(cycle.startsOn)} sampai sebelum {displayDay(cycle.endsOn)}.
+                Target tanggal lampau tetap belum dicentang. Catat pembayarannya melalui Riwayat.
               </p>
             </>
           ) : (
             <p className="text-muted">
-              Hari yang dipilih tidak jatuh di sisa periode jatah ini. Kamu bisa
+              Hari yang dipilih tidak jatuh dalam periode jatah ini. Kamu bisa
               memilih hari lain atau memakainya pada periode berikutnya.
             </p>
           )}

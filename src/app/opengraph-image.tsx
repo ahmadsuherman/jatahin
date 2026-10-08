@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { KikiArtwork } from "@/components/mascot/kiki-artwork";
 import { brand } from "@/lib/brand";
 
-export const alt = "Jatahin — Atur budget harian, tenang sampai gajian";
+export const alt = "Jatahin — Atur jatah hari ini, lebih tenang besok";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
           paddingTop: 28,
         }}
       >
-        Budget harian · Pengeluaran rutin · Jatah sampai gajian
+        Jatah harian · Pengeluaran rutin · Catatan keuangan
       </div>
     </div>,
     size,

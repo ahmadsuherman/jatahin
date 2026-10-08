@@ -21,8 +21,8 @@ export function CycleConfirmation({
         Periksa sebelum memulai
       </h2>
       <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-muted">
-        Periksa kembali saldo awal dan tanggal periode jatahmu. Setelah disimpan,
-        saldo awal dan tanggalnya tidak bisa diubah. Pembayaran dan jumlah yang
+        Periksa kembali jatah awal dan tanggal periode jatahmu. Setelah disimpan,
+        jatah awal dan tanggalnya tidak bisa diubah. Pembayaran dan jumlah yang
         dibayar tetap bisa dikoreksi.
       </p>
       <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-6">

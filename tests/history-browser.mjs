@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { encode } from "next-auth/jwt";
 import { checkSupport } from "./support-browser.mjs";
+import { checkBudgetFlow } from "./budget-flow-browser.mjs";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl || new URL(databaseUrl).pathname !== "/jatahku_test")
@@ -66,8 +67,19 @@ async function setTheme(dark) {
   await page.waitForFunction((expected) => document.documentElement.classList.contains("dark") === expected, dark);
 }
 
+async function stopServer() {
+  const running = server;
+  if (!running) return;
+  server = undefined;
+  running.kill("SIGTERM");
+  await new Promise((done) => {
+    if (running.exitCode !== null) done();
+    else { running.once("exit", done); setTimeout(done, 3000); }
+  });
+}
+
 try {
-  for (const name of ["src", "public", "scripts", "prisma", "prisma.config.ts", "package.json", "package-lock.json", "tsconfig.json", "next-env.d.ts", "next.config.ts", "tailwind.config.ts", "postcss.config.mjs", "eslint.config.mjs"]) {
+  for (const name of ["src", "public", "scripts", "tests", "prisma", "prisma.config.ts", "package.json", "package-lock.json", "tsconfig.json", "next-env.d.ts", "next.config.ts", "tailwind.config.ts", "postcss.config.mjs", "eslint.config.mjs"]) {
     if (existsSync(join(root, name))) cpSync(join(root, name), join(directory, name), { recursive: true });
   }
   symlinkSync(join(root, "node_modules"), join(directory, "node_modules"), "dir");
@@ -198,7 +210,23 @@ try {
   assert.equal(await footer.getByRole("link", { name: "Homepage", exact: true }).getAttribute("href"), "/");
   await footer.getByRole("link", { name: "Homepage", exact: true }).click();
   await page.waitForURL(`${origin}/`);
+  await checkBudgetFlow(browser, { db, origin, signIn, users, root });
   await checkSupport(page, { browser, origin, root });
+  if (process.env.FULL_APP_BROWSER_CHECK === "1") {
+    await browser.close();
+    browser = undefined;
+    page = undefined;
+    await stopServer();
+    console.log("Memeriksa panduan awal, form, SEO, notifikasi, dan capture aplikasi.");
+    const full = spawn(process.execPath, ["tests/browser-check.mjs"], { cwd: directory, env, stdio: ["ignore", "pipe", "pipe"] });
+    let fullLog = "";
+    for (const stream of [full.stdout, full.stderr]) stream.on("data", (data) => { fullLog += data; });
+    const fullCode = await new Promise((done, reject) => { full.once("error", reject); full.once("exit", done); });
+    writeFileSync(join(root, "artifacts/budget-flow/full-app-browser.log"), fullLog);
+    if (existsSync(join(directory, "artifacts"))) cpSync(join(directory, "artifacts"), join(root, "artifacts"), { recursive: true });
+    if (fullCode !== 0) throw new Error(`Pemeriksaan aplikasi gagal: ${fullLog.slice(-2500)}`);
+    console.log(fullLog.trim());
+  }
   assert.deepEqual(errors, []);
   const checks = { build: true, actualExpensesOnly: true, singleAndCombinedAndAllFilters: true, filterPersists: true, invalidAndForeignPeriodRejected: true, emptyAndZeroStates: true, freshExpenses: true, mobileWidths: [320, 390, 768, 1440], lightAndDark: true, keyboard: true, homepageFooter: true, redLogout: true, errors };
   writeFileSync(join(root, "artifacts/history-report/browser-verification.json"), `${JSON.stringify(checks, null, 2)}\n`);
@@ -211,10 +239,7 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
-  if (server) {
-    server.kill("SIGTERM");
-    await new Promise((done) => { if (server.exitCode !== null) done(); else { server.once("exit", done); setTimeout(done, 3000); } });
-  }
+  await stopServer();
   if (users.length) {
     await db.extraExpense.deleteMany({ where: { cycle: { userId: { in: users } } } });
     await db.dailyTarget.deleteMany({ where: { cycle: { userId: { in: users } } } });

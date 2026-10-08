@@ -1,18 +1,13 @@
 export const tutorialSteps = [
   {
-    title: "Halo, aku Kiki. Mulai dari tanggal gajian, yuk.",
-    description: "Atur tanggal biasanya kamu menerima gaji di Profil. Setelah menyimpannya, kamu langsung menuju Beranda.",
-    tip: "Tanggal gajian bisa kamu ubah di Profil kapan saja.",
-  },
-  {
-    title: "Gajian masuk? Mulai periode jatah, yuk.",
-    description: "Di Beranda, pilih Mulai periode jatah dan masukkan saldo awal yang ingin kamu pakai sampai gajian berikutnya. Periksa tanggal mulai dan akhirnya sebelum menyimpan.",
-    tip: "Saldo awal adalah dana yang kamu sisihkan, tidak harus seluruh gajimu.",
+    title: "Halo, aku Kiki. Mulai dari jatahmu, yuk.",
+    description: "Di Beranda, pilih Mulai periode jatah. Isi Jatah untuk periode ini, lalu pilih tanggal mulai dan akhir. Kamu bisa memakai uang saku, penghasilan, atau uang yang sudah kamu sisihkan.",
+    tip: "Jatah berlaku sampai sehari sebelum tanggal akhir. Jatah awal dan tanggal tidak bisa diubah setelah disimpan, jadi periksa sebelum menyetujuinya.",
   },
   {
     title: "Isi rantang kita dengan pengeluaran rutin.",
     description: "Pilih Tambah pengeluaran rutin di Beranda. Isi nama, biaya per hari, dan pilih hari pengeluarannya. Susun semua kebutuhanmu, lalu pilih Terapkan ke periode jatah ini jika periode jatah belum memiliki target.",
-    tip: "Rencana harian mengikuti hari yang dipilih. Untuk periode kosong, penerapannya dimulai hari ini. Perubahan setelah target dibuat berlaku pada periode jatah berikutnya.",
+    tip: "Target dibuat sejak tanggal mulai periode, termasuk tanggal yang sudah lewat. Target belum dicentang sampai kamu mencatat pembayaran. Perubahan setelah target dibuat berlaku pada periode berikutnya.",
   },
   {
     title: "Sudah dibayar? Centang, aku ikut makan.",
@@ -21,8 +16,13 @@ export const tutorialSteps = [
   },
   {
     title: "Cek jatah aman sebelum belanja lagi.",
-    description: "Di Beranda, saldo sisa dikurangi target yang belum dibayar, lalu dibagi hari tersisa. Itulah jatah aman per hari. Angka negatif berarti dana belum cukup untuk rencanamu.",
+    description: "Di Beranda, saldo sisa dikurangi sisa anggaran rutin, lalu dibagi hari tersisa. Itulah jatah aman per hari. Angka negatif berarti dana belum cukup untuk rencanamu.",
     tip: "Setelah tutorial ini, ikuti arahan di Beranda. Kalau lupa, buka Panduan Kiki di Profil.",
+  },
+  {
+    title: "Ingin mengecek jatah dengan lebih privat?",
+    description: "Tekan tombol mata di samping Saldo yang tersisa pada Beranda untuk menyembunyikan semua nominal. Tekan lagi saat ingin melihatnya kembali.",
+    tip: "Pilihan ini tersimpan di perangkatmu. Untuk mengubah nominal pengeluaran, tampilkan angka terlebih dahulu.",
   },
 ] as const;
 

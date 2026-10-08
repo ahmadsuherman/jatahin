@@ -1,11 +1,19 @@
 const questions = [
   {
-    question: "Apa bedanya tanggal gajian dan tanggal periode jatah?",
-    answer: "Tanggal gajian di Profil adalah preferensi untuk perkiraan periode baru. Tanggal mulai dan gajian berikutnya pada form periode jatah menentukan periode yang benar-benar disimpan. Mengubah preferensi gajian tidak mengubah periode jatah yang sudah ada.",
+    question: "Apakah harus punya penghasilan bulanan untuk memakai Jatahin?",
+    answer: "Tidak. Kamu bisa mengatur uang saku, penghasilan, atau uang yang sudah disisihkan. Tentukan jatah dan tanggal periode sesuai kebutuhanmu. Jatah berlaku sampai sehari sebelum tanggal akhir yang kamu pilih.",
+  },
+  {
+    question: "Bolehkah tanggal mulai sebelum hari ini?",
+    answer: "Boleh. Target dibuat sejak tanggal mulai periode, mengikuti pilihan hari pengeluaran, termasuk tanggal yang sudah lewat. Target tetap belum dicentang dan nominal aktual kosong sampai kamu mencatat pembayarannya melalui Riwayat. Target yang belum dicentang masuk sisa anggaran rutin, tetapi tidak mengurangi saldo. Catatan periode yang sudah tersimpan tidak diisi ulang otomatis.",
+  },
+  {
+    question: "Kenapa belum bisa membuat periode jatah baru?",
+    answer: "Kamu hanya bisa memiliki satu periode jatah berjalan. Setelah mencapai tanggal akhir, tombol untuk membuat periode baru akan tersedia kembali. Periode yang sudah selesai tetap tersimpan di Riwayat.",
   },
   {
     question: "Bagaimana jika pengeluaran rutin baru dibuat setelah periode jatah?",
-    answer: "Selama periode jatah belum memiliki daftar harian, pengeluaran rutin bisa diterapkan mulai hari ini. Jika daftar sudah dibuat, perubahan nama, biaya, hari, dan urutan dipakai pada periode berikutnya. Daftar dan pembayaran sebelumnya tetap tersimpan sesuai rencana awal.",
+    answer: "Selama periode jatah berjalan belum memiliki daftar harian, pengeluaran rutin bisa diterapkan sejak tanggal mulai periode, termasuk tanggal lampau. Target tetap belum dicentang sampai pembayarannya kamu catat. Jika daftar sudah dibuat, perubahan nama, biaya, hari, dan urutan dipakai pada periode berikutnya. Daftar dan pembayaran sebelumnya tetap tersimpan sesuai rencana awal.",
   },
   {
     question: "Kenapa tidak ada pengeluaran rutin hari ini?",
@@ -21,11 +29,11 @@ const questions = [
   },
   {
     question: "Apa arti jatah aman yang negatif?",
-    answer: "Dana yang tersisa tidak cukup untuk seluruh target yang belum dibayar, termasuk target tertunggak. Periksa nominal aktual dan pengeluaran tambahan, lalu sesuaikan pengeluaran berikutnya. Hari ini termasuk dalam hari tersisa; setelah periode jatah selesai, jatah harian tidak dihitung lagi.",
+    answer: "Saldo tersisa belum cukup untuk sisa anggaran rutin. Anggaran dari hari sebelumnya yang belum dicentang tetap disisihkan, sehingga angka ini bukan tagihan atau utang. Periksa nominal aktual dan pengeluaran tambahan, lalu sesuaikan pengeluaran berikutnya. Hari ini termasuk dalam hari tersisa; setelah periode jatah selesai, jatah harian tidak dihitung lagi.",
   },
   {
     question: "Apakah Jatahin mengambil data dari rekening bank?",
-    answer: "Tidak. Jatahin menggunakan nominal yang kamu input sendiri. Mengisi saldo awal tidak melakukan top-up atau transfer uang. Saldo Jatahin dapat berbeda dari saldo rekening jika catatanmu belum lengkap.",
+    answer: "Tidak. Jatahin menggunakan nominal yang kamu input sendiri. Mengisi jatah awal tidak melakukan top-up atau transfer uang. Saldo Jatahin dapat berbeda dari saldo rekening jika catatanmu belum lengkap.",
   },
   {
     question: "Apakah logout atau periode jatah selesai menghapus data?",

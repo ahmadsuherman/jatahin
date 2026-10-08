@@ -18,10 +18,9 @@ export async function checkSupport(page, { browser, origin, root }) {
     await anonymous.getByRole("heading", { name: "Traktir kopi untuk Jatahin.", exact: true }).waitFor();
     assert.equal(await anonymous.getByRole("navigation", { name: "Navigasi utama" }).count(), 0);
     assert.equal(await anonymous.locator("header").first().getByRole("link", { name: "Traktir kopi untuk Jatahin", exact: true }).count(), 1);
-    assert.equal(await anonymous.locator("header").first().getByRole("link", { name: "Masuk", exact: true }).getAttribute("href"), "/masuk");
     assert.match(await anonymous.title(), /Traktir kopi untuk Jatahin/);
     assert.equal(new URL(await anonymous.locator('link[rel="canonical"]').getAttribute("href")).pathname, "/traktir-kopi");
-    await anonymous.getByText("PEMUDA FREELANCE, Digital", { exact: true }).waitFor();
+    await anonymous.getByText("PEMUDA FREELANCE, DIGITAL & KREATIF", { exact: true }).waitFor();
     await anonymous.getByText("Nominal bebas", { exact: true }).waitFor();
     const image = anonymous.getByRole("img", { name: /QRIS dukungan Jatahin/ });
     await image.evaluate((element) => element.decode());
@@ -61,7 +60,7 @@ export async function checkSupport(page, { browser, origin, root }) {
     await anonymous.screenshot({ path: join(artifacts, "page-light.png"), fullPage: true });
     await anonymous.getByRole("button", { name: "Gunakan tema gelap" }).click();
     await anonymous.getByRole("button", { name: "Gunakan tema terang" }).waitFor();
-    for (const label of ["Buka ukuran asli", "Masuk"]) {
+    for (const label of ["Buka ukuran asli"]) {
       const link = anonymous.getByRole("link", { name: label, exact: true });
       await anonymous.waitForFunction((name) => {
         const element = [...document.querySelectorAll("a")].find((item) => item.textContent.trim() === name);
@@ -125,7 +124,7 @@ export async function checkSupport(page, { browser, origin, root }) {
     assert.equal(await page.getByRole("button", { name: /konfirmasi pembayaran|sudah membayar/i }).count(), 0);
     await page.goto(`${origin}/`);
     const signedInHeader = page.locator("header").first();
-    await signedInHeader.getByRole("link", { name: "Beranda", exact: true }).waitFor();
+    await signedInHeader.getByRole("link", { name: "Traktir kopi untuk Jatahin", exact: true }).waitFor();
     assert.equal(await signedInHeader.getByRole("link", { name: "Masuk", exact: true }).count(), 0);
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -135,7 +134,7 @@ export async function checkSupport(page, { browser, origin, root }) {
     await page.waitForURL(`${origin}/traktir-kopi`);
     await page.getByRole("navigation", { name: "Navigasi utama" }).waitFor();
     assert.deepEqual(errors, []);
-    const checks = { publicWithoutLogin: true, signedInKeepsAppShell: true, sessionSurvivesNavigationAndReload: true, publicAndLoginHeader: true, publicHeaderShowsBerandaWhenSignedIn: true, originalQrisUnchanged: true, unoptimizedImage: true, originalDownload: true, fullSizeLink: true, merchantName: true, flexibleAmount: true, mobileAndDesktop: true, lightAndDark: true, headerAndProfileAndFooter: true, keyboard: true, noPaymentConfirmationClaim: true, errors };
+    const checks = { publicWithoutLogin: true, signedInKeepsAppShell: true, sessionSurvivesNavigationAndReload: true, publicAndLoginHeader: true, originalQrisUnchanged: true, unoptimizedImage: true, originalDownload: true, fullSizeLink: true, merchantName: true, flexibleAmount: true, mobileAndDesktop: true, lightAndDark: true, headerAndProfileAndFooter: true, keyboard: true, noPaymentConfirmationClaim: true, errors };
     writeFileSync(join(artifacts, "browser-verification.json"), `${JSON.stringify(checks, null, 2)}\n`);
     console.log(JSON.stringify({ support: checks }));
   } finally {

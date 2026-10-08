@@ -6,11 +6,11 @@ const calculations = [
   },
   {
     title: "Saldo tersisa",
-    formula: "Saldo awal − total terpakai",
+    formula: "Jatah awal − total terpakai",
     explanation: "Saldo ini mengikuti catatanmu di Jatahin. Catatan yang belum lengkap bisa membuatnya berbeda dari uang yang sebenarnya tersedia.",
   },
   {
-    title: "Anggaran yang belum dibayar",
+    title: "Sisa anggaran rutin",
     formula: "Jumlah anggaran semua pengeluaran rutin yang belum dicentang",
     explanation: "Termasuk pengeluaran dari hari sebelumnya yang belum tercatat. Dana ini tetap dicadangkan agar kebutuhan rutin tidak terlupakan.",
   },
@@ -34,17 +34,17 @@ export function BudgetFormulas() {
       </dl>
       <div className="glass mt-2 p-5">
         <h3 className="text-lg font-semibold">Jatah aman per hari</h3>
-        <div className="my-5 text-center text-sm font-semibold leading-6 text-accent" aria-label="Saldo tersisa dikurangi anggaran yang belum dibayar, dibagi hari tersisa">
-          <p className="border-b border-accent/25 pb-3">Saldo tersisa − anggaran yang belum dibayar</p>
+        <div className="my-5 text-center text-sm font-semibold leading-6 text-accent" aria-label="Saldo tersisa dikurangi sisa anggaran rutin, dibagi hari tersisa">
+          <p className="border-b border-accent/25 pb-3">Saldo tersisa − sisa anggaran rutin</p>
           <p className="pt-3">Hari tersisa</p>
         </div>
         <p className="text-sm leading-6 text-muted">
           Ini ruang belanja di luar kebutuhan rutin yang sudah dicadangkan, selama semua catatanmu lengkap.
         </p>
         <ul className="mt-4 space-y-3 text-sm leading-6 text-muted">
-          <li>Hari ini ikut dihitung. Tanggal gajian berikutnya menjadi awal periode baru, sehingga tidak dihitung dalam periode ini.</li>
+          <li>Hari ini ikut dihitung. Tanggal akhir adalah batas periode dan tidak ikut dihitung. Kamu bisa memulai periode berikutnya pada tanggal tersebut.</li>
           <li>Hasil dibulatkan ke bawah ke rupiah utuh. Setelah periode selesai, jatah aman per hari tidak dihitung lagi.</li>
-          <li>Jika hasilnya negatif, saldo tersisa belum cukup untuk seluruh kebutuhan yang belum dibayar. Periksa catatan dan kurangi pengeluaran berikutnya.</li>
+          <li>Jika hasilnya negatif, saldo tersisa belum cukup untuk seluruh anggaran rutin yang belum dicatat. Periksa catatan dan kurangi pengeluaran berikutnya.</li>
         </ul>
       </div>
     </section>

@@ -1,6 +1,5 @@
 import Link from "@/components/ui/app-link";
 import { requireUser } from "@/server/require-user";
-import { ProfileForm } from "@/features/profile/profile-form";
 import { logout } from "@/features/auth/actions";
 import { Icon } from "@/components/ui/icon";
 import { FeedbackForm } from "@/features/feedback/feedback-form";
@@ -33,7 +32,6 @@ export default async function Profile() {
           <p className="mt-1 truncate text-sm text-muted">{user.email}</p>
         </div>
       </div>
-      <ProfileForm paydayDay={user.paydayDay} />
       <Link
         href="/profil/template"
         className="flex items-center justify-between gap-3 rounded-2xl border border-line/10 bg-surface/40 p-5"

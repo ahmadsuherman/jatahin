@@ -6,8 +6,8 @@ import Image from "next/image";
 const previews = [
   {
     tab: "Saldo",
-    title: "Siapkan saldo sampai gajian",
-    description: "Siapkan saldo awal. Lihat sisa uang dan jatah amanmu di Beranda.",
+    title: "Siapkan jatah untuk kebutuhanmu",
+    description: "Siapkan jatah awal. Lihat sisa uang dan jatah amanmu di Beranda.",
     image: "saldo",
     alt: "Contoh Beranda Jatahin dengan saldo tersisa dan jatah aman per hari.",
   },
@@ -70,8 +70,8 @@ export function AppPreview() {
           </div>
           <div className="rounded-panel border border-line/15 bg-surface/40 p-4 shadow-glass">
             <div className="relative mx-auto aspect-[1/2] w-full max-w-[300px] overflow-hidden rounded-[1.5rem] border border-line/15 bg-canvas">
-              <Image src={`/images/previews/${preview.image}.png?v=2`} alt={preview.alt} fill sizes="(max-width: 372px) calc(100vw - 74px), 300px" className="object-cover dark:hidden" priority={index === 0} />
-              <Image src={`/images/previews/${preview.image}-dark.png?v=2`} alt={preview.alt} fill sizes="(max-width: 372px) calc(100vw - 74px), 300px" className="hidden object-cover dark:block" priority={index === 0} />
+              <Image src={`/images/previews/${preview.image}.png?v=3`} alt={preview.alt} fill sizes="(max-width: 372px) calc(100vw - 74px), 300px" className="object-cover dark:hidden" priority={index === 0} />
+              <Image src={`/images/previews/${preview.image}-dark.png?v=3`} alt={preview.alt} fill sizes="(max-width: 372px) calc(100vw - 74px), 300px" className="hidden object-cover dark:block" priority={index === 0} />
             </div>
           </div>
         </div>

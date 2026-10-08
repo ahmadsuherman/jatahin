@@ -24,7 +24,7 @@ export function SupportQris() {
         </a>
         <figcaption className="mt-3 rounded-2xl border border-line/10 bg-surface/40 px-4 py-3">
           <span className="block text-xs text-muted">Nama penerima di aplikasi pembayaran</span>
-          <span className="mt-1 block break-words text-sm font-semibold">PEMUDA FREELANCE, Digital</span>
+          <span className="mt-1 block break-words text-sm font-semibold">PEMUDA FREELANCE, DIGITAL & KREATIF</span>
         </figcaption>
       </figure>
       <div className="grid gap-3">

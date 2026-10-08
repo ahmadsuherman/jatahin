@@ -77,8 +77,8 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
       assert.match(await page.locator("main").innerText(), /Hasil dibulatkan ke bawah/);
     }
     if (path === "/cara-pakai") {
-      await page.locator("summary").filter({ hasText: "Apa bedanya tanggal gajian" }).click();
-      await page.getByText(/Mengubah preferensi gajian tidak mengubah periode jatah/).waitFor();
+      await page.locator("summary").filter({ hasText: "Apakah harus punya penghasilan bulanan" }).click();
+      await page.getByText(/Kamu bisa mengatur uang saku/).waitFor();
     }
     if (path === "/kebijakan-privasi") {
       await page.getByRole("link", { name: "Buka formulir masukan di Profil" }).waitFor();
