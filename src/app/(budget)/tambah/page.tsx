@@ -3,6 +3,7 @@ import { activeCycle } from "@/server/queries/cycles";
 import { dayKey, todayKey, DAY_MS } from "@/lib/calendar";
 import { ExpenseForm } from "@/features/expenses/expense-form";
 import { EmptyState } from "@/components/ui/empty-state";
+import { receiptScanIsConfigured } from "@/lib/env";
 export default async function Add() {
   const user = await requireUser(),
     cycle = await activeCycle(user.id);
@@ -24,13 +25,14 @@ export default async function Add() {
           Kebutuhan mendadak juga punya tempat dalam catatanmu.
         </p>
       </header>
-      <div className="glass p-6">
+      <div className="glass space-y-5 p-6">
         <ExpenseForm
           cycleId={cycle.id}
           start={dayKey(cycle.startsOn)}
           end={dayKey(new Date(cycle.endsOn.getTime() - DAY_MS))}
           today={todayKey()}
           requestKey={crypto.randomUUID()}
+          receiptEnabled={receiptScanIsConfigured()}
         />
       </div>
     </div>

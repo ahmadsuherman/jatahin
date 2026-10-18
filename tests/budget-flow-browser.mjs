@@ -35,7 +35,7 @@ export async function checkBudgetFlow(browser, { db, origin, signIn, users, root
   };
   try {
     await page.goto(`${origin}/profil`);
-    await page.getByRole("heading", { name: "Profil & preferensi", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Pengaturan", exact: true }).waitFor();
     assert.equal(await page.locator('input[name="paydayDay"]').count(), 0);
     await page.goto(`${origin}/beranda`);
     await page.getByRole("link", { name: "Mulai periode jatah", exact: true }).click();

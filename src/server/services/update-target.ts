@@ -29,5 +29,5 @@ export async function updateTarget(
       throw new InputError(
         "Data berubah di tab lain. Muat ulang halaman lalu coba lagi.",
       );
-  });
+  }, () => ({eventType:data.operation === "unpay" ? "target_unpaid" : data.operation === "edit" ? "target_actual_updated" : "target_paid",entityType:"target",entityId:data.id,idempotencyKey:"target:"+data.id+":"+data.version+":"+data.operation}));
 }

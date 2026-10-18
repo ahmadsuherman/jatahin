@@ -57,7 +57,7 @@ export async function checkNotifications(page, context, browser, { db, userId, o
   assert.match(worker.headers.get("cache-control"), /no-store/);
   const authCookies = (await context.cookies()).filter((cookie) => cookie.name === "authjs.session-token");
   await mockDevice(context, publicKey);
-  await page.goto(`${origin}/profil`);
+  await page.goto(`${origin}/profil/pengingat`);
   const section = page.getByRole("region", { name: "Pengingat Kiki" });
   const toggle = section.getByRole("switch", { name: "Pengingat harian" });
   await toggle.waitFor();
@@ -111,11 +111,12 @@ export async function checkNotifications(page, context, browser, { db, userId, o
     await secondContext.addCookies(authCookies);
     await mockDevice(secondContext, publicKey);
     const second = await secondContext.newPage();
-    await second.goto(`${origin}/profil`);
+    await second.goto(`${origin}/profil/pengingat`);
     const other = second.getByRole("region", { name: "Pengingat Kiki" });
     await other.getByRole("button", { name: "Aktifkan di perangkat ini" }).click();
     await other.getByRole("status").filter({ hasText: "Pengingat aktif" }).waitFor();
     assert.equal(await db.pushSubscription.count({ where: { userId } }), 2);
+    await page.goto(`${origin}/profil`);
     await page.getByRole("button", { name: "Keluar dari akun" }).click();
     await page.waitForURL(`${origin}/masuk`);
     assert.equal(await db.pushSubscription.count({ where: { userId } }), 1);

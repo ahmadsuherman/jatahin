@@ -10,3 +10,5 @@ node_modules/
 artifacts/
 src/generated/releases.json
 src/generated/releases.json.*.tmp
+
+.activity-outbox/

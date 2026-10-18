@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import { activityConfigured, reportActivity } from "@/server/activity/reporter";
 import { z } from "zod";
 import { db } from "@/server/db";
 const googleProfile = z.object({
@@ -23,6 +24,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, account, profile }) {
       if (account?.provider === "google") {
         const data = googleProfile.parse(profile);
+        const prior = activityConfigured() ? await db.user.findUnique({where:{googleSubject:data.sub},select:{id:true}}) : undefined;
         const user = await db.user.upsert({
           where: { googleSubject: data.sub },
           create: {
@@ -34,6 +36,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           update: { email: data.email, name: data.name, image: data.picture },
         });
         token.userId = user.id;
+        if (activityConfigured()) {
+          if (!prior) await reportActivity(user.id,{eventType:"user_registered",entityType:"user",entityId:user.id,idempotencyKey:"registration:"+user.id});
+          await reportActivity(user.id,{eventType:"user_logged_in",entityType:"user",entityId:user.id});
+        }
       }
       return token;
     },

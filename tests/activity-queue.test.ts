@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {mkdtemp,readdir,readFile,rm,stat} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {activityConfigured,enqueueActivity,flushActivityQueue} from "../src/server/activity/queue";
+test("event tersimpan privat, bertahan saat endpoint gagal, dan terhapus setelah konfirmasi penerimaan",async t=>{
+  const directory=await mkdtemp(join(tmpdir(),"jatahin-outbox-test-"));
+  const environment={ACTIVITY_API_URL:"http://127.0.0.1:3001/api/activity/events",ACTIVITY_INGEST_SECRET:"fixture-secret",ACTIVITY_OUTBOX_PATH:directory};
+  const previous=Object.keys(environment).map(key=>[key,process.env[key]] as const);
+  Object.assign(process.env,environment);
+  t.after(async()=>{await rm(directory,{recursive:true,force:true});for(const [key,value]of previous){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  let failure=true;
+  const request=t.mock.method(globalThis,"fetch",async()=>failure?Response.json({error:"unavailable"},{status:503}):Response.json({accepted:true,created:true},{status:202}));
+  assert.equal(await enqueueActivity("fixture-user",{eventType:"target_unpaid",entityType:"target",entityId:"fixture-target",idempotencyKey:"target:fixture:1"}),true);
+  const files=await readdir(directory);assert.equal(files.length,1);
+  assert.equal((await stat(join(directory,files[0]))).mode&0o777,0o600);
+  const content=await readFile(join(directory,files[0]),"utf8");assert.equal(content.includes("fixture-secret"),false);
+  assert.equal(JSON.parse(content).eventType,"target_unpaid");
+  assert.deepEqual(await flushActivityQueue(),{sent:0,pending:1});assert.equal((await readdir(directory)).length,1);
+  failure=false;assert.deepEqual(await flushActivityQueue(),{sent:1,pending:0});assert.equal((await readdir(directory)).length,0);
+  assert.equal(request.mock.callCount(),2);
+  const [,init]=request.mock.calls[1].arguments as unknown as [unknown,RequestInit];
+  assert.equal(init.redirect,"error");assert.equal(init.cache,"no-store");assert.equal(init.body,content);
+  process.env.ACTIVITY_API_URL="http://remote.invalid/api/activity/events";assert.equal(activityConfigured(),false);
+  assert.equal(await enqueueActivity("fixture-user",{eventType:"target_paid",entityType:"target",entityId:"fixture-target"}),false);
+  assert.equal((await readdir(directory)).length,0);
+});

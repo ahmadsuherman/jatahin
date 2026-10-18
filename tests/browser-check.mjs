@@ -292,18 +292,19 @@ async function checkMobileLayout(page) {
   );
   await checkLiquidNavigation(page, { origin });
   await page.goto(`${origin}/profil`);
-  await page.getByRole("heading", { name: "Profil & preferensi", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Pengaturan", exact: true }).waitFor();
   const expectedVersion = JSON.parse(fs.readFileSync("src/generated/releases.json", "utf8")).version;
-  const versionLink = page.getByRole("link", { name: expectedVersion ? new RegExp(`Jatahin ${expectedVersion.replaceAll(".", "\\.")}`) : /Jatahin · Versi pengembangan/ });
+  const versionLink = page.getByRole("link", { name: expectedVersion ? new RegExp(`Pembaruan.*${expectedVersion.replaceAll(".", "\\.")}`) : /Pembaruan.*Pengembangan/ });
   assert.equal(await versionLink.getAttribute("href"), "/changelog");
   await versionLink.click();
   await page.waitForURL(`${origin}/changelog`);
   await page.getByRole("heading", { name: "Pembaruan Jatahin", exact: true }).waitFor();
   await page.goto(`${origin}/profil`);
-  await page.getByRole("heading", { name: "Profil & preferensi", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Pengaturan", exact: true }).waitFor();
   await checkMobileLayout(page);
   assert.equal(await page.getByRole("button", { name: "Simpan tanggal gajian" }).count(), 0);
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId } })).paydayDay, null);
+  await page.goto(`${origin}/profil/masukan`);
   await checkFeedback(page, feedbackCalls);
   await checkNotifications(page, context, browser, { db, userId, origin, publicKey: vapid.getPublicKey().toString("base64url"), cronSecret });
   await checkFeedbackUnavailable(context, {

@@ -13,7 +13,7 @@ export async function finishTutorialAction(form: FormData): Promise<ActionResult
     const user = await actionUser();
     await markOnboardingSeen(user.id);
     revalidatePath("/", "layout");
-    return { status: "success", message: "Panduan Kiki bisa dibuka kembali di Profil." };
+    return { status: "success", message: "Panduan Kiki bisa dibuka kembali di Pengaturan." };
   } catch (error) {
     return actionError(error);
   }

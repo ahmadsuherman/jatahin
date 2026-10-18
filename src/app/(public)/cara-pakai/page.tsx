@@ -26,7 +26,7 @@ export default function GuidePage() {
       <AppLink href="/masuk" className="primary mt-8 w-full">Mulai mengatur jatah</AppLink>
       <p className="mt-4 text-sm leading-7 text-muted">
         Setelah masuk, kamu juga bisa membuka tutorial interaktif melalui
-        tombol Panduan Kiki di Profil.
+        tombol Panduan Kiki di Pengaturan.
       </p>
     </>
   );

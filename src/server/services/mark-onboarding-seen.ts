@@ -8,10 +8,13 @@ export async function markOnboardingSeen(userId: string) {
       select: { onboardingSeenAt: true },
     });
     if (!user) throw new InputError("Akun tidak ditemukan.");
-    if (!user.onboardingSeenAt)
+    if (!user.onboardingSeenAt) {
       await tx.user.update({
         where: { id: userId },
         data: { onboardingSeenAt: new Date() },
       });
-  });
+      return true;
+    }
+    return false;
+  }, (changed) => changed ? ({eventType:"onboarding_seen",entityType:"user",entityId:userId,idempotencyKey:"onboarding:"+userId}) : undefined);
 }

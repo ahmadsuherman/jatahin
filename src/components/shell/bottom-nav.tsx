@@ -9,7 +9,7 @@ const tabs: { href: string; label: string; icon: IconName }[] = [
   { href: "/hari-ini", label: "Hari Ini", icon: "check" },
   { href: "/tambah", label: "Tambah", icon: "plus" },
   { href: "/riwayat", label: "Riwayat", icon: "history" },
-  { href: "/profil", label: "Profil", icon: "user" },
+  { href: "/profil", label: "Pengaturan", icon: "settings" },
 ];
 const motionPreference = "(prefers-reduced-motion: reduce)";
 function subscribeMotionPreference(listener: () => void) {

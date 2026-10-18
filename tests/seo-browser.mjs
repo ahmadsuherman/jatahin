@@ -81,7 +81,7 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
       await page.getByText(/Kamu bisa mengatur uang saku/).waitFor();
     }
     if (path === "/kebijakan-privasi") {
-      await page.getByRole("link", { name: "Buka formulir masukan di Profil" }).waitFor();
+      await page.getByRole("link", { name: "Buka formulir masukan di Pengaturan" }).waitFor();
       assert.match(await page.locator("article").innerText(), /Google Spreadsheet/);
     }
     await page.setViewportSize({ width: 390, height: 844 });

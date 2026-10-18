@@ -65,7 +65,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="section-title text-ink">3. Layanan pihak ketiga</h2>
         <p className="mt-3">
-          Login menggunakan Google. Ketika kamu mengirim masukan melalui Profil,
+          Login menggunakan Google. Ketika kamu mengirim masukan melalui Pengaturan,
           pesan, kategori, waktu, nama, dan email disimpan di Google Spreadsheet
           milik pengelola. Catatan anggaran tidak disertakan dalam pengiriman
           masukan tersebut.
@@ -75,6 +75,13 @@ export default function PrivacyPage() {
           Pengelola dan pihak yang memiliki akses operasional yang sah dapat
           memproses data untuk pemeliharaan atau penanganan permintaan. Penggunaan
           layanan Google juga tunduk pada kebijakan Google.
+        </p>
+        <p className="mt-3">
+          Jika kamu memakai Foto struk, gambar struk dikirim ke Google (Gemini API)
+          hanya untuk membaca nama, total, dan tanggal transaksi. Jatahin tidak
+          menyimpan foto tersebut. Input suara diubah menjadi teks oleh fitur
+          pengenalan suara browser atau perangkatmu, dan hanya hasil yang kamu
+          simpan yang masuk ke catatan.
         </p>
         <a href="https://policies.google.com/privacy?hl=id" className="mt-3 inline-block text-accent underline underline-offset-4">
           Kebijakan Privasi Google
@@ -115,7 +122,7 @@ export default function PrivacyPage() {
           melalui aplikasi. Jatah awal dan tanggal periode jatah yang telah disimpan tidak
           dapat diedit melalui form. Untuk meminta akses, koreksi lain, atau
           penghapusan data, hubungi Pengelola Jatahin melalui formulir
-          Masukan untuk Jatahin di Profil dan pilih Masukan lainnya.
+          Kirim masukan di Pengaturan dan pilih Masukan lainnya.
         </p>
         <p className="mt-3">
           Jelaskan jenis permintaan tanpa menyertakan kredensial. Pengelola perlu
@@ -123,7 +130,7 @@ export default function PrivacyPage() {
           Preferensi tema dapat dihapus dengan membersihkan penyimpanan browser;
           tindakan ini tidak menghapus catatan di server.
         </p>
-        <AppLink href="/profil" className="secondary mt-4">Buka formulir masukan di Profil</AppLink>
+        <AppLink href="/profil/masukan" className="secondary mt-4">Buka formulir masukan di Pengaturan</AppLink>
       </section>
       <section>
         <h2 className="section-title text-ink">Pengingat harian dan notifikasi</h2>

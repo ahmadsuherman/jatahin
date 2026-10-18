@@ -18,5 +18,5 @@ export async function reorderTemplates(userId: string, ids: readonly string[]) {
         data: { sortOrder },
       });
     }
-  });
+  }, () => ({eventType:"routine_reordered",entityType:"user",entityId:userId,count:ids.length}));
 }

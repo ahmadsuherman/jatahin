@@ -22,6 +22,7 @@ export async function saveTemplateAction(
       days: form.getAll("days"),
     });
     const user = await actionUser();
+    let entityId = data.id || "";
     await userTransaction(user.id, async (tx) => {
       const fields = {
         name: data.name,
@@ -43,11 +44,12 @@ export async function saveTemplateAction(
           where: { userId: user.id, archivedAt: null },
           _max: { sortOrder: true },
         });
-        await tx.planTemplate.create({
+        const template = await tx.planTemplate.create({
           data: { ...fields, userId: user.id, sortOrder: (last._max.sortOrder ?? -1) + 1 },
         });
+        entityId = template.id;
       }
-    });
+    }, () => ({eventType:data.id ? "routine_updated" : "routine_created",entityType:"routine",entityId}));
     refreshTemplates();
     const today = parseDay(todayKey());
     const emptyCycle = await db.cycle.findFirst({
@@ -100,7 +102,7 @@ export async function archiveTemplateAction(
         data: { archivedAt: new Date() },
       });
       if (!result.count) throw new InputError("Pengeluaran rutin tidak ditemukan.");
-    });
+    }, () => ({eventType:"routine_archived",entityType:"routine",entityId:id}));
     refreshTemplates();
     return {
       status: "success",

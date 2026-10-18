@@ -122,10 +122,11 @@ export async function checkFeedbackUnavailable(
     assert.doesNotMatch(await (await fetch(`${origin}/sitemap.xml`)).text(), /<loc>/);
     assert.doesNotMatch(await (await fetch(`${origin}/robots.txt`)).text(), /Sitemap:/);
     page = await context.newPage();
-    await page.goto(`${origin}/profil`);
+    await page.goto(`${origin}/profil/pengingat`);
     const notifications = page.getByRole("region", { name: "Pengingat Kiki" });
     await notifications.getByText("Layanan notifikasi sedang disiapkan.").waitFor();
     assert.equal(await notifications.getByRole("switch").isDisabled(), true);
+    await page.goto(`${origin}/profil/masukan`);
     const section = page.getByRole("region", { name: "Masukan untuk Jatahin" });
     await section
       .getByRole("status")

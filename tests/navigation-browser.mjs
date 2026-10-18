@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 const tabs = [
   ["Beranda", "/beranda"], ["Hari Ini", "/hari-ini"], ["Tambah", "/tambah"],
-  ["Riwayat", "/riwayat"], ["Profil", "/profil"],
+  ["Riwayat", "/riwayat"], ["Pengaturan", "/profil"],
 ];
 
 export async function checkLiquidNavigation(page, { origin }) {

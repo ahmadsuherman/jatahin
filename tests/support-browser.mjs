@@ -105,7 +105,7 @@ export async function checkSupport(page, { browser, origin, root }) {
     await page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Beranda", exact: true }).click();
     await page.waitForURL(`${origin}/beranda`);
     await page.getByRole("navigation", { name: "Navigasi utama" }).waitFor();
-    await page.goto(`${origin}/profil`);
+    await page.goto(`${origin}/profil/masukan`);
     const profileLink = page.locator('section[aria-label="Dukung Jatahin"]').getByRole("link", { name: "Traktir kopi untuk Jatahin", exact: true });
     await profileLink.click();
     await page.waitForURL(`${origin}/traktir-kopi`);

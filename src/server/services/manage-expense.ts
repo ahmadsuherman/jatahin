@@ -10,7 +10,10 @@ export async function saveExpense(
   userId: string,
   data: z.infer<typeof expenseSchema>,
 ) {
+  let entityId = data.id || data.requestKey;
+  let changed = false;
   return userTransaction(userId, async (tx) => {
+    changed = false;
     const cycle = await tx.cycle.findFirst({
       where: { id: data.cycleId, userId },
     });
@@ -60,13 +63,16 @@ export async function saveExpense(
             "Permintaan ini sudah digunakan. Muat ulang halaman untuk mencatat pengeluaran baru.",
           );
         }
+        entityId = duplicate.id;
         return;
       }
-      await tx.extraExpense.create({
+      const expense = await tx.extraExpense.create({
         data: { ...fields, cycleId: cycle.id, requestKey: data.requestKey },
       });
+      entityId = expense.id;
     }
-  });
+    changed = true;
+  }, () => changed ? ({eventType:data.id ? "extra_expense_updated" : "extra_expense_created",entityType:"expense",entityId,idempotencyKey:"expense:"+userId+":"+(data.id ? data.id+":"+data.version : data.requestKey)}) : undefined);
 }
 export async function removeExpense(
   userId: string,
@@ -80,5 +86,5 @@ export async function removeExpense(
       throw new InputError(
         "Data berubah atau tidak ditemukan. Muat ulang halaman.",
       );
-  });
+  }, () => ({eventType:"extra_expense_deleted",entityType:"expense",entityId:data.id,idempotencyKey:"expense-delete:"+data.id+":"+data.version}));
 }

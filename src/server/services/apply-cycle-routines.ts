@@ -40,5 +40,5 @@ export async function applyCycleRoutines(userId: string, cycleId: string) {
       data: targets.map((target) => ({ ...target, cycleId: cycle.id })),
     });
     return targets.length;
-  });
+  }, (count) => ({eventType:"routines_applied",entityType:"cycle",entityId:cycleId,count,idempotencyKey:"routines:"+cycleId}));
 }

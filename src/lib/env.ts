@@ -8,3 +8,6 @@ const schema = z.object({
 export function authIsConfigured(): boolean {
   return schema.safeParse(process.env).success;
 }
+export function receiptScanIsConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
+}

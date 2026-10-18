@@ -11,7 +11,9 @@ export async function createCycle(
   const today = todayKey();
   if (data.startsOn > today)
     throw new InputError("Periode jatah baru bisa dimulai hari ini atau sebelumnya.");
+  let created = false;
   return userTransaction(userId, async (tx) => {
+    created = false;
     const duplicate = await tx.cycle.findUnique({
       where: { userId_requestKey: { userId, requestKey: data.requestKey } },
     });
@@ -57,10 +59,11 @@ export async function createCycle(
         paydaySnapshot: endsOn.getUTCDate(),
       },
     });
+    created = true;
     if (targets.length)
       await tx.dailyTarget.createMany({
         data: targets.map((target) => ({ ...target, cycleId: cycle.id })),
       });
     return cycle;
-  });
+  }, (cycle) => created ? ({eventType:"period_created",entityType:"cycle",entityId:cycle.id,idempotencyKey:"period:"+userId+":"+data.requestKey}) : undefined);
 }

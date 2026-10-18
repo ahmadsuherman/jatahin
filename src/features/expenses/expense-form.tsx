@@ -5,6 +5,7 @@ import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Field, Feedback, SubmitButton } from "@/components/ui/form-controls";
 import { MoneyField } from "@/components/ui/money-field";
 import { expenseSchema } from "./schema";
+import { ExpenseQuickInput, type ExpenseDraft } from "./quick-input";
 
 const validateExpense = (data: FormData) => expenseSchema.safeParse(Object.fromEntries(data)).success;
 export interface ExpenseView {
@@ -23,6 +24,7 @@ interface ExpenseProps {
   today: string;
   requestKey: string;
   expense?: ExpenseView;
+  receiptEnabled?: boolean;
 }
 function ExpenseFields({
   cycleId,
@@ -31,8 +33,9 @@ function ExpenseFields({
   today,
   requestKey,
   expense,
+  draft,
   onReset,
-}: ExpenseProps & { onReset: () => void }) {
+}: ExpenseProps & { draft?: ExpenseDraft; onReset: () => void }) {
   const { result } = useActionForm();
   return (
     <>
@@ -50,7 +53,7 @@ function ExpenseFields({
         required
         maxLength={100}
         placeholder="Nama pengeluaran"
-        defaultValue={expense?.name}
+        defaultValue={draft?.name ?? expense?.name}
       />
       <div className="grid gap-5">
         <MoneyField
@@ -59,7 +62,7 @@ function ExpenseFields({
           name="amount"
           required
           min={1}
-          defaultValue={expense?.amount}
+          defaultValue={draft?.amount ?? expense?.amount}
         />
         <Field
           label="Tanggal pengeluaran"
@@ -68,7 +71,7 @@ function ExpenseFields({
           required
           min={start}
           max={end < today ? end : today}
-          defaultValue={expense?.spentOn ?? today}
+          defaultValue={draft?.spentOn ?? expense?.spentOn ?? today}
         />
       </div>
       <label className="block space-y-2">
@@ -95,12 +98,26 @@ function ExpenseFields({
     </>
   );
 }
-export function ExpenseForm(props: ExpenseProps) {
+export function ExpenseForm({ receiptEnabled = false, ...props }: ExpenseProps) {
   const [generation, setGeneration] = useState({
     index: 0,
     requestKey: props.requestKey,
+    draft: undefined as ExpenseDraft | undefined,
   });
   return (
+    <>
+    {!props.expense && (
+      <ExpenseQuickInput
+        key={generation.requestKey}
+        start={props.start}
+        lastDay={props.end < props.today ? props.end : props.today}
+        today={props.today}
+        receiptEnabled={receiptEnabled}
+        onDraft={(draft) =>
+          setGeneration({ ...generation, index: generation.index + 1, draft })
+        }
+      />
+    )}
     <ActionForm
       key={generation.index}
       serverAction={saveExpenseAction}
@@ -110,13 +127,16 @@ export function ExpenseForm(props: ExpenseProps) {
       <ExpenseFields
         {...props}
         requestKey={generation.requestKey}
+        draft={generation.draft}
         onReset={() =>
           setGeneration({
             index: generation.index + 1,
             requestKey: crypto.randomUUID(),
+            draft: undefined,
           })
         }
       />
     </ActionForm>
+    </>
   );
 }
