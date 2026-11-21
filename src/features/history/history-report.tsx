@@ -1,6 +1,7 @@
 import { rupiah } from "@/lib/money";
 import type { HistoryReportData } from "@/domain/history-report";
-import { ReportChart } from "./report-chart";
+import { periodBars } from "@/domain/report-charts";
+import { PeriodBarChart } from "./period-bar-chart";
 
 export function HistoryReport({ report }: { report: HistoryReportData }) {
   return (
@@ -25,7 +26,7 @@ export function HistoryReport({ report }: { report: HistoryReportData }) {
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-muted">Pengeluaran tambahan</dt><dd className="tabular-nums">{rupiah(report.extraExpenses)}</dd></div>
         </dl>
       </details>
-      <ReportChart periods={report.periods} />
+      <PeriodBarChart data={periodBars(report.periods)} />
     </div>
   );
 }

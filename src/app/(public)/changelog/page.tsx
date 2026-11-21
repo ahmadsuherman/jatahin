@@ -27,7 +27,17 @@ export default function ChangelogPage() {
       </div>
       {appRelease.releases.length > 0 ? (
         <section aria-label="Riwayat pembaruan" className="ml-1 mt-9">
-          {appRelease.releases.map((release) => <ReleaseCard key={release.tag} release={release} current={release.tag === appRelease.version} />)}
+          {appRelease.releases.map((release, index) => (
+            <ReleaseCard
+              key={release.tag}
+              release={release}
+              current={release.tag === appRelease.version}
+              expanded={index === 0 || release.tag === appRelease.version}
+            />
+          ))}
+          {appRelease.releases.length > 1 && (
+            <p className="mt-5 pl-6 text-xs text-muted">Ketuk versi sebelumnya untuk melihat rinciannya.</p>
+          )}
         </section>
       ) : (
         <section className="mt-8 border-t border-line/10 pt-6">

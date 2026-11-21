@@ -10,9 +10,11 @@ interface PeriodOption {
   endsOn: string;
 }
 
-export function ReportFilterForm({ periods, initial }: {
+export function ReportFilterForm({ periods, initial, preserve = {} }: {
   periods: readonly PeriodOption[];
   initial: ReportFilter;
+  // Parameter URL lain (mis. mode kalender) yang ikut terkirim saat filter diterapkan.
+  preserve?: Record<string, string>;
 }) {
   const [view, setView] = useState(initial.view);
   const [selected, setSelected] = useState(initial.period);
@@ -25,6 +27,9 @@ export function ReportFilterForm({ periods, initial }: {
 
   return (
     <form action="/riwayat" method="get" aria-label="Filter laporan" className="rounded-2xl border border-line/15 bg-surface/40 p-4">
+      {Object.entries(preserve).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <fieldset>
         <legend className="text-sm font-semibold">Periode yang ingin dilihat</legend>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">

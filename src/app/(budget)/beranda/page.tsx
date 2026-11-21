@@ -88,6 +88,12 @@ export default async function Home() {
               </dd>
             </div>
             <div className="flex justify-between gap-3">
+              <dt className="text-muted">Pengeluaran rutin</dt>
+              <dd className="font-medium tabular-nums">
+                <BudgetAmount amount={budget.paid} />
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3">
               <dt className="text-muted">Pengeluaran tambahan</dt>
               <dd className="font-medium tabular-nums">
                 <BudgetAmount amount={budget.extra} />

@@ -7,13 +7,18 @@ import { calculateBudget } from "@/domain/calculate-budget";
 import { BudgetSummary } from "@/components/budget-summary";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { ExpenseList } from "@/features/expenses/expense-list";
+import { dailyPace } from "@/domain/report-charts";
+import { PaceChart } from "@/features/history/pace-chart";
 export default async function Detail({
   params,
+  searchParams,
 }: {
   params: Promise<{ cycleId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireUser(),
-    { cycleId } = await params;
+    { cycleId } = await params,
+    { hari } = await searchParams;
   if (!idSchema.safeParse(cycleId).success) notFound();
   const cycle = await cycleDetail(user.id, cycleId);
   if (!cycle) notFound();
@@ -43,6 +48,16 @@ export default async function Detail({
         </p>
       </header>
       <BudgetSummary budget={budget} />
+      <PaceChart
+        data={dailyPace({
+          startsOn: start,
+          endsOn: end,
+          today,
+          depositAmount: cycle.depositAmount,
+          targets: cycle.dailyTargets.map((target) => ({ ...target, targetOn: dayKey(target.targetOn) })),
+          extras: cycle.extraExpenses.map((expense) => ({ amount: expense.amount, spentOn: dayKey(expense.spentOn) })),
+        })}
+      />
       <section>
         <h2 className="section-title mb-4">Target harian</h2>
         {groups.size ? (
@@ -50,7 +65,8 @@ export default async function Detail({
             {Array.from(groups, ([date, targets]) => (
               <details
                 key={date}
-                open={date === today}
+                id={`hari-${date}`}
+                open={date === (typeof hari === "string" ? hari : today)}
                 className="rounded-2xl border border-line/10 bg-surface/30 px-5"
               >
                 <summary className="cursor-pointer py-4 text-sm font-medium">

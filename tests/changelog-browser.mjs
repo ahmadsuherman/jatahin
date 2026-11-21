@@ -53,7 +53,7 @@ try {
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://jatahin.example/changelog");
   assert.match(await page.title(), /Pembaruan Jatahin/);
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "index, follow");
-  assert.deepEqual(await page.locator('section[aria-label="Riwayat pembaruan"] article > div > span:first-child').allTextContents(), ["v1.0.0", "v0.9.0"]);
+  assert.deepEqual(await page.locator('section[aria-label="Riwayat pembaruan"] [data-release-tag]').allTextContents(), ["v1.0.0", "v0.9.0"]);
   assert.equal(await page.getByText("Versi terpasang", { exact: true }).count(), 1);
   assert.equal(await page.getByText("Belum dideploy").count(), 0);
   assert.equal(await page.getByText("Draft tidak boleh muncul").count(), 0);
