@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 
+const TOUR_STEPS = 8;
+
 export async function checkKikiTutorial(page, db, userId) {
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
@@ -35,10 +37,15 @@ export async function checkKikiTutorial(page, db, userId) {
   fs.mkdirSync("artifacts/onboarding", { recursive: true });
   await page.screenshot({ path: "artifacts/onboarding/tutorial-mobile.png" });
   await dialog.getByRole("button", { name: "Selanjutnya" }).click();
-  await dialog.getByText("Langkah 2 dari 5", { exact: true }).waitFor();
+  await dialog.getByText(`Langkah 2 dari ${TOUR_STEPS}`, { exact: true }).waitFor();
+  // Langkah ke-2 menyorot elemen di Beranda, bukan kartu di tengah.
+  await page.locator("[data-tour-spotlight]").waitFor();
   await dialog.getByRole("button", { name: "Kembali" }).click();
-  await dialog.getByText("Langkah 1 dari 5", { exact: true }).waitFor();
-  for (let index = 0; index < 4; index++) await dialog.getByRole("button", { name: "Selanjutnya" }).click();
+  await dialog.getByText(`Langkah 1 dari ${TOUR_STEPS}`, { exact: true }).waitFor();
+  for (let index = 0; index < TOUR_STEPS - 1; index++) {
+    await dialog.getByRole("button", { name: "Selanjutnya" }).click();
+    await page.screenshot({ path: `artifacts/onboarding/tour-step-${index + 2}.png` });
+  }
   await dialog.getByRole("button", { name: "Selesai" }).click();
   await dialog.waitFor({ state: "hidden" });
   const seen = (await db.user.findUniqueOrThrow({ where: { id: userId } })).onboardingSeenAt;
@@ -48,10 +55,11 @@ export async function checkKikiTutorial(page, db, userId) {
   await page.goto(new URL("/profil", page.url()).href);
   const trigger = page.getByRole("button", { name: /Panduan Kiki/ });
   await trigger.click();
-  await dialog.getByText("Langkah 1 dari 5", { exact: true }).waitFor();
+  await dialog.getByText(`Langkah 1 dari ${TOUR_STEPS}`, { exact: true }).waitFor();
+  // Tur selalu berjalan di Beranda agar elemen yang disorot tersedia.
+  await page.waitForURL(/\/beranda$/);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
-  assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId } })).onboardingSeenAt.getTime(), seen.getTime());
 }
 

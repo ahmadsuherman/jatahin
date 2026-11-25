@@ -8,6 +8,8 @@ import { currentCycle } from "@/server/queries/cycles";
 import { dayKey } from "@/lib/calendar";
 import { NewCycleButton } from "@/features/cycles/new-cycle-button";
 import { savingsOverview } from "@/server/queries/savings";
+import { PageTour } from "@/features/onboarding/page-tour";
+import { hasSeenTour } from "@/features/onboarding/tutorial-steps";
 export default async function NewCycle() {
   const user = await requireUser();
   const running = await currentCycle(user.id);
@@ -32,6 +34,7 @@ export default async function NewCycle() {
       </header>
       <Link
         href="/profil/template"
+        data-tour="periode-rutin"
         className="block text-sm font-medium text-accent"
       >
         Periksa {templates.length} pengeluaran rutin sebelum mulai →
@@ -42,6 +45,7 @@ export default async function NewCycle() {
         savingGoals={savings.active.map((goal) => goal.input)}
         templateCount={templates.length}
       />
+      <PageTour id="periode-baru" show={!hasSeenTour(user.toursSeen, "periode-baru")} />
     </div>
   );
 }

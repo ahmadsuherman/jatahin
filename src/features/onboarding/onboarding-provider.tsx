@@ -1,9 +1,23 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { KikiTutorial } from "./kiki-tutorial";
+import { finishTutorialAction } from "./actions";
+import { KikiTour } from "./kiki-tour";
+import { TOUR_ROUTE, tutorialSteps } from "./tutorial-steps";
 
-const OnboardingContext = createContext<(() => void) | null>(null);
+interface Onboarding {
+  open: () => void;
+  /** Panduan utama sedang tampil; tur halaman menunggu sampai selesai. */
+  active: boolean;
+}
+
+const OnboardingContext = createContext<Onboarding | null>(null);
+
+function finishMainTour(intent: "complete" | "skip") {
+  const form = new FormData();
+  form.set("intent", intent);
+  return finishTutorialAction(form);
+}
 
 export function OnboardingProvider({
   children,
@@ -14,15 +28,29 @@ export function OnboardingProvider({
 }) {
   const [open, setOpen] = useState(initialOpen);
   return (
-    <OnboardingContext.Provider value={() => setOpen(true)}>
+    <OnboardingContext.Provider value={{ open: () => setOpen(true), active: open }}>
       {children}
-      <KikiTutorial open={open} onClose={() => setOpen(false)} />
+      <KikiTour
+        open={open}
+        steps={tutorialSteps}
+        route={TOUR_ROUTE}
+        onFinish={finishMainTour}
+        onClose={() => setOpen(false)}
+      />
     </OnboardingContext.Provider>
   );
 }
 
+function useOnboarding() {
+  const value = useContext(OnboardingContext);
+  if (!value) throw new Error("Panduan Kiki membutuhkan OnboardingProvider.");
+  return value;
+}
+
 export function useOpenTutorial() {
-  const open = useContext(OnboardingContext);
-  if (!open) throw new Error("Panduan Kiki membutuhkan OnboardingProvider.");
-  return open;
+  return useOnboarding().open;
+}
+
+export function useMainTourActive() {
+  return useOnboarding().active;
 }

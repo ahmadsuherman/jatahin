@@ -4,12 +4,12 @@ import { LayoutGroup, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
-const tabs: { href: string; label: string; icon: IconName }[] = [
-  { href: "/beranda", label: "Beranda", icon: "home" },
-  { href: "/hari-ini", label: "Hari Ini", icon: "check" },
-  { href: "/tambah", label: "Tambah", icon: "plus" },
-  { href: "/riwayat", label: "Riwayat", icon: "history" },
-  { href: "/profil", label: "Pengaturan", icon: "settings" },
+const tabs: { href: string; label: string; icon: IconName; tour: string }[] = [
+  { href: "/beranda", label: "Beranda", icon: "home", tour: "nav-beranda" },
+  { href: "/hari-ini", label: "Hari Ini", icon: "check", tour: "nav-hari-ini" },
+  { href: "/tambah", label: "Tambah", icon: "plus", tour: "nav-tambah" },
+  { href: "/riwayat", label: "Riwayat", icon: "history", tour: "nav-riwayat" },
+  { href: "/profil", label: "Pengaturan", icon: "settings", tour: "nav-pengaturan" },
 ];
 const motionPreference = "(prefers-reduced-motion: reduce)";
 function subscribeMotionPreference(listener: () => void) {
@@ -43,6 +43,7 @@ export function BottomNav() {
               <Link
                 key={tab.href}
                 href={tab.href}
+                data-tour={tab.tour}
                 aria-current={active ? "page" : undefined}
                 className={`liquid-nav-link relative isolate flex min-h-16 min-w-0 items-center justify-center rounded-dock-tab text-[11px] ${active ? "font-semibold text-accent" : "font-medium text-muted"}`}
               >

@@ -54,7 +54,7 @@ function RoutineVoiceInput({ onDraft }: { onDraft: (draft: RoutineDraft) => void
   });
   if (!voice.supported) return null;
   return (
-    <div className="mb-5 space-y-3 border-b border-line/10 pb-5">
+    <div className="mb-5 space-y-3 border-b border-line/10 pb-5" data-tour="rutin-suara">
       <button
         type="button"
         className={`${voice.listening ? "primary" : "secondary"} w-full`}
@@ -108,6 +108,7 @@ export function TemplateForm({ template }: { template?: TemplateView }) {
         className="space-y-5"
       >
         {template && <input type="hidden" name="id" value={template.id} />}
+        <div className="space-y-5" data-tour={template ? undefined : "rutin-isi"}>
         <Field
           label="Nama pengeluaran"
           name="name"
@@ -127,7 +128,8 @@ export function TemplateForm({ template }: { template?: TemplateView }) {
             hint="Untuk satu hari yang dipilih. Contoh: Rp15.000 untuk sarapan setiap Senin–Jumat."
           />
         </div>
-        <fieldset aria-describedby={daysHint}>
+        </div>
+        <fieldset aria-describedby={daysHint} data-tour={template ? undefined : "rutin-hari"}>
           <legend className="mb-2 text-sm font-medium">Pilih hari pengeluaran</legend>
           <p id={daysHint} className="mb-3 text-xs leading-5 text-muted">
             Pilih minimal satu hari saat pengeluaran ini biasanya terjadi. Anggaran dihitung sekali untuk setiap hari yang dipilih.
@@ -158,9 +160,11 @@ export function TemplateForm({ template }: { template?: TemplateView }) {
         </fieldset>
         <Feedback />
         {draft.saved && <Feedback result={{ status: "success", message: draft.saved }} />}
-        <SubmitButton>
-          {template ? "Simpan perubahan" : "Tambah pengeluaran rutin"}
-        </SubmitButton>
+        <div data-tour={template ? undefined : "rutin-simpan"}>
+          <SubmitButton>
+            {template ? "Simpan perubahan" : "Tambah pengeluaran rutin"}
+          </SubmitButton>
+        </div>
       </ActionForm>
       {template && (
         <ActionForm

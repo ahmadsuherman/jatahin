@@ -4,6 +4,8 @@ import { TemplateForm } from "@/features/templates/template-form";
 import { TemplateList } from "@/features/templates/template-list";
 import { activeCycle } from "@/server/queries/cycles";
 import { CycleSetupGuide } from "@/features/cycles/cycle-setup-guide";
+import { PageTour } from "@/features/onboarding/page-tour";
+import { hasSeenTour } from "@/features/onboarding/tutorial-steps";
 export default async function Templates() {
   const user = await requireUser();
   const [templates, cycle] = await Promise.all([userTemplates(user.id), activeCycle(user.id)]);
@@ -34,6 +36,7 @@ export default async function Templates() {
         <h2 className="section-title mb-4">Tambah pengeluaran rutin</h2>
         <TemplateForm />
       </section>
+      <PageTour id="pengeluaran-rutin" show={!hasSeenTour(user.toursSeen, "pengeluaran-rutin")} />
     </div>
   );
 }

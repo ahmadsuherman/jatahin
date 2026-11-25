@@ -3,6 +3,7 @@ import AppLink from "@/components/ui/app-link";
 import { privateRobots } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { db } from "@/server/db";
 import { authIsConfigured } from "@/lib/env";
 import { googleSignIn } from "@/features/auth/actions";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -21,7 +22,11 @@ export default async function Login({
   searchParams: Promise<{ error?: string }>;
 }) {
   const configured = authIsConfigured();
-  if (configured && (await auth())?.user.id) redirect("/beranda");
+  // Arahkan ke Beranda hanya jika akunnya masih ada. Cookie sesi untuk akun
+  // yang sudah dihapus akan membuat /masuk dan /beranda saling mengalihkan.
+  const userId = configured ? (await auth())?.user.id : undefined;
+  if (userId && (await db.user.findUnique({ where: { id: userId }, select: { id: true } })))
+    redirect("/beranda");
   const { error } = await searchParams;
   return (
     <div className="flex min-h-dvh flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">

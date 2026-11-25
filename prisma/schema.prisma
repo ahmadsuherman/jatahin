@@ -15,6 +15,7 @@ model User {
   image            String?        @db.Text
   paydayDay        Int?           @db.UnsignedTinyInt
   onboardingSeenAt DateTime?      @db.DateTime(3)
+  toursSeen        String         @default("") @db.VarChar(255)
   dailyReminderEnabled Boolean    @default(false)
   apiTokenHash      String?       @unique @db.Char(64)
   apiTokenPrefix    String?       @db.VarChar(16)

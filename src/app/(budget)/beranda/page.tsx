@@ -36,9 +36,11 @@ export default async function Home() {
           href="/cycle/baru"
           action="Mulai periode jatah"
           icon="wallet"
+          actionTour="mulai-periode"
         />
         <Link
           href="/profil/template"
+          data-tour="rutin"
           className="flex items-center justify-between border-y border-line/10 py-5 text-sm font-medium"
         >
           Siapkan pengeluaran rutin
@@ -72,7 +74,9 @@ export default async function Home() {
       </div>
       {!cycle.dailyTargets.length && <CycleSetupGuide cycle={cycle} templates={templates} />}
       <div className="grid gap-6">
-        <BudgetSummary budget={budget} />
+        <div data-tour="saldo">
+          <BudgetSummary budget={budget} />
+        </div>
         <section className="flex flex-col justify-center px-1 py-2">
           <p className="eyebrow">Batas periode jatah</p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight">
@@ -126,7 +130,7 @@ export default async function Home() {
             <Icon name="chevron" className="h-4 w-4" />
           </Link>
         </div>
-        <Link href="/profil/template" className="secondary mb-4 w-full">
+        <Link href="/profil/template" data-tour="rutin" className="secondary mb-4 w-full">
           <Icon name="plus" className="h-4 w-4" />
           {cycle.dailyTargets.length ? "Kelola pengeluaran rutin" : "Tambah pengeluaran rutin"}
         </Link>
@@ -148,10 +152,13 @@ export default async function Home() {
         )}
       </section>
       {savingItems.length > 0 ? (
-        <SavingsChecklist items={savingItems} today={today} />
+        <div data-tour="nabung">
+          <SavingsChecklist items={savingItems} today={today} />
+        </div>
       ) : savings.goals.length === 0 ? (
         <Link
           href="/tabungan/baru"
+          data-tour="nabung"
           className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line/20 p-4 text-sm"
         >
           <span>

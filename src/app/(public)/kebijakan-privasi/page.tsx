@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <header>
         <p className="eyebrow">Transparansi tentang catatanmu</p>
         <h1 className="page-title mt-4 text-ink">Kebijakan Privasi Jatahin</h1>
-        <p className="mt-3 text-xs">Terakhir diperbarui: 4 Oktober 2026</p>
+        <p className="mt-3 text-xs">Terakhir diperbarui: 25 November 2026</p>
         <p className="mt-5">
           Jatahin adalah aplikasi pencatatan budget harian yang dikelola oleh
           Pengelola Jatahin. Halaman ini menjelaskan data yang digunakan untuk
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-ink">Preferensi dan data teknis:</strong> status
-            panduan Kiki, waktu pembuatan atau pembaruan catatan, cookie sesi
+            panduan dan tur Kiki yang sudah dilihat, waktu pembuatan atau pembaruan catatan, cookie sesi
             login, serta preferensi tema dan penyembunyian nominal yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur
             hosting juga dapat mencatat akses dan kesalahan untuk operasional.
           </li>

@@ -6,12 +6,15 @@ export function EmptyState({
   href,
   action,
   icon = "leaf",
+  actionTour,
 }: {
   title: string;
   description: string;
   href?: string;
   action?: string;
   icon?: IconName;
+  /** Anchor [data-tour] untuk tombol aksi. */
+  actionTour?: string;
 }) {
   return (
     <div className="glass px-6 py-10 text-center">
@@ -23,7 +26,7 @@ export function EmptyState({
         {description}
       </p>
       {href && action && (
-        <Link href={href} className="primary mt-6">
+        <Link href={href} data-tour={actionTour} className="primary mt-6">
           {action}
           <Icon name="arrow" className="h-4 w-4" />
         </Link>

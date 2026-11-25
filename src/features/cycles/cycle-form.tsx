@@ -36,6 +36,7 @@ export function CycleForm({
       className="glass space-y-6 p-6"
     >
       <input type="hidden" name="requestKey" value={requestKey} />
+      <div data-tour="periode-jatah">
       <MoneyField
         label="Jatah untuk periode ini"
         name="depositAmount"
@@ -48,7 +49,8 @@ export function CycleForm({
           setDeposit(digits);
         }}
       />
-      <div className="grid gap-5">
+      </div>
+      <div className="grid gap-5" data-tour="periode-tanggal">
         <Field
           label="Tanggal mulai"
           type="date"
@@ -76,7 +78,7 @@ export function CycleForm({
           hint="Jatah berlaku sampai sehari sebelum tanggal ini. Pilih tanggal setelah tanggal mulai, dengan panjang periode maksimal 62 hari."
         />
       </div>
-      <div className="rounded-2xl bg-accent/5 p-4 text-sm leading-6 text-muted">
+      <div className="rounded-2xl bg-accent/5 p-4 text-sm leading-6 text-muted" data-tour="periode-ringkasan">
         {templateCount
           ? `${templateCount} pengeluaran rutin aktif akan menjadi target harian sejak tanggal mulai periode, sesuai pilihan hari.`
           : end && end <= today
@@ -97,7 +99,9 @@ export function CycleForm({
           <p className="mt-2">Target yang dibuat untuk tanggal sebelumnya tetap belum dicentang. Saldo baru berkurang saat pembayaran dicatat. Isi pembayaran yang sudah terjadi melalui Riwayat.</p>
         )}
       </div>
-      <CycleConfirmation confirmed={confirmed} onChange={setConfirmed} />
+      <div data-tour="periode-mulai">
+        <CycleConfirmation confirmed={confirmed} onChange={setConfirmed} />
+      </div>
       <Feedback />
       <SubmitButton disabled={!confirmed}>Saya setuju, mulai periode jatah</SubmitButton>
     </ActionForm>
