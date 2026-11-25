@@ -41,3 +41,23 @@ test("setiap hari membawa total, status, dan intensitas relatif", () => {
     ["tambahan", "Servis kacamata", 160_000, true],
   ]);
 });
+
+test("setoran tabungan tampil di harinya tanpa menambah total pengeluaran", () => {
+  const withSavings = buildPeriodCalendar({
+    startsOn: "2026-10-01", endsOn: "2026-10-03", today: "2026-10-02", targets: [],
+    extras: [{ id: "e1", name: "Jajan", spentOn: "2026-10-01", amount: 20_000 }],
+    savings: [
+      { id: "s1", goalId: "g1", goalName: "Laptop", savedOn: "2026-10-01", amount: 25_000 },
+      { id: "s2", goalId: "g1", goalName: "Laptop", savedOn: "2026-10-02", amount: -10_000 },
+    ],
+  });
+  const [oct1, oct2] = withSavings.months[0].days;
+  assert.equal(oct1.total, 20_000);
+  assert.equal(oct1.saved, 25_000);
+  assert.equal(withSavings.spent, 20_000);
+  assert.deepEqual(oct1.items.at(-1), {
+    id: "s1", kind: "tabungan", href: "/tabungan/g1", name: "Nabung Laptop", amount: 25_000, planned: null, paid: true,
+  });
+  assert.equal(oct2.items[0].name, "Tarik dari Laptop");
+  assert.equal(oct2.saved, -10_000);
+});

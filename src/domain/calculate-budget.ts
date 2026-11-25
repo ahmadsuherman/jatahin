@@ -11,6 +11,9 @@ interface BudgetInput {
   today: string;
   targets: readonly BudgetTarget[];
   extras: readonly { amount: number }[];
+  // Tabungan: setoran bersih dalam periode ini dan jatah nabung yang
+  // disisihkan untuk sisa hari periode. Tidak dihitung sebagai pengeluaran.
+  savings?: { saved: number; reserved: number };
 }
 function sum(values: readonly number[]): number {
   const total = values.reduce((amount, value) => {
@@ -46,7 +49,9 @@ export function calculateBudget(input: BudgetInput) {
       .map((target) => target.plannedAmount),
   );
   sum([spent, remainingTarget]);
-  const balance = input.depositAmount - spent;
+  const saved = input.savings?.saved ?? 0;
+  const reserved = Math.max(0, input.savings?.reserved ?? 0);
+  const balance = input.depositAmount - spent - saved;
   const remainingDays = Math.max(0, (end - Math.max(start, today)) / DAY_MS);
   return {
     planned,
@@ -56,10 +61,12 @@ export function calculateBudget(input: BudgetInput) {
     balance,
     remainingTarget,
     remainingDays,
+    saved,
+    reserved,
     safePerDay:
       remainingDays === 0
         ? null
-        : Math.floor((balance - remainingTarget) / remainingDays),
+        : Math.floor((balance - remainingTarget - reserved) / remainingDays),
     completed: input.targets.filter((target) => target.paidAt !== null).length,
     targetCount: input.targets.length,
   };

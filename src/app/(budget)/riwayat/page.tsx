@@ -6,6 +6,9 @@ import { idSchema } from "@/lib/validation";
 import { buildPeriodCalendar } from "@/domain/period-calendar";
 import { PeriodCalendar } from "@/features/history/period-calendar";
 import { ScrollMemory } from "@/features/history/scroll-memory";
+import { savingEntries, savingsOverview } from "@/server/queries/savings";
+import { AmountVisibility } from "@/features/budget/amount-visibility";
+import { BudgetAmount } from "@/features/budget/budget-amount";
 import { rupiah } from "@/lib/money";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -25,17 +28,19 @@ export default async function History({
   const calendarMode = params.mode === "kalender";
   const requestedPeriod = typeof params.periode === "string" && idSchema.safeParse(params.periode).success
     ? params.periode : undefined;
-  const [cycles, report] = await Promise.all([
+  const [cycles, report, savings] = await Promise.all([
     cycleHistory(user.id),
     filter.success
       ? historyReport(user.id, filter.data.view === "selected" ? filter.data.period : undefined)
       : null,
+    savingsOverview(user.id),
   ]);
   const unavailable = filter.success && filter.data.view === "selected"
     && report?.periods.length !== filter.data.period.length;
   const validFilter: ReportFilter = filter.success && !unavailable
     ? filter.data : { view: "all", period: [] };
   const today = todayKey();
+  const recentSavings = savingEntries(savings).slice(0, 3);
   const running = cycles.find((cycle) => dayKey(cycle.startsOn) <= today && dayKey(cycle.endsOn) > today);
   // Kalender: periode yang diminta, lalu yang sedang berjalan, lalu yang terbaru.
   const calendarIndex = calendarMode && cycles.length
@@ -84,11 +89,52 @@ export default async function History({
               Pilihan periode tidak tersedia. Pilih kembali periode jatahmu untuk melihat laporan.
             </p>
           ) : report && report.periods.length > 0 ? (
-            <HistoryReport report={report} />
+            <HistoryReport
+              report={report}
+              saved={report.periods.reduce(
+                (total, period) => total + savingEntries(savings, period).reduce((sum, entry) => sum + entry.amount, 0),
+                0,
+              )}
+            />
           ) : (
             <p className="text-sm text-muted">Belum ada data untuk ditampilkan. Coba muat ulang halaman.</p>
           )}
         </section>
+      )}
+      {savings.goals.length > 0 && (
+        <AmountVisibility>
+          <section aria-labelledby="history-savings-title" className="rounded-2xl border border-line/10 bg-surface/40 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="history-savings-title" className="section-title">Tabungan</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Terkumpul <span className="font-semibold text-ink tabular-nums"><BudgetAmount amount={savings.totalSaved} /></span>
+                  {" "}dari {savings.goals.filter((goal) => !goal.archived).length} target
+                  {savings.achieved.length > 0 && ` · ${savings.achieved.length} tercapai`}
+                </p>
+              </div>
+              <Link href="/tabungan" className="secondary shrink-0 text-xs">
+                Buka
+                <Icon name="chevron" className="h-4 w-4" />
+              </Link>
+            </div>
+            {recentSavings.length > 0 && (
+              <ul className="mt-3 space-y-2 border-t border-line/10 pt-3 text-sm">
+                {recentSavings.map((entry) => (
+                  <li key={entry.id} className="flex justify-between gap-3">
+                    <Link href={`/tabungan/${entry.goalId}`} className="min-w-0 truncate">
+                      {entry.amount < 0 ? "Tarik" : "Setor"} · {entry.goalName}
+                      <span className="block text-xs text-muted">{displayDay(entry.savedOn)}</span>
+                    </Link>
+                    <span className={`shrink-0 font-medium tabular-nums ${entry.amount < 0 ? "text-danger" : "text-accent"}`}>
+                      {entry.amount < 0 ? "−" : "+"}<BudgetAmount amount={Math.abs(entry.amount)} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </AmountVisibility>
       )}
       {cycles.length > 0 && (
         <nav aria-label="Tampilan riwayat" className="flex gap-1 rounded-2xl border border-line/10 bg-surface/40 p-1">
@@ -127,6 +173,7 @@ export default async function History({
             extras: calendarCycle.extraExpenses.map((expense) => ({
               id: expense.id, name: expense.name, amount: expense.amount, spentOn: dayKey(expense.spentOn),
             })),
+            savings: savingEntries(savings, { startsOn: dayKey(calendarCycle.startsOn), endsOn: dayKey(calendarCycle.endsOn) }),
           })}
           previousHref={cycles[calendarIndex + 1] ? historyHref("kalender", cycles[calendarIndex + 1].id) : null}
           nextHref={cycles[calendarIndex - 1] ? historyHref("kalender", cycles[calendarIndex - 1].id) : null}

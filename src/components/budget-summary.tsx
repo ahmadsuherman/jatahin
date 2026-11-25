@@ -44,7 +44,7 @@ export function BudgetSummary({
           </div>
           <p className="mt-2 text-xs leading-5 text-muted">
             {budget.remainingDays > 0
-              ? `${budget.remainingDays} hari tersisa, termasuk hari ini. Anggaran rutin yang belum dicatat sudah disisihkan.`
+              ? `${budget.remainingDays} hari tersisa, termasuk hari ini. Anggaran rutin yang belum dicatat${budget.reserved > 0 ? " dan jatah nabung" : ""} sudah disisihkan.`
               : "Lihat rincian pembayaran dalam riwayat periode jatah."}
           </p>
         </div>

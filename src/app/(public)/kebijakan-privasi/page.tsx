@@ -32,8 +32,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-ink">Catatan anggaran:</strong> jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari, nominal rencana
-            dan aktual, status pembayaran, serta tanggal, nominal, dan catatan
-            pengeluaran tambahan yang kamu input.
+            dan aktual, status pembayaran, tanggal, nominal, dan catatan
+            pengeluaran tambahan, serta nama, harga, dana awal, tanggal target, dan setoran atau penarikan tabungan yang kamu input.
           </li>
           <li>
             <strong className="text-ink">Preferensi dan data teknis:</strong> status

@@ -16,8 +16,8 @@ export const tutorialSteps = [
   },
   {
     title: "Cek jatah aman sebelum belanja lagi.",
-    description: "Di Beranda, saldo sisa dikurangi sisa anggaran rutin, lalu dibagi hari tersisa. Itulah jatah aman per hari. Angka negatif berarti dana belum cukup untuk rencanamu.",
-    tip: "Setelah tutorial ini, ikuti arahan di Beranda. Kalau lupa, buka Panduan Kiki di Pengaturan.",
+    description: "Di Beranda, saldo sisa dikurangi sisa anggaran rutin dan jatah nabung, lalu dibagi hari tersisa. Itulah jatah aman per hari. Angka negatif berarti dana belum cukup untuk rencanamu.",
+    tip: "Punya barang impian? Buat target di Tabungan, nanti aku hitungkan jatah nabung harianmu. Kalau lupa, buka Panduan Kiki di Pengaturan.",
   },
   {
     title: "Ingin mengecek jatah dengan lebih privat?",

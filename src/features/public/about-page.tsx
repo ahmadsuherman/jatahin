@@ -9,7 +9,7 @@ export function AboutPage() {
         <p className="eyebrow">Kenalan dengan Jatahin</p>
         <h1 className="page-title mt-4">Tentang Jatahin</h1>
         <p className="mt-4 text-sm leading-7 text-muted">
-          Jatahin membantu kamu mengatur pengeluaran sehari-hari, baik dari uang saku, penghasilan, maupun uang yang sudah disisihkan. Kamu menentukan jatah yang tersedia, menyusun kebutuhan rutin, lalu mencatat yang benar-benar dibayar.
+          Jatahin membantu kamu mengatur pengeluaran sehari-hari, baik dari uang saku, penghasilan, maupun uang yang sudah disisihkan. Kamu menentukan jatah yang tersedia, menyusun kebutuhan rutin, menyisihkan tabungan untuk tujuanmu, lalu mencatat yang benar-benar dibayar.
         </p>
       </header>
       <section aria-labelledby="periode-jatah" className="mt-8 border-t border-line/15 pt-6">
@@ -22,6 +22,15 @@ export function AboutPage() {
         </p>
         <p className="mt-3 text-sm leading-7 text-muted">
           Jatah awal dan tanggal periode tidak bisa diedit setelah disimpan. Perubahan pengeluaran rutin dipakai pada daftar harian yang dibuat berikutnya. Pembayaran, nominal aktual, dan pengeluaran tambahan tetap bisa dikoreksi.
+        </p>
+      </section>
+      <section aria-labelledby="tabungan" className="mt-8 border-t border-line/15 pt-6">
+        <h2 id="tabungan" className="text-xl font-semibold tracking-tight">Nabung untuk tujuanmu</h2>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Buat target tabungan, misalnya laptop atau liburan, lengkap dengan harga dan kapan ingin tercapai. Jatahin menghitung jatah nabung per hari dan menampilkannya di daftar Nabung hari ini. Centang setelah uangnya kamu pindahkan ke tabungan.
+        </p>
+        <p className="mt-3 text-sm leading-7 text-muted">
+          Jatah nabung disisihkan dari jatah aman per hari, jadi uang untuk tabungan tidak ikut terpakai belanja. Setoran mengurangi saldo periode, tetapi tidak dihitung sebagai pengeluaran. Jika ada hari yang terlewat, kekurangannya disebar ke sisa hari tanpa menjadi utang. Periode jatah hanya menanggung bagian tabungan untuk hari-harinya sendiri, jadi target yang lebih panjang dari periode tetap aman.
         </p>
       </section>
       <section aria-labelledby="teman-harian" className="mt-7 flex items-start gap-4">
@@ -37,7 +46,7 @@ export function AboutPage() {
       <section aria-labelledby="data-catatan" className="mt-8 border-t border-line/15 pt-6">
         <h2 id="data-catatan" className="text-xl font-semibold tracking-tight">Catatanmu, kendalimu</h2>
         <p className="mt-3 text-sm leading-7 text-muted">
-          Semua nominal dicatat manual dalam rupiah. Jatahin tidak mengambil saldo rekening atau melakukan transfer uang. Kamu masuk dengan Google dan bisa meninjau catatan lewat Riwayat.
+          Semua nominal dicatat manual dalam rupiah. Jatahin tidak mengambil saldo rekening atau melakukan transfer uang. Tabungan juga dicatat manual: kamu sendiri yang memindahkan uangnya. Kamu masuk dengan Google dan bisa meninjau catatan, termasuk setoran tabungan, lewat Riwayat.
         </p>
         <AppLink href="/kebijakan-privasi" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">Baca Kebijakan Privasi</AppLink>
       </section>

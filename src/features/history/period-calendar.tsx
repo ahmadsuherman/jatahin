@@ -15,7 +15,7 @@ const monthName = (month: string) =>
   );
 
 function DayCell({ day, selected, onSelect }: { day: CalendarDay; selected: boolean; onSelect: () => void }) {
-  const label = `${displayDay(day.day, true)}${day.future ? ", belum tiba" : day.total ? `, ${rupiah(day.total)}` : ", tidak ada pengeluaran"}${day.overPlan ? ", melewati rencana" : ""}`;
+  const label = `${displayDay(day.day, true)}${day.future ? ", belum tiba" : day.total ? `, ${rupiah(day.total)}` : ", tidak ada pengeluaran"}${day.overPlan ? ", melewati rencana" : ""}${day.saved ? `, ditabung ${rupiah(day.saved)}` : ""}`;
   return (
     <button
       type="button"
@@ -36,6 +36,7 @@ function DayCell({ day, selected, onSelect }: { day: CalendarDay; selected: bool
       <span className="flex h-1.5 gap-0.5" aria-hidden="true">
         {!day.future && day.allPaid && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
         {!day.future && day.extra > 0 && <span className="h-1.5 w-1.5 rounded-full bg-amber" />}
+        {day.saved !== 0 && <span className="h-1.5 w-1.5 rounded-full border border-accent" />}
       </span>
     </button>
   );
@@ -113,6 +114,7 @@ export function PeriodCalendar({
           <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-accent" />Rutin lengkap</span>
           <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber" />Ada tambahan</span>
           <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-danger" />Lewat rencana</span>
+          <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full border border-accent" />Ada tabungan</span>
           <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-accent/35" />Makin gelap, makin besar</span>
         </div>
       </div>
@@ -127,16 +129,18 @@ export function PeriodCalendar({
               <li key={item.id} className="flex items-start justify-between gap-3">
                 <span className="flex min-w-0 items-start gap-2">
                   <Icon
-                    name={item.kind === "tambahan" ? "plus" : item.paid ? "check" : "clock"}
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${item.kind === "tambahan" ? "text-amber" : item.paid ? "text-accent" : "text-muted"}`}
+                    name={item.kind === "tabungan" ? "piggy" : item.kind === "tambahan" ? "plus" : item.paid ? "check" : "clock"}
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${item.kind === "tambahan" ? "text-amber" : item.kind === "tabungan" || item.paid ? "text-accent" : "text-muted"}`}
                   />
                   <span className="min-w-0 break-words">
-                    {item.name}
+                    {item.href ? <Link href={item.href} className="underline decoration-line/30 underline-offset-4">{item.name}</Link> : item.name}
                     {item.kind === "rutin" && !item.paid && <span className="block text-xs text-muted">Belum dicatat</span>}
+                    {item.kind === "tabungan" && <span className="block text-xs text-muted">Disisihkan, bukan pengeluaran</span>}
                   </span>
                 </span>
                 <span className="shrink-0 text-right tabular-nums text-muted">
-                  {rupiah(item.amount)}
+                  {item.kind === "tabungan" && (item.amount < 0 ? "−" : "+")}
+                  {rupiah(Math.abs(item.amount))}
                   {item.kind === "rutin" && item.paid && item.planned !== null && item.amount !== item.planned && (
                     <span className={`block text-xs ${item.amount > item.planned ? "text-danger" : "text-accent"}`}>
                       {item.amount > item.planned ? "+" : "−"}

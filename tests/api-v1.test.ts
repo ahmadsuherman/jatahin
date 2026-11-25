@@ -129,3 +129,17 @@ test("gabungan transaksi diurutkan terbaru dan memberi tanda hasMore", () => {
   assert.equal(all.items.length, 4);
   assert.equal(all.hasMore, false);
 });
+
+test("summary memasukkan tabungan ke saldo dan jatah aman", () => {
+  const summary = buildSummary(cycle, new Date("2026-10-18T02:00:00Z"), {
+    cycle: { saved: 100_000, reserved: 140_000 },
+    totalSaved: 600_000,
+    perDayToday: 10_000,
+    goals: [{ id: "g1", name: "Laptop", targetAmount: 8_000_000, saved: 600_000, targetOn: "2027-09-25", dueToday: 10_000, status: "sesuai" }],
+  });
+  assert.equal(summary.balance, 5_000_000 - 135_000 - 100_000);
+  assert.equal(summary.budget?.savedThisPeriod, 100_000);
+  assert.equal(summary.budget?.savingsReserved, 140_000);
+  assert.equal(summary.savings?.goals[0].name, "Laptop");
+  assert.equal(buildSummary(cycle, new Date("2026-10-18T02:00:00Z")).savings, null);
+});

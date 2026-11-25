@@ -22,6 +22,7 @@ export async function activeCycle(userId: string) {
 }
 export function cycleBudget(
   cycle: NonNullable<Awaited<ReturnType<typeof activeCycle>>>,
+  savings?: { saved: number; reserved: number },
 ) {
   return calculateBudget({
     depositAmount: cycle.depositAmount,
@@ -30,5 +31,6 @@ export function cycleBudget(
     today: todayKey(),
     targets: cycle.dailyTargets,
     extras: cycle.extraExpenses,
+    savings,
   });
 }

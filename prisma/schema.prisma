@@ -24,6 +24,7 @@ model User {
   cycles           Cycle[]
   planTemplates    PlanTemplate[]
   pushSubscriptions PushSubscription[]
+  savingGoals      SavingGoal[]
 
   @@index([dailyReminderEnabled])
   @@map("users")
@@ -150,4 +151,42 @@ model ExtraExpense {
   @@unique([cycleId, requestKey])
   @@index([cycleId, spentOn, createdAt])
   @@map("extra_expenses")
+}
+
+model SavingGoal {
+  id            String          @id @default(cuid()) @db.VarChar(30)
+  userId        String          @db.VarChar(30)
+  requestKey    String          @db.VarChar(36)
+  name          String          @db.VarChar(100)
+  targetAmount  Int
+  initialAmount Int             @default(0)
+  startsOn      DateTime        @db.Date
+  targetOn      DateTime        @db.Date
+  achievedAt    DateTime?       @db.DateTime(3)
+  archivedAt    DateTime?       @db.DateTime(3)
+  version       Int             @default(0)
+  createdAt     DateTime        @default(now()) @db.DateTime(3)
+  updatedAt     DateTime        @updatedAt @db.DateTime(3)
+  user          User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  deposits      SavingDeposit[]
+
+  @@unique([userId, requestKey])
+  @@index([userId, archivedAt, targetOn])
+  @@map("saving_goals")
+}
+
+model SavingDeposit {
+  id         String     @id @default(cuid()) @db.VarChar(30)
+  goalId     String     @db.VarChar(30)
+  requestKey String     @db.VarChar(36)
+  savedOn    DateTime   @db.Date
+  // Positif = setor, negatif = tarik.
+  amount     Int
+  note       String?    @db.VarChar(200)
+  createdAt  DateTime   @default(now()) @db.DateTime(3)
+  goal       SavingGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@unique([goalId, requestKey])
+  @@index([goalId, savedOn])
+  @@map("saving_deposits")
 }

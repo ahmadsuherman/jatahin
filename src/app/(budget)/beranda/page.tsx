@@ -12,6 +12,8 @@ import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { KikiMascot } from "@/components/mascot/kiki-mascot";
 import { CycleSetupGuide } from "@/features/cycles/cycle-setup-guide";
 import { userTemplates } from "@/server/queries/profile";
+import { cycleSavings, savingsChecklist, savingsOverview } from "@/server/queries/savings";
+import { SavingsChecklist } from "@/features/savings/savings-checklist";
 export default async function Home() {
   const user = await requireUser();
   const cycle = await activeCycle(user.id);
@@ -44,7 +46,9 @@ export default async function Home() {
         </Link>
       </div>
     );
-  const budget = cycleBudget(cycle);
+  const savings = await savingsOverview(user.id);
+  const budget = cycleBudget(cycle, cycleSavings(savings, cycle));
+  const savingItems = savingsChecklist(savings);
   const targets = cycle.dailyTargets.filter(
     (target) => dayKey(target.targetOn) === today,
   );
@@ -99,6 +103,14 @@ export default async function Home() {
                 <BudgetAmount amount={budget.extra} />
               </dd>
             </div>
+            {(budget.saved !== 0 || budget.reserved > 0) && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Ditabung periode ini</dt>
+                <dd className="font-medium tabular-nums">
+                  <BudgetAmount amount={budget.saved} />
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="mt-3 text-xs leading-5 text-muted">Sisa anggaran rutin adalah dana yang disisihkan untuk pengeluaran rutin yang belum dicatat.</p>
         </section>
@@ -135,6 +147,20 @@ export default async function Home() {
           </p>
         )}
       </section>
+      {savingItems.length > 0 ? (
+        <SavingsChecklist items={savingItems} today={today} />
+      ) : savings.goals.length === 0 ? (
+        <Link
+          href="/tabungan/baru"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line/20 p-4 text-sm"
+        >
+          <span>
+            <span className="block font-medium">Mulai nabung untuk sesuatu</span>
+            <span className="mt-1 block text-xs text-muted">Jatahin menghitung jatah nabung harianmu.</span>
+          </span>
+          <Icon name="arrow" className="h-5 w-5 shrink-0" />
+        </Link>
+      ) : null}
       <p className="text-xs leading-5 text-muted">
         Periode {displayDay(cycle.startsOn)} sampai sebelum{" "}
         {displayDay(cycle.endsOn)}.

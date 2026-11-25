@@ -3,7 +3,7 @@ import type { HistoryReportData } from "@/domain/history-report";
 import { periodBars } from "@/domain/report-charts";
 import { PeriodBarChart } from "./period-bar-chart";
 
-export function HistoryReport({ report }: { report: HistoryReportData }) {
+export function HistoryReport({ report, saved = 0 }: { report: HistoryReportData; saved?: number }) {
   return (
     <div className="space-y-5" aria-label="Hasil laporan">
       <p className="text-xs text-muted">Laporan dari {report.periods.length} periode jatah.</p>
@@ -24,6 +24,12 @@ export function HistoryReport({ report }: { report: HistoryReportData }) {
         <dl className="space-y-3 pb-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-muted">Rutin yang sudah dibayar</dt><dd className="tabular-nums">{rupiah(report.routineExpenses)}</dd></div>
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-muted">Pengeluaran tambahan</dt><dd className="tabular-nums">{rupiah(report.extraExpenses)}</dd></div>
+          {saved !== 0 && (
+            <div className="border-t border-line/10 pt-3">
+              <div className="flex flex-wrap justify-between gap-2"><dt className="text-muted">Disisihkan untuk tabungan</dt><dd className="tabular-nums">{rupiah(saved)}</dd></div>
+              <p className="mt-1 text-xs leading-5 text-muted">Tabungan tidak dihitung sebagai uang keluar, tetapi mengurangi saldo periode.</p>
+            </div>
+          )}
         </dl>
       </details>
       <PeriodBarChart data={periodBars(report.periods)} />

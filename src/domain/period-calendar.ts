@@ -17,9 +17,19 @@ export interface CalendarExtra {
   amount: number;
 }
 
+export interface CalendarSaving {
+  id: string;
+  goalId: string;
+  goalName: string;
+  savedOn: string;
+  // Positif = setor, negatif = tarik.
+  amount: number;
+}
+
 export interface CalendarItem {
   id: string;
-  kind: "rutin" | "tambahan";
+  kind: "rutin" | "tambahan" | "tabungan";
+  href?: string;
   name: string;
   amount: number;
   planned: number | null;
@@ -32,6 +42,8 @@ export interface CalendarDay {
   routine: number;
   extra: number;
   total: number;
+  // Setoran tabungan bersih hari itu; tidak termasuk pengeluaran.
+  saved: number;
   targetCount: number;
   allPaid: boolean;
   overPlan: boolean;
@@ -60,16 +72,19 @@ export function buildPeriodCalendar(input: {
   today: string;
   targets: readonly CalendarTarget[];
   extras: readonly CalendarExtra[];
+  savings?: readonly CalendarSaving[];
 }) {
   const start = parseDay(input.startsOn).getTime();
   const length = Math.round((parseDay(input.endsOn).getTime() - start) / DAY_MS);
   if (length <= 0) throw new Error("Periode jatah tidak valid.");
   const targetsByDay = groupBy(input.targets, (target) => target.targetOn);
   const extrasByDay = groupBy(input.extras, (expense) => expense.spentOn);
+  const savingsByDay = groupBy(input.savings ?? [], (saving) => saving.savedOn);
   const days = Array.from({ length }, (_, index): Omit<CalendarDay, "intensity"> => {
     const day = new Date(start + index * DAY_MS).toISOString().slice(0, 10);
     const targets = targetsByDay.get(day) ?? [];
     const extras = extrasByDay.get(day) ?? [];
+    const savings = savingsByDay.get(day) ?? [];
     const paid = targets.filter((target) => target.paidAt !== null);
     const routine = paid.reduce((total, target) => total + (target.actualAmount ?? 0), 0);
     const extra = extras.reduce((total, expense) => total + expense.amount, 0);
@@ -79,6 +94,7 @@ export function buildPeriodCalendar(input: {
       routine,
       extra,
       total: routine + extra,
+      saved: savings.reduce((total, saving) => total + saving.amount, 0),
       targetCount: targets.length,
       allPaid: targets.length > 0 && paid.length === targets.length,
       overPlan: routine > paid.reduce((total, target) => total + target.plannedAmount, 0),
@@ -96,6 +112,15 @@ export function buildPeriodCalendar(input: {
           kind: "tambahan" as const,
           name: expense.name,
           amount: expense.amount,
+          planned: null,
+          paid: true,
+        })),
+        ...savings.map((saving) => ({
+          id: saving.id,
+          kind: "tabungan" as const,
+          href: `/tabungan/${saving.goalId}`,
+          name: `${saving.amount < 0 ? "Tarik dari" : "Nabung"} ${saving.goalName}`,
+          amount: saving.amount,
           planned: null,
           paid: true,
         })),

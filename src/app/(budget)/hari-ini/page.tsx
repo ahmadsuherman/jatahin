@@ -5,6 +5,9 @@ import { todayKey, dayKey, displayDay, DAY_MS } from "@/lib/calendar";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { ExpenseList } from "@/features/expenses/expense-list";
 import { EmptyState } from "@/components/ui/empty-state";
+import { savingsChecklist, savingsOverview } from "@/server/queries/savings";
+import { SavingsChecklist } from "@/features/savings/savings-checklist";
+import { AmountVisibility } from "@/features/budget/amount-visibility";
 export default async function Today() {
   const user = await requireUser(),
     cycle = await activeCycle(user.id),
@@ -18,6 +21,7 @@ export default async function Today() {
         action="Mulai periode jatah"
       />
     );
+  const savingItems = savingsChecklist(await savingsOverview(user.id));
   const targets = cycle.dailyTargets.filter(
     (target) => dayKey(target.targetOn) === today,
   );
@@ -88,6 +92,11 @@ export default async function Today() {
           </p>
         )}
       </section>
+      {savingItems.length > 0 && (
+        <AmountVisibility>
+          <SavingsChecklist items={savingItems} today={today} />
+        </AmountVisibility>
+      )}
     </div>
   );
 }

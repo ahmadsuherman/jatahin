@@ -13,7 +13,11 @@ const steps = [
   },
   {
     title: "Catat tambahan dan cek jatah aman",
-    text: "Gunakan tombol Tambah untuk belanja di luar rencana. Beranda menghitung saldo dari pembayaran dan pengeluaran tambahan, lalu menyisihkan sisa anggaran rutin untuk menghitung jatah aman per hari: (saldo sisa − sisa anggaran rutin) ÷ hari tersisa. Hari ini ikut dihitung. Pengeluaran tanggal sebelumnya bisa dicatat melalui Riwayat agar saldo sesuai.",
+    text: "Gunakan tombol Tambah untuk belanja di luar rencana. Beranda menghitung saldo dari pembayaran dan pengeluaran tambahan, lalu menyisihkan sisa anggaran rutin dan jatah nabung untuk menghitung jatah aman per hari: (saldo sisa − sisa anggaran rutin − jatah nabung sisa periode) ÷ hari tersisa. Hari ini ikut dihitung. Pengeluaran tanggal sebelumnya bisa dicatat melalui Riwayat agar saldo sesuai.",
+  },
+  {
+    title: "Nabung untuk target",
+    text: "Buka Tabungan di Pengaturan atau dari Beranda, lalu pilih Buat target tabungan. Isi untuk apa, harganya, dana yang sudah terkumpul, dan kapan ingin tercapai, baik dalam minggu, bulan, maupun tanggal tertentu. Jatahin langsung menghitung jatah nabung per hari. Setiap hari, centang Nabung hari ini setelah uangnya kamu pindahkan ke tabungan. Setoran dan penarikan bisa dicatat atau dikoreksi dari halaman target, dan semuanya terlihat di Riwayat.",
   },
   {
     title: "Sembunyikan nominal jika perlu",

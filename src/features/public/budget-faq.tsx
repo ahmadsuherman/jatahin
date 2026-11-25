@@ -36,6 +36,18 @@ const questions = [
     answer: "Tidak. Jatahin menggunakan nominal yang kamu input sendiri. Mengisi jatah awal tidak melakukan top-up atau transfer uang. Saldo Jatahin dapat berbeda dari saldo rekening jika catatanmu belum lengkap.",
   },
   {
+    question: "Bagaimana jatah nabung per hari dihitung?",
+    answer: "Sisa yang perlu dikumpulkan dibagi jumlah hari sampai tanggal target, termasuk hari ini, lalu dibulatkan ke atas ke Rp100. Angkanya dihitung ulang setiap hari dari dana yang sudah terkumpul. Kalau kemarin terlewat, jatah hari ini naik sedikit. Kalau kamu menabung lebih banyak, jatahnya turun. Tidak ada utang tabungan yang menumpuk.",
+  },
+  {
+    question: "Bagaimana jika target tabungan lebih panjang dari periode jatah?",
+    answer: "Tidak masalah. Periode jatah hanya menyisihkan jatah nabung untuk hari-hari di dalam periode itu. Saat periode berikutnya dibuat, Jatahin menghitung ulang dari dana yang sudah terkumpul. Selama tidak ada periode berjalan, kamu tetap bisa mencatat setoran.",
+  },
+  {
+    question: "Apakah Jatahin memindahkan uang ke tabungan?",
+    answer: "Tidak. Kamu sendiri yang memindahkan uangnya ke rekening atau celengan, lalu mencentang Nabung hari ini atau mencatat setoran. Setoran mengurangi saldo periode, tetapi tidak dihitung sebagai pengeluaran. Penarikan juga bisa dicatat agar progres tetap sesuai kenyataan.",
+  },
+  {
     question: "Apakah logout atau periode jatah selesai menghapus data?",
     answer: "Tidak. Catatan tetap tersimpan agar bisa dilihat di Riwayat saat kamu masuk kembali. Cara meminta akses, koreksi, atau penghapusan data dijelaskan dalam Kebijakan Privasi.",
   },

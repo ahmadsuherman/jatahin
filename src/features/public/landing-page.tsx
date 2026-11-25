@@ -15,7 +15,7 @@ export function LandingPage() {
         </h1>
         <div className="mt-4 flex items-center gap-3">
           <p className="flex-1 text-sm leading-6 text-muted">
-            Rencanakan pengeluaran, centang yang sudah dibayar, dan lihat jatah amanmu bersama Kiki.
+            Rencanakan pengeluaran, nabung untuk tujuanmu, centang yang sudah dibayar, dan lihat jatah amanmu bersama Kiki.
           </p>
           <KikiMotionArtwork pose="ready" className="h-20 w-20 shrink-0" />
         </div>

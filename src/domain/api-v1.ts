@@ -161,9 +161,27 @@ export interface SummaryCycle {
   dailyTargets: readonly TargetRow[];
   extraExpenses: readonly ExtraRow[];
 }
-export function buildSummary(cycle: SummaryCycle | null, now = new Date()) {
+export interface SummarySavings {
+  // Bagian periode berjalan: setoran bersih dan jatah nabung yang disisihkan.
+  cycle: { saved: number; reserved: number } | null;
+  totalSaved: number;
+  perDayToday: number;
+  goals: readonly {
+    id: string; name: string; targetAmount: number; saved: number;
+    targetOn: string; dueToday: number; status: string;
+  }[];
+}
+
+export function buildSummary(cycle: SummaryCycle | null, now = new Date(), savings?: SummarySavings) {
   const today = todayKey(now);
-  const base = { asOf: toJakartaIso(now), currency: "IDR" as const };
+  const savingsBlock = savings
+    ? {
+        totalSaved: savings.totalSaved,
+        perDayToday: savings.perDayToday,
+        goals: savings.goals.map((goal) => ({ ...goal })),
+      }
+    : null;
+  const base = { asOf: toJakartaIso(now), currency: "IDR" as const, savings: savingsBlock };
   if (!cycle)
     return {
       ...base,
@@ -182,6 +200,7 @@ export function buildSummary(cycle: SummaryCycle | null, now = new Date()) {
     today,
     targets: cycle.dailyTargets,
     extras: cycle.extraExpenses,
+    savings: savings?.cycle ?? undefined,
   });
   const allocations = new Map<
     string,
@@ -226,6 +245,8 @@ export function buildSummary(cycle: SummaryCycle | null, now = new Date()) {
       remainingDays: budget.remainingDays,
       completedTargets: budget.completed,
       targetCount: budget.targetCount,
+      savedThisPeriod: budget.saved,
+      savingsReserved: budget.reserved,
     },
     allocations: [...allocations.values()],
     extraExpense: { spent: budget.extra, count: cycle.extraExpenses.length },

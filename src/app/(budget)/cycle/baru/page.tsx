@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { currentCycle } from "@/server/queries/cycles";
 import { dayKey } from "@/lib/calendar";
 import { NewCycleButton } from "@/features/cycles/new-cycle-button";
+import { savingsOverview } from "@/server/queries/savings";
 export default async function NewCycle() {
   const user = await requireUser();
   const running = await currentCycle(user.id);
@@ -19,7 +20,7 @@ export default async function NewCycle() {
         <NewCycleButton endsOn={dayKey(running.endsOn)} />
       </div>
     );
-  const templates = await userTemplates(user.id);
+  const [templates, savings] = await Promise.all([userTemplates(user.id), savingsOverview(user.id)]);
   return (
     <div className="mx-auto max-w-xl space-y-7">
       <header>
@@ -38,6 +39,7 @@ export default async function NewCycle() {
       <CycleForm
         today={todayKey()}
         requestKey={crypto.randomUUID()}
+        savingGoals={savings.active.map((goal) => goal.input)}
         templateCount={templates.length}
       />
     </div>

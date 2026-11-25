@@ -4,6 +4,9 @@ import { cycleDetail } from "@/server/queries/history";
 import { dayKey, displayDay, todayKey, DAY_MS } from "@/lib/calendar";
 import { idSchema } from "@/lib/validation";
 import { calculateBudget } from "@/domain/calculate-budget";
+import { cycleSavings, savingEntries, savingsOverview } from "@/server/queries/savings";
+import Link from "@/components/ui/app-link";
+import { rupiah } from "@/lib/money";
 import { BudgetSummary } from "@/components/budget-summary";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { ExpenseList } from "@/features/expenses/expense-list";
@@ -25,6 +28,7 @@ export default async function Detail({
   const today = todayKey(),
     start = dayKey(cycle.startsOn),
     end = dayKey(cycle.endsOn);
+  const savings = await savingsOverview(user.id);
   const budget = calculateBudget({
     depositAmount: cycle.depositAmount,
     startsOn: start,
@@ -32,7 +36,9 @@ export default async function Detail({
     today,
     targets: cycle.dailyTargets,
     extras: cycle.extraExpenses,
+    savings: cycleSavings(savings, cycle),
   });
+  const periodSavings = savingEntries(savings, { startsOn: start, endsOn: end });
   const groups = new Map<string, typeof cycle.dailyTargets>();
   for (const target of cycle.dailyTargets) {
     const key = dayKey(target.targetOn);
@@ -112,6 +118,28 @@ export default async function Detail({
           </p>
         )}
       </section>
+      {periodSavings.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="section-title">Tabungan periode ini</h2>
+            <span className="text-sm font-semibold tabular-nums text-accent">{rupiah(budget.saved)}</span>
+          </div>
+          <ul className="border-y border-line/10">
+            {periodSavings.map((entry) => (
+              <li key={entry.id} className="flex items-center justify-between gap-3 border-b border-line/10 py-3 last:border-0">
+                <Link href={`/tabungan/${entry.goalId}`} className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{entry.amount < 0 ? "Tarik" : "Setor"} · {entry.goalName}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{displayDay(entry.savedOn)}{entry.note ? ` · ${entry.note}` : ""}</span>
+                </Link>
+                <span className={`shrink-0 text-sm font-semibold tabular-nums ${entry.amount < 0 ? "text-danger" : "text-accent"}`}>
+                  {entry.amount < 0 ? "−" : "+"}{rupiah(Math.abs(entry.amount))}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs leading-5 text-muted">Tabungan mengurangi saldo periode, tetapi tidak dihitung sebagai pengeluaran.</p>
+        </section>
+      )}
     </div>
   );
 }

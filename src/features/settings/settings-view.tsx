@@ -20,6 +20,7 @@ export function SettingsView({ user }: {
       </section>
       <SettingsGroup label="Anggaran">
         <SettingsLink href="/profil/template" icon="wallet" color="green" label="Pengeluaran rutin" />
+        <SettingsLink href="/tabungan" icon="piggy" color="teal" label="Tabungan" />
         <SettingsLink href="/profil/pengingat" icon="bell" color="red" label="Pengingat Kiki"
           value={user.dailyReminderEnabled ? "Aktif" : "Mati"} />
         <TutorialTrigger />
