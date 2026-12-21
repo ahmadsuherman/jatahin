@@ -42,7 +42,7 @@ export function CycleSetupGuide({
       <p className="mt-3 text-sm leading-6 text-muted">
         {templates.length
           ? "Lengkapi pengeluaran rutinmu, lalu terapkan sekaligus ke periode jatah ini."
-          : "Tambahkan pengeluaran rutin, biaya per hari, dan pilihan harinya. Setelah itu, terapkan ke periode jatah ini agar muncul di daftar harian."}
+          : "Tambahkan pengeluaran rutin, anggarannya, dan pilihan hari atau tanggalnya. Setelah itu, terapkan ke periode jatah ini agar muncul di daftar harian."}
         {" "}Jatah aman akan menyesuaikan setelah target tersedia.
       </p>
       {templates.length > 0 && (

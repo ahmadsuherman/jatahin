@@ -1,0 +1,1 @@
+ALTER TABLE `plan_templates` ADD COLUMN `monthDaysMask` INTEGER UNSIGNED NOT NULL DEFAULT 0;

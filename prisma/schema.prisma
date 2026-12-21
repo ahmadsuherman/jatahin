@@ -103,6 +103,9 @@ model PlanTemplate {
   name           String        @db.VarChar(100)
   plannedAmount  Int
   activeDaysMask Int           @db.UnsignedTinyInt
+  /// Jadwal tanggal tiap bulan: bit 0 = tanggal 1 ... bit 30 = tanggal 31.
+  /// 0 berarti jadwal mingguan memakai activeDaysMask.
+  monthDaysMask  Int           @default(0) @db.UnsignedInt
   sortOrder      Int           @default(0)
   archivedAt     DateTime?     @db.DateTime(3)
   createdAt      DateTime      @default(now()) @db.DateTime(3)

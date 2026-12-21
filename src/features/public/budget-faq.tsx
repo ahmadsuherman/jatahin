@@ -13,15 +13,19 @@ const questions = [
   },
   {
     question: "Bagaimana jika pengeluaran rutin baru dibuat setelah periode jatah?",
-    answer: "Selama periode jatah berjalan belum memiliki daftar harian, pengeluaran rutin bisa diterapkan sejak tanggal mulai periode, termasuk tanggal lampau. Target tetap belum dicentang sampai pembayarannya kamu catat. Jika daftar sudah dibuat, perubahan nama, biaya, hari, dan urutan dipakai pada periode berikutnya. Daftar dan pembayaran sebelumnya tetap tersimpan sesuai rencana awal.",
+    answer: "Selama periode jatah berjalan belum memiliki daftar harian, pengeluaran rutin bisa diterapkan sejak tanggal mulai periode, termasuk tanggal lampau. Target tetap belum dicentang sampai pembayarannya kamu catat. Jika daftar sudah dibuat, centang Tambahkan juga ke periode jatah ini saat menyimpan. Target dibuat mulai hari ini sampai akhir periode, sedangkan tanggal yang sudah lewat dan target yang sudah dicentang tidak berubah. Tanpa centang itu, perubahan dipakai pada periode berikutnya.",
   },
   {
     question: "Kenapa tidak ada pengeluaran rutin hari ini?",
-    answer: "Periksa pilihan hari pada pengeluaran rutin. Hari tanpa jadwal memang bisa kosong. Jika periode jatah belum memiliki daftar harian, tambahkan pengeluaran rutin lalu terapkan melalui Beranda.",
+    answer: "Periksa pilihan hari atau tanggal pada pengeluaran rutin. Hari tanpa jadwal memang bisa kosong. Jika periode jatah belum memiliki daftar harian, tambahkan pengeluaran rutin lalu terapkan melalui Beranda.",
   },
   {
     question: "Anggaran pengeluaran rutin itu untuk satu hari?",
-    answer: "Ya. Anggaran berlaku untuk satu hari yang dipilih, bukan total satu periode. Sarapan Rp15.000 pada Senin–Jumat berarti anggaran Rp15.000 setiap Senin, Selasa, Rabu, Kamis, dan Jumat dalam periode tersebut.",
+    answer: "Ya. Anggaran berlaku untuk satu hari yang dipilih, bukan total satu periode. Sarapan Rp15.000 pada Senin–Jumat berarti anggaran Rp15.000 setiap Senin, Selasa, Rabu, Kamis, dan Jumat dalam periode tersebut. Untuk jadwal tanggal tiap bulan, anggaran berlaku untuk setiap tanggal yang dipilih.",
+  },
+  {
+    question: "Bagaimana mencatat tagihan bulanan seperti listrik?",
+    answer: "Buat pengeluaran rutin dengan jadwal Tanggal tiap bulan, misalnya listrik Rp300.000 setiap tanggal 15. Target muncul pada tanggal itu dan langsung disisihkan dari jatah aman sejak awal periode, jadi jatah harianmu tidak turun tiba-tiba saat tagihan datang. Tanggal 29–31 jatuh di hari terakhir pada bulan yang lebih pendek.",
   },
   {
     question: "Bagaimana cara mengatur urutan pengeluaran?",

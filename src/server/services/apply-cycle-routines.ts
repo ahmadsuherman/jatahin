@@ -34,7 +34,7 @@ export async function applyCycleRoutines(userId: string, cycleId: string) {
     );
     if (!targets.length)
       throw new InputError(
-        "Hari yang dipilih tidak jatuh dalam periode jatah ini. Periksa pilihan harinya.",
+        "Hari atau tanggal yang dipilih tidak jatuh dalam periode jatah ini. Periksa jadwalnya.",
       );
     await tx.dailyTarget.createMany({
       data: targets.map((target) => ({ ...target, cycleId: cycle.id })),

@@ -8,7 +8,7 @@ import { reorderTemplatesAction } from "./actions";
 import type { TemplateView } from "./template-form";
 import { TemplateOrderItem } from "./template-order-item";
 
-export function TemplateList({ templates }: { templates: TemplateView[] }) {
+export function TemplateList({ templates, periodEnd }: { templates: TemplateView[]; periodEnd?: string }) {
   const [ids, setIds] = useState(() => templates.map((item) => item.id));
   const order = useRef(ids);
   const saved = useRef(ids);
@@ -80,6 +80,7 @@ export function TemplateList({ templates }: { templates: TemplateView[] }) {
               pending={pending}
               onMove={(direction) => move(index, direction)}
               onDragEnd={() => { void persist(order.current); }}
+              periodEnd={periodEnd}
             />
           );
         })}

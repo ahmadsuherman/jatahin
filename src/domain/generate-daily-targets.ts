@@ -1,10 +1,13 @@
 import { DAY_MS, parseDay } from "../lib/calendar";
 import { cycleDayCount } from "./cycle-dates";
+import { occursOn, validSchedule } from "./routine-schedule";
 export interface TargetTemplate {
   id: string;
   name: string;
   plannedAmount: number;
   activeDaysMask: number;
+  /** Tanggal tiap bulan; 0 atau kosong berarti jadwal mingguan. */
+  monthDaysMask?: number;
   sortOrder: number;
 }
 export interface GeneratedTarget {
@@ -32,9 +35,7 @@ export function generateDailyTargets(
       !Number.isInteger(template.plannedAmount) ||
       template.plannedAmount < 0 ||
       template.plannedAmount > 2_147_483_647 ||
-      !Number.isInteger(template.activeDaysMask) ||
-      template.activeDaysMask < 1 ||
-      template.activeDaysMask > 127
+      !validSchedule(template)
     ) {
       throw new Error("Pengeluaran rutin tidak valid.");
     }
@@ -43,9 +44,8 @@ export function generateDailyTargets(
   const first = parseDay(start).getTime();
   for (let index = 0; index < count; index++) {
     const targetOn = new Date(first + index * DAY_MS);
-    const bit = 1 << ((targetOn.getUTCDay() + 6) % 7);
     for (const template of templates) {
-      if (template.activeDaysMask & bit)
+      if (occursOn(template, targetOn))
         targets.push({
           templateId: template.id,
           targetOn,

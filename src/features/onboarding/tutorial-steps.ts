@@ -24,7 +24,7 @@ export const tutorialSteps: readonly TourStep[] = [
   },
   {
     title: "Isi rantang dengan pengeluaran rutin.",
-    description: "Tambahkan kebutuhan yang berulang seperti sarapan atau bensin, lengkap dengan anggaran per hari dan pilihan harinya. Jatahin mengubahnya menjadi daftar harian.",
+    description: "Tambahkan kebutuhan yang berulang seperti sarapan atau bensin, lengkap dengan anggaran dan jadwalnya: hari tertentu, atau tanggal tiap bulan untuk tagihan seperti listrik. Jatahin mengubahnya menjadi daftar harian.",
     tip: "Bisa juga diisi lewat suara, misalnya \"Sarapan 15 ribu setiap Senin sampai Jumat\".",
     targets: ["rutin"],
   },
@@ -105,18 +105,18 @@ export const pageTours = {
     },
     {
       title: "Nama dan anggarannya.",
-      description: "Anggaran dihitung untuk satu hari. Misalnya Rp15.000 untuk sarapan, bukan total seminggu.",
+      description: "Anggaran dihitung untuk satu kali, per hari atau per tanggal yang dipilih. Misalnya Rp15.000 untuk sarapan, bukan total seminggu.",
       targets: ["rutin-isi"],
     },
     {
-      title: "Pilih harinya.",
-      description: "Centang hari saat pengeluaran ini biasanya terjadi. Hari yang tidak dipilih tidak punya target.",
+      title: "Pilih jadwalnya.",
+      description: "Pilih hari dalam seminggu, misalnya sarapan Senin–Jumat, atau tanggal tiap bulan, misalnya listrik tanggal 15. Hari yang tidak dipilih tidak punya target.",
       targets: ["rutin-hari"],
     },
     {
       title: "Simpan ke daftar.",
       description: "Pengeluaran yang tersimpan muncul di daftar dan bisa diubah atau diarsipkan kapan saja.",
-      tip: "Sudah punya periode jatah? Pilih Terapkan ke periode jatah ini agar target hariannya ikut dibuat.",
+      tip: "Sudah punya periode jatah berjalan? Centang Tambahkan juga ke periode jatah ini agar targetnya langsung masuk mulai hari ini.",
       targets: ["rutin-simpan"],
     },
   ],

@@ -5,7 +5,7 @@ const steps = [
   },
   {
     title: "Tambah pengeluaran rutin, lalu terapkan",
-    text: "Pilih Tambah pengeluaran rutin di Beranda atau Pengeluaran rutin di Pengaturan. Isi nama, anggaran untuk satu hari, dan pilih hari pengeluarannya. Contohnya sarapan Rp15.000 setiap Senin–Jumat: setiap hari yang dipilih mendapat anggaran Rp15.000. Target dibuat sejak tanggal mulai periode. Jika periode berjalan masih kosong, pilih Terapkan ke periode jatah ini. Target tanggal lampau tetap belum dicentang; catat pembayaran yang sudah terjadi melalui Riwayat.",
+    text: "Pilih Tambah pengeluaran rutin di Beranda atau Pengeluaran rutin di Pengaturan. Isi nama, anggaran, lalu pilih jadwalnya: hari dalam seminggu, atau tanggal tiap bulan untuk tagihan seperti listrik. Contohnya sarapan Rp15.000 setiap Senin–Jumat, atau listrik Rp300.000 setiap tanggal 15. Target dibuat sejak tanggal mulai periode. Jika periode berjalan masih kosong, pilih Terapkan ke periode jatah ini. Jika sudah berisi, centang Tambahkan juga ke periode jatah ini saat menyimpan. Target tanggal lampau tetap belum dicentang; catat pembayaran yang sudah terjadi melalui Riwayat.",
   },
   {
     title: "Centang pembayaran di Hari Ini",

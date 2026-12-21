@@ -20,3 +20,17 @@ test("pengeluaran rutin memvalidasi rupiah dan pilihan hari tanpa meminta nomor 
     { ...input, days: [] }, { ...input, days: ["1", "1"] }, { ...input, days: ["128"] },
   ]) assert.equal(templateSchema.safeParse(invalid).success, false);
 });
+
+test("jadwal tanggal tiap bulan memerlukan tanggal 1–31 yang unik", () => {
+  const input = { name: "Listrik", plannedAmount: "300000", schedule: "monthly", monthDays: ["15"] };
+  const parsed = templateSchema.parse(input);
+  assert.deepEqual(parsed.monthDays, ["15"]);
+  assert.equal(parsed.applyToCycle, undefined);
+  assert.equal(templateSchema.parse({ ...input, applyToCycle: "on" }).applyToCycle, "on");
+  for (const invalid of [
+    { ...input, monthDays: [] }, { ...input, monthDays: ["0"] }, { ...input, monthDays: ["32"] },
+    { ...input, monthDays: ["15", "15"] }, { ...input, schedule: "yearly" }, { ...input, applyToCycle: "yes" },
+  ]) assert.equal(templateSchema.safeParse(invalid).success, false);
+  // Jadwal mingguan tetap memerlukan hari meski tanggal terisi.
+  assert.equal(templateSchema.safeParse({ ...input, schedule: "weekly" }).success, false);
+});

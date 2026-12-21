@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <header>
         <p className="eyebrow">Transparansi tentang catatanmu</p>
         <h1 className="page-title mt-4 text-ink">Kebijakan Privasi Jatahin</h1>
-        <p className="mt-3 text-xs">Terakhir diperbarui: 25 November 2026</p>
+        <p className="mt-3 text-xs">Terakhir diperbarui: 21 Desember 2026</p>
         <p className="mt-5">
           Jatahin adalah aplikasi pencatatan budget harian yang dikelola oleh
           Pengelola Jatahin. Halaman ini menjelaskan data yang digunakan untuk
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             access token Google di database aplikasi.
           </li>
           <li>
-            <strong className="text-ink">Catatan anggaran:</strong> jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari, nominal rencana
+            <strong className="text-ink">Catatan anggaran:</strong> jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari atau tanggal, nominal rencana
             dan aktual, status pembayaran, tanggal, nominal, dan catatan
             pengeluaran tambahan, serta nama, harga, dana awal, tanggal target, dan setoran atau penarikan tabungan yang kamu input.
           </li>

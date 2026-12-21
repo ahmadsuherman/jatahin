@@ -18,7 +18,7 @@ export function AboutPage() {
           Periode jatah dimulai dari tanggal yang kamu pilih sampai sehari sebelum tanggal akhir. Jatah untuk periode ini adalah uang yang kamu siapkan sejak tanggal mulai. Kamu bisa menentukan rentang mingguan atau bulanan tanpa mengatur tanggal penerimaan uang terlebih dahulu.
         </p>
         <p className="mt-3 text-sm leading-7 text-muted">
-          Pengeluaran rutin berisi anggaran untuk satu hari dan pilihan hari pengeluarannya. Target dibuat sejak tanggal mulai periode, termasuk tanggal yang sudah lewat, dalam keadaan belum dicentang. Catat pembayaran yang sudah terjadi melalui Riwayat. Jika periode berjalan masih kosong, kamu bisa menambahkan pengeluaran rutin lalu menerapkannya sejak tanggal mulai periode.
+          Pengeluaran rutin berisi anggaran dan jadwalnya: hari dalam seminggu, atau tanggal tiap bulan untuk tagihan seperti listrik. Target dibuat sejak tanggal mulai periode, termasuk tanggal yang sudah lewat, dalam keadaan belum dicentang. Catat pembayaran yang sudah terjadi melalui Riwayat. Jika periode berjalan masih kosong, kamu bisa menambahkan pengeluaran rutin lalu menerapkannya sejak tanggal mulai periode.
         </p>
         <p className="mt-3 text-sm leading-7 text-muted">
           Jatah awal dan tanggal periode tidak bisa diedit setelah disimpan. Perubahan pengeluaran rutin dipakai pada daftar harian yang dibuat berikutnya. Pembayaran, nominal aktual, dan pengeluaran tambahan tetap bisa dikoreksi.

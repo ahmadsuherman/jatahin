@@ -9,9 +9,11 @@ import {
 } from "@/lib/action-result";
 import { actionUser } from "@/server/require-user";
 import { userTransaction } from "@/server/transaction";
-import { refreshTemplates } from "@/server/revalidate";
-import { parseDay, todayKey } from "@/lib/calendar";
+import { refreshBudget, refreshTemplates } from "@/server/revalidate";
+import { displayDay, parseDay, todayKey } from "@/lib/calendar";
 import { db } from "@/server/db";
+import { maskFromMonthDays } from "@/domain/routine-schedule";
+import { syncTemplateToRunningCycle } from "@/server/services/sync-template-to-cycle";
 export async function saveTemplateAction(
   _previous: ActionResult,
   form: FormData,
@@ -20,14 +22,18 @@ export async function saveTemplateAction(
     const data = validated(templateSchema, {
       ...Object.fromEntries(form),
       days: form.getAll("days"),
+      monthDays: form.getAll("monthDays"),
     });
     const user = await actionUser();
+    const todayDay = todayKey();
     let entityId = data.id || "";
-    await userTransaction(user.id, async (tx) => {
+    const applied = await userTransaction(user.id, async (tx) => {
+      const monthly = data.schedule === "monthly";
       const fields = {
         name: data.name,
         plannedAmount: data.plannedAmount,
-        activeDaysMask: data.days.reduce((mask, day) => mask | Number(day), 0),
+        activeDaysMask: monthly ? 0 : data.days.reduce((mask, day) => mask | Number(day), 0),
+        monthDaysMask: monthly ? maskFromMonthDays(data.monthDays.map(Number)) : 0,
       };
       if (data.id) {
         const result = await tx.planTemplate.updateMany({
@@ -49,9 +55,19 @@ export async function saveTemplateAction(
         });
         entityId = template.id;
       }
+      return data.applyToCycle ? syncTemplateToRunningCycle(tx, user.id, entityId, todayDay) : null;
     }, () => ({eventType:data.id ? "routine_updated" : "routine_created",entityType:"routine",entityId}));
+    if (applied) {
+      refreshBudget();
+      return {
+        status: "success",
+        message: applied.count
+          ? `Pengeluaran rutin tersimpan dan masuk ke periode jatah ini: ${applied.count} target mulai hari ini sampai ${displayDay(new Date(applied.endsOn.getTime() - 86_400_000))}.`
+          : "Pengeluaran rutin tersimpan. Jadwalnya tidak jatuh di sisa periode jatah ini, jadi dipakai mulai periode berikutnya.",
+      };
+    }
     refreshTemplates();
-    const today = parseDay(todayKey());
+    const today = parseDay(todayDay);
     const emptyCycle = await db.cycle.findFirst({
       where: {
         userId: user.id,

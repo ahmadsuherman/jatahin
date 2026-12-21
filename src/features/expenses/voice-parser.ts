@@ -250,10 +250,10 @@ export function parseVoiceExpense(transcript: string, today: string): VoiceParse
   return { ok: true, name, amount, spentOn };
 }
 
-// Pengeluaran rutin: nama, anggaran per hari, dan hari-hari terjadinya.
+// Pengeluaran rutin: nama, anggaran, dan hari-hari atau tanggal terjadinya.
 export type RoutineCriterion = "nama" | "anggaran" | "hari";
 export type RoutineParseResult =
-  | { ok: true; name: string; plannedAmount: number; days: string[] }
+  | { ok: true; name: string; plannedAmount: number; days: string[]; monthDays?: string[] }
   | { ok: false; missing: RoutineCriterion[]; message: string };
 
 // Urutan bit mengikuti form: Senin = 1, Selasa = 2, ... Minggu = 64.
@@ -262,12 +262,39 @@ const RANGE_WORDS = new Set(["sampai", "hingga", "sd", "ke", "sampe"]);
 const ROUTINE_FILLER = new Set([
   "setiap", "tiap", "anggaran", "anggarannya", "budget", "jatah", "jatahnya",
   "per", "perhari", "sehari", "rutin", "dari", "kecuali", "sampai", "hingga",
+  "bulan", "bulanan", "sebulan", "perbulan",
 ]);
 const ROUTINE_LABELS: Record<RoutineCriterion, string> = {
   nama: "nama pengeluaran",
-  anggaran: "anggaran per hari",
-  hari: "hari pengeluarannya",
+  anggaran: "anggarannya",
+  hari: "hari atau tanggal pengeluarannya",
 };
+
+// "tanggal 15", "tiap tgl 1 dan 15", "setiap tanggal 5, 20". Dibaca sebelum
+// nominal agar angka tanggal tidak tergabung ke anggaran.
+function findRoutineMonthDays(tokens: Token[]): number[] {
+  const days = new Set<number>();
+  for (let index = 0; index < tokens.length; index++) {
+    const word = tokens[index].word;
+    if (word !== "tanggal" && word !== "tgl") continue;
+    let cursor = index + 1;
+    const used = [index];
+    while (cursor < tokens.length) {
+      const value = /^\d{1,2}$/.test(tokens[cursor].word) ? Number(tokens[cursor].word) : NaN;
+      if (!(value >= 1 && value <= 31)) break;
+      days.add(value);
+      used.push(cursor);
+      const next = tokens[cursor + 1]?.word;
+      const after = tokens[cursor + 2]?.word ?? "";
+      if ((next === "dan" || next === "sama") && /^\d{1,2}$/.test(after)) {
+        used.push(cursor + 1);
+        cursor += 2;
+      } else cursor += 1;
+    }
+    if (used.length > 1) mark(tokens, ...used);
+  }
+  return [...days].sort((a, b) => a - b);
+}
 
 function findRoutineDays(tokens: Token[]): number[] {
   const words = tokens.map((token) => token.word);
@@ -324,24 +351,33 @@ function findRoutineDays(tokens: Token[]): number[] {
 
 export function parseVoiceRoutine(transcript: string): RoutineParseResult {
   const tokens = tokenize(transcript);
+  const monthDays = findRoutineMonthDays(tokens);
   const days = findRoutineDays(tokens);
+  if (monthDays.length && days.length)
+    return {
+      ok: false,
+      missing: ["hari"],
+      message: "Pilih salah satu: hari dalam seminggu atau tanggal tiap bulan. Contoh: \"Listrik 300 ribu setiap tanggal 15\".",
+    };
   const amount = findAmount(tokens);
   if (amount === "ambiguous")
     return {
       ok: false,
       missing: ["anggaran"],
-      message: "Ada lebih dari satu nominal. Sebutkan satu anggaran per hari saja.",
+      message: "Ada lebih dari satu nominal. Sebutkan satu anggaran saja.",
     };
   const name = findName(tokens, ROUTINE_FILLER);
   const missing: RoutineCriterion[] = [];
   if (!name) missing.push("nama");
   if (!amount) missing.push("anggaran");
-  if (!days.length) missing.push("hari");
+  if (!days.length && !monthDays.length) missing.push("hari");
   if (missing.length || !name || !amount)
     return {
       ok: false,
       missing,
-      message: `Belum lengkap: sebutkan ${missing.map((item) => ROUTINE_LABELS[item]).join(", ")}. Contoh: "Sarapan 15 ribu setiap Senin sampai Jumat".`,
+      message: `Belum lengkap: sebutkan ${missing.map((item) => ROUTINE_LABELS[item]).join(", ")}. Contoh: "Sarapan 15 ribu setiap Senin sampai Jumat" atau "Listrik 300 ribu setiap tanggal 15".`,
     };
+  if (monthDays.length)
+    return { ok: true, name, plannedAmount: amount, days: [], monthDays: monthDays.map(String) };
   return { ok: true, name, plannedAmount: amount, days: days.map((day) => String(1 << day)) };
 }
