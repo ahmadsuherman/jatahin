@@ -192,10 +192,13 @@ async function checkMobileLayout(page) {
     "https://jatahin.example/",
     "https://jatahin.example/tentang",
     "https://jatahin.example/cara-pakai",
+    "https://jatahin.example/kontak",
     "https://jatahin.example/kebijakan-privasi",
-    "https://jatahin.example/changelog",
+    "https://jatahin.example/syarat-ketentuan",
     "https://jatahin.example/traktir-kopi",
+    "https://jatahin.example/changelog",
   ]);
+  assert.ok([...sitemap.matchAll(/<lastmod>/g)].length >= 7);
   assert.match(
     await (await fetch(`${origin}/robots.txt`)).text(),
     /Sitemap: https:\/\/jatahin.example\/sitemap.xml/,

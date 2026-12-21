@@ -2,6 +2,7 @@ import AppLink from "@/components/ui/app-link";
 import { BudgetGuide } from "@/features/public/budget-guide";
 import { BudgetFaq } from "@/features/public/budget-faq";
 import { publicPageMetadata } from "@/lib/seo";
+import { JsonLd, faqGraph } from "@/features/public/site-structured-data";
 
 export const dynamic = "force-dynamic";
 export const metadata = publicPageMetadata(
@@ -13,6 +14,7 @@ export const metadata = publicPageMetadata(
 export default function GuidePage() {
   return (
     <>
+      <JsonLd data={faqGraph()} />
       <header>
         <p className="eyebrow">Pelan-pelan, bersama Kiki</p>
         <h1 className="page-title mt-4">Cara pakai Jatahin</h1>
