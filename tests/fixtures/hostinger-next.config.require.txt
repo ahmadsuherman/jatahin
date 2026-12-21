@@ -1,0 +1,13 @@
+import type { NextConfig } from "next";
+
+// @ts-ignore
+const baseModule = require("./6b289418ef571.next.config.ts");
+const baseConfig: NextConfig = baseModule.default ?? baseModule;
+
+const config: NextConfig = {
+  ...baseConfig,
+  output: "standalone",
+};
+
+// @ts-ignore
+module.exports = config;

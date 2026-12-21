@@ -151,3 +151,51 @@ test("source lain tetap wajib cocok saat pembungkus valid", async () => {
     await assert.rejects(verifyArchive(mixedClient, commit, directory), /Isi source.*package\.json/);
   });
 });
+
+const requireWrapper = readFileSync(new URL("./fixtures/hostinger-next.config.require.txt", import.meta.url), "utf8");
+const requireName = "6b289418ef571.next.config.ts";
+
+async function withRequireWrapper(contents, run) {
+  const directory = mkdtempSync(join(tmpdir(), "jatahin-hostinger-require-"));
+  try {
+    writeFileSync(join(directory, "next.config.ts"), contents);
+    writeFileSync(join(directory, requireName), original);
+    await run(directory);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+}
+
+test("pembungkus Hostinger format require dikenali dan konfigurasi aslinya diperiksa", async () => {
+  await withRequireWrapper(requireWrapper, async (directory) => {
+    await verifyArchive(client, commit, directory);
+    writeFileSync(join(directory, requireName), original.toString("utf8").replace("poweredByHeader: false", "poweredByHeader: true"));
+    await assert.rejects(verifyArchive(client, commit, directory), /Konfigurasi asli Hostinger berbeda dari tag/);
+  });
+});
+
+test("pembungkus format require menerima variasi tanda kutip, tanpa komentar, dan tanpa ekstensi", async () => {
+  for (const contents of [
+    requireWrapper.replaceAll('"', "'"),
+    requireWrapper.replaceAll("// @ts-ignore\n", ""),
+    requireWrapper.replace(".next.config.ts\"", ".next.config\""),
+  ]) await withRequireWrapper(contents, (directory) => verifyArchive(client, commit, directory));
+});
+
+const invalidRequireWrappers = [
+  ["opsi tambahan", requireWrapper.replace('output: "standalone",', 'output: "standalone", poweredByHeader: true,')],
+  ["output selain standalone", requireWrapper.replace('"standalone"', '"export"')],
+  ["path traversal", requireWrapper.replace('"./6b289418ef571', '"../6b289418ef571')],
+  ["file tanpa nama hash", requireWrapper.replace("6b289418ef571", "original")],
+  ["export berbeda", requireWrapper.replace("module.exports = config;", "module.exports = baseConfig;")],
+  ["fallback berbeda", requireWrapper.replace("baseModule.default ?? baseModule", "{}")],
+  ["komentar yang menelan kode", requireWrapper.replace("// @ts-ignore\nconst baseModule", "// @ts-ignore const baseModule")],
+  ["kode tambahan", requireWrapper + '\nrequire("./injected");'],
+  ["require tambahan", 'require("./injected");\n' + requireWrapper],
+];
+
+for (const [name, contents] of invalidRequireWrappers) {
+  test(`pembungkus format require menolak ${name}`, async () => {
+    await withRequireWrapper(contents, async (directory) => {
+      await assert.rejects(verifyArchive(client, commit, directory), /Isi source.*next\.config\.ts/);
+    });
+  });
+}
