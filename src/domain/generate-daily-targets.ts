@@ -1,4 +1,5 @@
 import { DAY_MS, parseDay } from "../lib/calendar";
+import { MAX_RUPIAH } from "../lib/money-input";
 import { cycleDayCount } from "./cycle-dates";
 import { occursOn, validSchedule } from "./routine-schedule";
 export interface TargetTemplate {
@@ -34,7 +35,7 @@ export function generateDailyTargets(
     if (
       !Number.isInteger(template.plannedAmount) ||
       template.plannedAmount < 0 ||
-      template.plannedAmount > 2_147_483_647 ||
+      template.plannedAmount > MAX_RUPIAH ||
       !validSchedule(template)
     ) {
       throw new Error("Pengeluaran rutin tidak valid.");

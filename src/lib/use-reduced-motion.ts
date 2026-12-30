@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useAppearance } from "./appearance-store";
 
 const query = "(prefers-reduced-motion: reduce)";
 function subscribe(change: () => void) {
@@ -16,5 +17,6 @@ function serverSnapshot() {
 }
 
 export function useReducedMotion() {
-  return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const { appearance } = useAppearance();
+  return useSyncExternalStore(subscribe, snapshot, serverSnapshot) || appearance.calm;
 }

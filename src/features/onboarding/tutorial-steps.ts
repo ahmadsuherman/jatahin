@@ -35,7 +35,7 @@ export const tutorialSteps: readonly TourStep[] = [
   },
   {
     title: "Belanja di luar rencana? Tambah.",
-    description: "Catat pengeluaran tambahan lewat tombol Tambah. Isi manual, ucapkan lewat suara, atau foto struknya.",
+    description: "Catat pengeluaran tambahan lewat tombol Tambah. Isi manual, ucapkan lewat suara, atau foto struknya. Tahan tombolnya untuk membuka menu cepat ke pengeluaran rutin dan tabungan.",
     tip: "Suara hanya diterima jika menyebut untuk apa, kapan, dan berapa.",
     targets: ["nav-tambah"],
   },

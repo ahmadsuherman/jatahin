@@ -1,6 +1,6 @@
-import AppLink from "@/components/ui/app-link";
 import { BudgetGuide } from "@/features/public/budget-guide";
 import { BudgetFaq } from "@/features/public/budget-faq";
+import { PageIntro, StartCard } from "@/features/public/public-ui";
 import { publicPageMetadata } from "@/lib/seo";
 import { JsonLd, faqGraph } from "@/features/public/site-structured-data";
 
@@ -15,21 +15,17 @@ export default function GuidePage() {
   return (
     <>
       <JsonLd data={faqGraph()} />
-      <header>
-        <p className="eyebrow">Pelan-pelan, bersama Kiki</p>
-        <h1 className="page-title mt-4">Cara pakai Jatahin</h1>
-        <p className="mt-4 text-sm leading-7 text-muted">
-          Mulai dari dana yang tersedia, lalu susun pengeluaran yang biasa kamu
-          jalani. Semua nominal menggunakan rupiah dan dicatat secara manual.
-        </p>
-      </header>
-      <BudgetGuide />
-      <BudgetFaq />
-      <AppLink href="/masuk" className="primary mt-8 w-full">Mulai mengatur jatah</AppLink>
-      <p className="mt-4 text-sm leading-7 text-muted">
-        Setelah masuk, kamu juga bisa membuka tutorial interaktif melalui
-        tombol Panduan Kiki di Pengaturan.
-      </p>
+      <div className="space-y-12">
+        <PageIntro eyebrow="Pelan-pelan, bersama Kiki" title="Cara pakai Jatahin">
+          <p>
+            Mulai dari dana yang tersedia, lalu susun pengeluaran yang biasa kamu
+            jalani. Semua nominal menggunakan rupiah dan dicatat secara manual.
+          </p>
+        </PageIntro>
+        <BudgetGuide />
+        <BudgetFaq />
+        <StartCard>Setelah masuk, tutorial interaktif bisa dibuka lewat tombol Panduan Kiki di Pengaturan.</StartCard>
+      </div>
     </>
   );
 }

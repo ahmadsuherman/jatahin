@@ -7,7 +7,7 @@ import { displayDay, DAY_MS, parseDay } from "@/lib/calendar";
 import { Icon } from "@/components/ui/icon";
 import { AmountVisibility, AmountVisibilityToggle } from "@/features/budget/amount-visibility";
 import { BudgetAmount } from "@/features/budget/budget-amount";
-import { GoalProgress } from "@/features/savings/goal-card";
+import { GoalRing } from "@/features/savings/goal-ring";
 import { statusLabel } from "@/features/savings/status";
 import { DepositForm } from "@/features/savings/deposit-form";
 import { SavingsChart } from "@/features/savings/savings-chart";
@@ -26,57 +26,57 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
   const badge = statusLabel[evaluation.status];
   const tomorrow = new Date(parseDay(today).getTime() + DAY_MS).toISOString().slice(0, 10);
   const open = !goal.archived && evaluation.status !== "tercapai";
+  const facts = [
+    { label: "Jatah nabung hari ini", value: <BudgetAmount amount={evaluation.dueToday} /> },
+    { label: "Sisa waktu", value: `${evaluation.daysLeft} hari` },
+    { label: "Rencana awal", value: <><BudgetAmount amount={evaluation.plannedPerDay} />/hari</> },
+  ];
   return (
     <AmountVisibility>
-      <div className="space-y-7">
+      <div className="space-y-8">
         <header>
-          <Link href="/tabungan" className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent">
-            <Icon name="back" className="h-5 w-5" />
+          <Link href="/tabungan" className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
+            <Icon name="back" className="h-4 w-4" />
             Tabungan
           </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <h1 className="page-title">{goal.name}</h1>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge.className}`}>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <h1 className="page-title min-w-0">{goal.name}</h1>
+            <span className={`rounded-lg px-2 py-1 text-[0.6875rem] font-semibold ${goal.archived ? "bg-line/10 text-muted" : badge.className}`}>
               {goal.archived ? "Diarsipkan" : badge.label}
             </span>
           </div>
           <p className="mt-2 text-sm text-muted">Target {displayDay(input.targetOn, true)}</p>
         </header>
-        <section className="glass space-y-4 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="eyebrow">Terkumpul</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums"><BudgetAmount amount={evaluation.saved} /></p>
-              <p className="mt-1 text-sm text-muted">dari <BudgetAmount amount={input.targetAmount} /> · {Math.floor(evaluation.progress * 100)}%</p>
+        <section aria-label="Kemajuan target" className="space-y-3.5">
+          <div className="hero-card">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-hero-muted">Terkumpul</p>
+              <AmountVisibilityToggle className="hero-key" />
             </div>
-            <AmountVisibilityToggle />
+            <p className="mt-1 break-words text-[min(2rem,10vw)] font-semibold leading-tight tracking-[-.055em] tabular-nums min-[360px]:text-[min(2.5rem,10.7vw)]"><BudgetAmount amount={evaluation.saved} /></p>
+            <div className="mt-4 flex items-center gap-4">
+              <GoalRing hero progress={evaluation.progress} status={evaluation.status} className="h-[4.5rem] w-[4.5rem]" />
+              <div className="min-w-0 text-sm leading-6 tabular-nums">
+                <p className="text-hero-muted">dari <BudgetAmount amount={input.targetAmount} /></p>
+                <p className="font-semibold">{evaluation.remaining > 0 ? <>Kurang <BudgetAmount amount={evaluation.remaining} /></> : "Target terkumpul penuh"}</p>
+              </div>
+            </div>
+            <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-hero-ink/15 pt-4 text-sm">
+              {facts.map((fact) => (
+                <div key={fact.label} className="first:col-span-2">
+                  <dt className="text-xs text-hero-muted">{fact.label}</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <GoalProgress progress={evaluation.progress} status={evaluation.status} />
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl border border-line/10 bg-surface/40 p-3">
-              <dt className="text-xs text-muted">Jatah nabung hari ini</dt>
-              <dd className="mt-1 font-semibold tabular-nums"><BudgetAmount amount={evaluation.dueToday} /></dd>
-            </div>
-            <div className="rounded-2xl border border-line/10 bg-surface/40 p-3">
-              <dt className="text-xs text-muted">Sisa</dt>
-              <dd className="mt-1 font-semibold tabular-nums"><BudgetAmount amount={evaluation.remaining} /></dd>
-            </div>
-            <div className="rounded-2xl border border-line/10 bg-surface/40 p-3">
-              <dt className="text-xs text-muted">Sisa waktu</dt>
-              <dd className="mt-1 font-semibold tabular-nums">{evaluation.daysLeft} hari</dd>
-            </div>
-            <div className="rounded-2xl border border-line/10 bg-surface/40 p-3">
-              <dt className="text-xs text-muted">Rencana awal</dt>
-              <dd className="mt-1 font-semibold tabular-nums"><BudgetAmount amount={evaluation.plannedPerDay} />/hari</dd>
-            </div>
-          </dl>
           {evaluation.status === "tertinggal" && (
-            <p className="rounded-xl bg-amber/10 px-3 py-2 text-xs leading-5 text-amber">
+            <p className="rounded-2xl bg-amber/10 px-4 py-3 text-xs leading-5 text-amber">
               Sedikit tertinggal dari rencana. Jatah nabung hari ini sudah disesuaikan agar target tetap tercapai tepat waktu.
             </p>
           )}
           {evaluation.status === "terlewat" && (
-            <p className="rounded-xl bg-danger/10 px-3 py-2 text-xs leading-5 text-danger">
+            <p className="rounded-2xl bg-danger/10 px-4 py-3 text-xs leading-5 text-danger">
               Tanggal target sudah lewat. Ubah tanggal target di bawah untuk menyusun ulang jatah nabungmu.
             </p>
           )}
@@ -91,21 +91,22 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
         <section aria-labelledby="deposit-history">
           <h2 id="deposit-history" className="section-title mb-3">Riwayat setoran</h2>
           {goal.deposits.length ? (
-            <ul className="border-y border-line/10">
-              {goal.deposits.map((deposit) => (
-                <li key={deposit.id} className="flex items-center justify-between gap-3 border-b border-line/10 py-3 last:border-0">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{deposit.amount < 0 ? "Tarik" : "Setor"} · {displayDay(deposit.savedOn)}</p>
-                    {deposit.note && <p className="mt-0.5 break-words text-xs text-muted">{deposit.note}</p>}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className={`text-sm font-semibold tabular-nums ${deposit.amount < 0 ? "text-danger" : "text-accent"}`}>
-                      {deposit.amount < 0 ? "−" : "+"}<BudgetAmount amount={Math.abs(deposit.amount)} />
-                    </span>
-                    <DeleteDepositButton id={deposit.id} />
-                  </div>
-                </li>
-              ))}
+            <ul className="glass px-4 py-1">
+              {goal.deposits.map((deposit) => {
+                const kind = deposit.amount < 0 ? "Tarik" : "Setor";
+                return (
+                  <li key={deposit.id} className="flex flex-wrap items-center gap-3 border-b border-line/10 py-3 last:border-0">
+                    <div className="min-w-0 flex-1">
+                      <p className={`font-semibold tabular-nums ${deposit.amount < 0 ? "text-danger" : "text-accent"}`}>
+                        {deposit.amount < 0 ? "−" : "+"}<BudgetAmount amount={Math.abs(deposit.amount)} />
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">{kind} · {displayDay(deposit.savedOn)}</p>
+                      {deposit.note && <p className="mt-0.5 break-words text-xs text-muted">{deposit.note}</p>}
+                    </div>
+                    <DeleteDepositButton id={deposit.id} label={`${deposit.amount < 0 ? "penarikan" : "setoran"} ${displayDay(deposit.savedOn)}`} />
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="text-sm text-muted">
@@ -114,9 +115,13 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
           )}
         </section>
         {!goal.archived && (
-          <details className="rounded-2xl border border-line/10 px-4">
-            <summary className="cursor-pointer py-3 text-sm font-medium">Ubah target</summary>
-            <div className="pb-4">
+          <details className="group">
+            <summary className="secondary w-full cursor-pointer list-none">
+              <Icon name="edit" className="h-4 w-4 text-accent" />
+              <span className="flex-1 text-left">Ubah target</span>
+              <Icon name="down" className="h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="glass mt-4 p-5">
               <GoalEditForm
                 goal={{ id: goal.id, version: goal.version, name: goal.name, targetAmount: input.targetAmount, targetOn: input.targetOn }}
                 tomorrow={tomorrow}

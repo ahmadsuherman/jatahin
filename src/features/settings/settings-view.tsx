@@ -1,48 +1,69 @@
+import { Icon } from "@/components/ui/icon";
 import { logout } from "@/features/auth/actions";
 import { TutorialTrigger } from "@/features/onboarding/tutorial-trigger";
-import { SettingsGroup, SettingsLink } from "@/features/settings/settings-list";
+import { SettingsGroup, SettingsKey, SettingsLink, StatusPill } from "@/features/settings/settings-list";
 import { appRelease } from "@/lib/app-version";
-export function SettingsView({ user }: {
+
+export function SettingsView({ user, admin }: {
+  admin: boolean;
   user: { name: string | null; email: string; dailyReminderEnabled: boolean; apiTokenHash: string | null };
 }) {
   return (
-    <div className="mx-auto max-w-xl space-y-7">
-      <h1 className="page-title">Pengaturan</h1>
-      <section aria-label="Akun" className="flex items-center gap-4 rounded-2xl border border-line/10 bg-surface/70 p-4 shadow-glass backdrop-blur-xl">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-mascot-cream to-mascot text-2xl font-semibold text-mascot-stripe">
+    <div className="space-y-8">
+      <header>
+        <p className="text-sm text-muted">Atur Jatahin sesuai kebiasaanmu</p>
+        <h1 className="page-title mt-1">Pengaturan</h1>
+      </header>
+      <section aria-label="Akun" className="hero-card flex items-center gap-4">
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mascot-cream text-2xl font-semibold text-mascot-stripe">
           {(user.name ?? user.email)[0]?.toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">{user.name ?? "Akun Google"}</p>
-          <p className="mt-0.5 truncate text-sm text-muted">{user.email}</p>
-          <p className="mt-0.5 text-xs text-muted">Masuk dengan Google</p>
+          <p className="truncate text-xl font-semibold tracking-tight">{user.name ?? "Akun Google"}</p>
+          <p className="mt-0.5 truncate text-sm text-hero-muted">{user.email}</p>
+          <p className="mt-0.5 text-xs text-hero-muted">Masuk dengan Google</p>
         </div>
       </section>
-      <SettingsGroup label="Anggaran">
-        <SettingsLink href="/profil/template" icon="wallet" color="green" label="Pengeluaran rutin" />
-        <SettingsLink href="/tabungan" icon="piggy" color="teal" label="Tabungan" />
-        <SettingsLink href="/profil/pengingat" icon="bell" color="red" label="Pengingat Kiki"
-          value={user.dailyReminderEnabled ? "Aktif" : "Mati"} />
+      <section aria-label="Anggaran">
+        <h2 className="section-title mb-3">Anggaran</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <SettingsKey href="/profil/template" icon="wallet" tone="accent" label="Pengeluaran rutin" note="Target harianmu" />
+          <SettingsKey href="/tabungan" icon="piggy" tone="amber" label="Tabungan" note="Target dan setoran" />
+        </div>
+      </section>
+      {admin && (
+        <SettingsGroup label="Admin">
+          <SettingsLink href="/profil/pengumuman" icon="megaphone" tone="amber" label="Pengumuman" note="Teks berjalan di semua halaman" />
+        </SettingsGroup>
+      )}
+      <SettingsGroup label="Aplikasi">
+        <SettingsLink href="/profil/tampilan" icon="palette" label="Tampilan" note="Mode, warna, huruf, dan sudut" />
+      </SettingsGroup>
+      <SettingsGroup label="Kiki">
+        <SettingsLink href="/profil/pengingat" icon="bell" tone="amber" label="Pengingat Kiki" note="Setiap hari, 12.00 WIB"
+          value={<StatusPill active={user.dailyReminderEnabled}>{user.dailyReminderEnabled ? "Aktif" : "Mati"}</StatusPill>} />
         <TutorialTrigger />
       </SettingsGroup>
-      <SettingsGroup label="Integrasi">
-        <SettingsLink href="/profil/akses-api" icon="key" color="gray" label="Akses API"
-          value={user.apiTokenHash ? "Aktif" : "Belum aktif"} />
-      </SettingsGroup>
       <SettingsGroup label="Bantuan & info">
-        <SettingsLink href="/profil/masukan" icon="chat" color="blue" label="Kirim masukan" />
-        <SettingsLink href="/traktir-kopi" icon="coffee" color="orange" label="Traktir kopi" />
-        <SettingsLink href="/cara-pakai" icon="help" color="teal" label="Cara pakai" />
-        <SettingsLink href="/kebijakan-privasi" icon="shield" color="indigo" label="Kebijakan Privasi" />
-        <SettingsLink href="/changelog" icon="sparkle" color="gray" label="Pembaruan" value={appRelease.version ?? "Pengembangan"} />
+        <SettingsLink href="/cara-pakai" icon="help" label="Cara pakai" />
+        <SettingsLink href="/profil/masukan" icon="chat" label="Kirim masukan" />
+        <SettingsLink href="/traktir-kopi" icon="coffee" tone="amber" label="Traktir kopi" />
+        <SettingsLink href="/changelog" icon="sparkle" tone="neutral" label="Pembaruan"
+          value={<span className="text-xs font-medium text-muted">{appRelease.version ?? "Pengembangan"}</span>} />
+        <SettingsLink href="/kebijakan-privasi" icon="shield" tone="neutral" label="Kebijakan Privasi" />
+      </SettingsGroup>
+      <SettingsGroup label="Integrasi">
+        <SettingsLink href="/profil/akses-api" icon="key" tone="neutral" label="Akses API" note="Baca data dari aplikasi lain"
+          value={<StatusPill active={Boolean(user.apiTokenHash)}>{user.apiTokenHash ? "Aktif" : "Mati"}</StatusPill>} />
       </SettingsGroup>
       <form action={logout}>
         <input type="hidden" name="intent" value="logout" />
-        <button className="flex min-h-[52px] w-full items-center justify-center rounded-2xl border border-line/10 bg-surface/70 text-[15px] font-medium text-danger shadow-glass backdrop-blur-xl transition-colors hover:bg-danger/10 focus-visible:outline-danger">
+        <button className="secondary danger-key !min-h-12 w-full">
+          <Icon name="logout" className="h-5 w-5" />
           Keluar dari akun
         </button>
       </form>
-      <p className="px-4 text-center text-xs leading-5 text-muted">
+      <p className="text-center text-xs leading-5 text-muted">
         Tanggal dan pergantian hari mengikuti Waktu Indonesia Barat (WIB).
       </p>
     </div>

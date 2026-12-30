@@ -64,11 +64,10 @@ export function TemplateList({ templates, periodEnd }: { templates: TemplateView
   return (
     <div className="space-y-3">
       <p className="text-xs leading-5 text-muted">
-        Geser pegangan untuk mengatur urutan, atau gunakan tombol naik dan turun.
-        Urutan otomatis tersimpan untuk daftar harian yang dibuat berikutnya.
-        Daftar yang sudah dibuat tetap memakai urutan sebelumnya.
+        Geser pegangan atau pakai tombol naik dan turun. Urutan baru berlaku untuk
+        daftar harian yang dibuat berikutnya.
       </p>
-      <Reorder.Group axis="y" values={ids} onReorder={reorder} className="space-y-3" aria-label="Urutan pengeluaran rutin">
+      <Reorder.Group axis="y" values={ids} onReorder={reorder} className="space-y-3.5" aria-label="Urutan pengeluaran rutin">
         {ids.map((id, index) => {
           const template = items.get(id);
           return template && (

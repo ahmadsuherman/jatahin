@@ -48,14 +48,14 @@ export function SubmitButton({
     </button>
   );
 }
-export function Feedback({ result: provided }: { result?: ActionResult } = {}) {
+export function Feedback({ result: provided, plain = false }: { result?: ActionResult; plain?: boolean } = {}) {
   const { result: current } = useActionForm();
   const result = provided ?? current;
   if (!result.message) return null;
   return (
     <p
       role={result.status === "error" ? "alert" : "status"}
-      className={`rounded-xl px-3 py-2 text-sm leading-relaxed ${result.status === "error" ? "bg-danger/10 text-danger" : "bg-accent/10 text-accent"}`}
+      className={plain ? "" : `rounded-xl px-3 py-2 text-sm leading-relaxed ${result.status === "error" ? "bg-danger/10 text-danger" : "bg-accent/10 text-accent"}`}
     >
       {result.message}
     </p>

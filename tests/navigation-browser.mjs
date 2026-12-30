@@ -43,6 +43,13 @@ export async function checkLiquidNavigation(page, { origin }) {
   await page.keyboard.press("Enter");
   await page.waitForURL(`${origin}/hari-ini`);
   await nav.locator('a[href="/hari-ini"][aria-current="page"]').waitFor();
+  await nav.getByRole("link", { name: "Tambah", exact: true }).focus();
+  await page.keyboard.press("ArrowUp");
+  const menu = page.getByRole("list", { name: "Menu cepat" });
+  assert.equal(await menu.getByRole("link").count(), 3);
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "detached" });
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "/tambah");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${origin}/beranda`);
   const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
@@ -61,8 +68,8 @@ export async function checkLiquidNavigation(page, { origin }) {
   await page.waitForURL(`${origin}/riwayat`);
   await nav.locator('a[href="/riwayat"][aria-current="page"]').waitFor();
   await page.waitForFunction(() => {
-    const icon = document.querySelector('nav a[aria-current="page"] > span:last-child > span:first-child');
-    return icon && getComputedStyle(icon).transform === "none";
+    const indicator = document.querySelector("nav .dock-indicator");
+    return indicator && getComputedStyle(indicator).transitionDuration.split(", ").every((value) => parseFloat(value) < 0.001);
   });
   assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
   await nav.getByRole("link", { name: "Tambah", exact: true }).click();

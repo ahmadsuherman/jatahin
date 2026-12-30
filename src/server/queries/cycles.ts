@@ -8,6 +8,14 @@ export function currentCycle(userId: string) {
     select: { id: true, startsOn: true, endsOn: true },
   });
 }
+/** Jumlah pengeluaran rutin hari ini yang sudah dibayar, untuk cincin di navigasi. */
+export async function todayProgress(userId: string) {
+  const targets = await db.dailyTarget.findMany({
+    where: { targetOn: parseDay(todayKey()), cycle: { userId } },
+    select: { paidAt: true },
+  });
+  return { paid: targets.filter((target) => target.paidAt !== null).length, total: targets.length };
+}
 export async function activeCycle(userId: string) {
   const today = parseDay(todayKey());
   return db.cycle.findFirst({

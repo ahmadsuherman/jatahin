@@ -23,7 +23,7 @@ function FeedbackFields({
     return (
       <div className="space-y-4">
         <Feedback />
-        <button type="button" className="secondary" onClick={onReset}>
+        <button type="button" className="secondary w-full" onClick={onReset}>
           Kirim masukan lain
         </button>
       </div>
@@ -71,7 +71,7 @@ function FeedbackFields({
         tindak lanjut.
       </p>
       <Feedback />
-      <SubmitButton>Kirim masukan</SubmitButton>
+      <div className="grid"><SubmitButton>Kirim masukan</SubmitButton></div>
     </fieldset>
   );
 }
@@ -79,15 +79,7 @@ function FeedbackFields({
 export function FeedbackForm({ available }: { available: boolean }) {
   const [generation, setGeneration] = useState(0);
   return (
-    <section className="glass space-y-5 p-6" aria-labelledby="feedback-title">
-      <div>
-        <h2 id="feedback-title" className="section-title">
-          Masukan untuk Jatahin
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Punya ide fitur atau menemukan masalah? Ceritakan di sini.
-        </p>
-      </div>
+    <section className="glass space-y-5 p-5" aria-label="Masukan untuk Jatahin">
       {!available && (
         <p
           role="status"

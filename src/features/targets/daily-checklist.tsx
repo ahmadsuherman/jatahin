@@ -8,15 +8,17 @@ export function DailyChecklist({
   today,
   date = today,
   extras = [],
+  mascot = true,
 }: {
   targets: DailyTarget[];
   today: string;
   date?: string;
   extras?: readonly { amount: number }[];
+  mascot?: boolean;
 }) {
   return (
     <div>
-      <KikiMascot date={date} budget={calculateKikiState(targets, extras)} />
+      {mascot && <KikiMascot date={date} budget={calculateKikiState(targets, extras)} />}
       {targets.map((target) => (
         <TargetRow
           key={target.id}

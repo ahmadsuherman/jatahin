@@ -39,13 +39,13 @@ export function useAmountVisibility() {
   return useContext(AmountContext);
 }
 
-export function AmountVisibilityToggle() {
+export function AmountVisibilityToggle({ className = "" }: { className?: string }) {
   const { available, hidden, ready, toggle } = useAmountVisibility();
   if (!available) return null;
   return (
     <button type="button" onClick={toggle} disabled={!ready} aria-pressed={hidden}
       aria-label={hidden ? "Tampilkan nominal" : "Sembunyikan nominal"}
-      className="secondary h-11 w-11 shrink-0 !p-0">
+      className={`secondary ${className} h-11 w-11 shrink-0 !p-0`}>
       <Icon name={hidden ? "eyeOff" : "eye"} className="h-5 w-5" />
     </button>
   );

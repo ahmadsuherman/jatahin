@@ -2,58 +2,52 @@ import type { ReactNode } from "react";
 import Link from "@/components/ui/app-link";
 import { Icon, type IconName } from "@/components/ui/icon";
 
-export const tileColors = {
-  green: "bg-[#34C759]",
-  red: "bg-[#FF3B30]",
-  blue: "bg-[#007AFF]",
-  indigo: "bg-[#5856D6]",
-  orange: "bg-[#FF9500]",
-  teal: "bg-[#30B0C7]",
-  gray: "bg-[#8E8E93]",
+const tones = {
+  accent: "bg-accent/15 text-accent",
+  amber: "bg-amber/15 text-amber",
+  neutral: "bg-line/10 text-ink",
 } as const;
-export type TileColor = keyof typeof tileColors;
+export type Tone = keyof typeof tones;
 
-export function SettingsGroup({ label, footer, children }: { label?: string; footer?: ReactNode; children: ReactNode }) {
+export function SettingsGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-label={label} className="space-y-2">
-      {label && <h2 className="px-4 text-xs font-medium uppercase tracking-wide text-muted">{label}</h2>}
-      <ul className="overflow-hidden rounded-2xl border border-line/10 bg-surface/70 shadow-glass backdrop-blur-xl">
-        {children}
-      </ul>
-      {footer && <p className="px-4 text-xs leading-5 text-muted">{footer}</p>}
+    <section aria-label={label}>
+      <h2 className="section-title mb-3">{label}</h2>
+      <ul className="glass px-2 py-1">{children}</ul>
     </section>
   );
 }
 
-export function SettingsTile({ icon, color }: { icon: IconName; color: TileColor }) {
+function SettingsIcon({ icon, tone }: { icon: IconName; tone: Tone }) {
   return (
-    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-white ${tileColors[color]}`}>
-      <Icon name={icon} className="h-[18px] w-[18px]" strokeWidth={2} />
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
+      <Icon name={icon} className="h-5 w-5" />
     </span>
   );
 }
 
-export function SettingsRowBody({ icon, color, label, value, chevron = true }: {
-  icon: IconName; color: TileColor; label: string; value?: ReactNode; chevron?: boolean;
+export function SettingsRowBody({ icon, tone = "accent", label, note, value }: {
+  icon: IconName; tone?: Tone; label: string; note?: string; value?: ReactNode;
 }) {
   return (
     <>
-      <SettingsTile icon={icon} color={color} />
-      <span className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2 border-b border-line/10 py-3 pr-4 group-last:border-b-0">
-        <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{label}</span>
-        {value !== undefined && <span className="min-w-0 truncate text-[15px] text-muted">{value}</span>}
-        {chevron && <Icon name="chevron" className="h-4 w-4 shrink-0 text-muted/70" />}
+      <SettingsIcon icon={icon} tone={tone} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{label}</span>
+        {note && <span className="mt-0.5 block text-xs leading-5 text-muted">{note}</span>}
       </span>
+      {value !== undefined && <span className="shrink-0">{value}</span>}
+      <Icon name="chevron" className="h-4 w-4 shrink-0 text-muted" />
     </>
   );
 }
 
-export const rowClass =
-  "flex w-full items-center gap-3 pl-4 text-left transition-colors hover:bg-line/5 active:bg-line/10 focus-visible:-outline-offset-2";
+export const rowItemClass = "border-b border-line/10 py-1 last:border-0";
+export const rowClass = "row-press flex min-h-[3.75rem] w-full items-center gap-3 px-2 py-2 text-left";
 
 export function SettingsLink({ href, ...body }: Parameters<typeof SettingsRowBody>[0] & { href: string }) {
   return (
-    <li className="group">
+    <li className={rowItemClass}>
       <Link href={href} className={rowClass}>
         <SettingsRowBody {...body} />
       </Link>
@@ -61,16 +55,38 @@ export function SettingsLink({ href, ...body }: Parameters<typeof SettingsRowBod
   );
 }
 
-export function SettingsSubpage({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+/** Tombol besar untuk pengaturan yang paling sering dibuka. */
+export function SettingsKey({ href, icon, tone, label, note }: {
+  href: string; icon: IconName; tone: Tone; label: string; note: string;
+}) {
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <Link href={href} className="tile flex flex-col p-4">
+      <SettingsIcon icon={icon} tone={tone} />
+      <span className="mt-3 text-sm font-semibold leading-5">{label}</span>
+      <span className="mt-1 text-xs leading-5 text-muted">{note}</span>
+    </Link>
+  );
+}
+
+export function StatusPill({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-[0.6875rem] font-semibold ${active ? "bg-accent/15 text-accent" : "bg-line/10 text-muted"}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${active ? "bg-accent" : "bg-muted/60"}`} />
+      {children}
+    </span>
+  );
+}
+
+export function SettingsSubpage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <div className="space-y-6">
       <header>
-        <Link href="/profil" className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent">
-          <Icon name="back" className="h-5 w-5" />
+        <Link href="/profil" className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
+          <Icon name="back" className="h-4 w-4" />
           Pengaturan
         </Link>
-        <h1 className="page-title mt-2">{title}</h1>
-        {description && <p className="mt-2 text-sm leading-6 text-muted">{description}</p>}
+        <h1 className="page-title mt-6">{title}</h1>
+        <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
       </header>
       {children}
     </div>

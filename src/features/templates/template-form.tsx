@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { rupiah } from "@/lib/money";
 import { useSpeechRecognition } from "@/lib/use-speech-recognition";
@@ -63,18 +63,22 @@ function RoutineVoiceInput({ onDraft }: { onDraft: (draft: RoutineDraft) => void
     <div className="mb-5 space-y-3 border-b border-line/10 pb-5" data-tour="rutin-suara">
       <button
         type="button"
-        className={`${voice.listening ? "primary" : "secondary"} w-full`}
+        className="tile choice flex min-h-14 w-full items-center justify-center gap-2.5 px-3 text-sm font-medium"
         onClick={() => {
           if (!voice.listening) setNotice(null);
           voice.toggle();
         }}
         aria-pressed={voice.listening}
       >
-        <Icon name="mic" className="h-4 w-4" />
+        {voice.listening ? (
+          <span aria-hidden="true" className="voice-bars"><i /><i /><i /><i /></span>
+        ) : (
+          <Icon name="mic" className="h-5 w-5 text-accent" />
+        )}
         {voice.listening ? "Selesai bicara" : "Isi pakai suara"}
       </button>
-      <p className="text-xs leading-relaxed text-muted">
-        Sebutkan nama, anggaran, dan hari atau tanggalnya. Contoh: &ldquo;Sarapan 15 ribu setiap Senin sampai Jumat&rdquo; atau &ldquo;Listrik 300 ribu setiap tanggal 15&rdquo;.
+      <p className="pt-1 text-xs leading-5 text-muted">
+        Contoh: &ldquo;Sarapan 15 ribu setiap Senin sampai Jumat&rdquo; atau &ldquo;Listrik 300 ribu setiap tanggal 15&rdquo;.
       </p>
       {voice.transcript && (
         <p className="rounded-xl bg-surface/60 px-3 py-2 text-sm italic text-muted" aria-live="polite">
@@ -105,8 +109,15 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
     : template
       ? monthDaysFromMask(template.monthDaysMask)
       : [];
+  const dayGroup = useRef<HTMLDivElement>(null);
+  // Pilihan cepat menekan kotak hari yang sama, jadi tetap satu sumber data.
+  function chooseDays(mask: number) {
+    dayGroup.current?.querySelectorAll<HTMLInputElement>('input[name="days"]').forEach((input) => {
+      if (input.checked !== Boolean(Number(input.value) & mask)) input.click();
+    });
+  }
   return (
-    <div className="glass p-6">
+    <div className={template ? undefined : "glass p-5"}>
       {!template && (
         <RoutineVoiceInput
           onDraft={(value) => {
@@ -136,7 +147,6 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
           defaultValue={values?.name ?? template?.name}
           placeholder={monthly ? "Contoh: Listrik" : "Contoh: Sarapan"}
         />
-        <div className="grid gap-5">
           <MoneyField
             label={monthly ? "Anggaran per tanggal (Rp)" : "Anggaran per hari (Rp)"}
             placeholder={monthly ? "300.000" : "20.000"}
@@ -149,23 +159,20 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
               : "Untuk satu hari yang dipilih. Contoh: Rp15.000 untuk sarapan setiap Senin–Jumat."}
           />
         </div>
-        </div>
         <fieldset aria-describedby={daysHint} data-tour={template ? undefined : "rutin-hari"}>
           <legend className="mb-2 text-sm font-medium">Jadwal pengeluaran</legend>
-          <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl border border-line/15 bg-surface/40 p-1">
-            {([["weekly", "Hari dalam seminggu"], ["monthly", "Tanggal tiap bulan"]] as const).map(([value, label]) => (
-              <label key={value} className="cursor-pointer">
+          <div className="mb-4 grid grid-cols-2 gap-2.5">
+            {([["weekly", "Hari tiap minggu"], ["monthly", "Tanggal tiap bulan"]] as const).map(([value, label]) => (
+              <label key={value} className="tile choice press relative flex min-h-12 cursor-pointer items-center justify-center px-2 text-center text-xs font-medium leading-4">
                 <input
                   type="radio"
-                  className="peer sr-only"
+                  className="choice-input"
                   name="schedule"
                   value={value}
                   checked={schedule === value}
                   onChange={() => setSchedule(value)}
                 />
-                <span className="flex min-h-11 items-center justify-center rounded-xl px-2 text-center text-xs font-medium text-muted peer-checked:bg-accent peer-checked:text-canvas peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-                  {label}
-                </span>
+                {label}
               </label>
             ))}
           </div>
@@ -175,60 +182,68 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
               : "Pilih minimal satu hari saat pengeluaran ini biasanya terjadi. Anggaran dihitung sekali untuk setiap hari yang dipilih."}
           </p>
           {monthly ? (
-            <div className="grid grid-cols-7 gap-1.5">
+            <div role="group" aria-label="Pilih tanggal pengeluaran" className="grid grid-cols-7 gap-x-1.5 gap-y-2.5 pb-1">
               {monthDays.map((day) => (
-                <label key={day} className="cursor-pointer">
+                <label key={day} className="tile choice press relative flex h-10 cursor-pointer items-center justify-center !rounded-xl text-xs font-medium tabular-nums">
                   <input
                     type="checkbox"
-                    className="peer sr-only"
+                    className="choice-input"
                     name="monthDays"
                     value={day}
                     aria-label={`Tanggal ${day}`}
                     defaultChecked={chosenMonthDays.includes(day)}
                   />
-                  <span className="flex h-10 items-center justify-center rounded-xl border border-line/15 text-xs tabular-nums peer-checked:border-accent/50 peer-checked:bg-accent/10 peer-checked:font-semibold peer-checked:text-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
-                    {day}
-                  </span>
+                  {day}
                 </label>
               ))}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {days.map((day, index) => (
-                <label key={day} className="cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    name="days"
-                    value={1 << index}
-                    aria-label={dayNames[index]}
-                    defaultChecked={
-                      values
-                        ? values.monthMask
-                          ? true
-                          : Boolean(values.mask & (1 << index))
-                        : template && !isMonthly(template)
-                          ? Boolean(template.activeDaysMask & (1 << index))
-                          : true
-                    }
-                  />
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-line/15 text-xs peer-checked:border-accent/50 peer-checked:bg-accent/10 peer-checked:text-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+            <>
+              <div ref={dayGroup} role="group" aria-label="Pilih hari pengeluaran" className="grid grid-cols-7 gap-1.5">
+                {days.map((day, index) => (
+                  <label key={day} className="tile choice press relative flex h-12 cursor-pointer items-center justify-center !rounded-xl text-xs font-medium">
+                    <input
+                      type="checkbox"
+                      className="choice-input"
+                      name="days"
+                      value={1 << index}
+                      aria-label={dayNames[index]}
+                      defaultChecked={
+                        values
+                          ? values.monthMask
+                            ? true
+                            : Boolean(values.mask & (1 << index))
+                          : template && !isMonthly(template)
+                            ? Boolean(template.activeDaysMask & (1 << index))
+                            : true
+                      }
+                    />
                     {day}
-                  </span>
-                </label>
-              ))}
-            </div>
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {([["Setiap hari", 127], ["Senin–Jumat", 31], ["Akhir pekan", 96]] as const).map(([label, mask]) => (
+                  <button key={label} type="button" onClick={() => chooseDays(mask)} className="secondary !min-h-10 !rounded-xl !px-1 !py-1 text-xs">
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </fieldset>
         {periodEnd && (
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-accent/5 p-4">
+          <label className="tile press relative flex cursor-pointer items-start gap-3 p-4">
             <input
               type="checkbox"
               name="applyToCycle"
               defaultChecked
               aria-describedby={applyHint}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
+              className="choice-input peer"
             />
+            <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-line/30 text-transparent transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:text-canvas">
+              <Icon name="check" strokeWidth={3} className="h-4 w-4" />
+            </span>
             <span>
               <span className="block text-sm font-medium">
                 {template ? "Terapkan perubahan ke periode jatah ini" : "Tambahkan juga ke periode jatah ini"}
@@ -243,7 +258,7 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
         )}
         <Feedback />
         {draft.saved && <Feedback result={{ status: "success", message: draft.saved }} />}
-        <div data-tour={template ? undefined : "rutin-simpan"}>
+        <div className="grid" data-tour={template ? undefined : "rutin-simpan"}>
           <SubmitButton>
             {template ? "Simpan perubahan" : "Tambah pengeluaran rutin"}
           </SubmitButton>
@@ -252,7 +267,7 @@ export function TemplateForm({ template, periodEnd }: { template?: TemplateView;
       {template && (
         <ActionForm
           serverAction={archiveTemplateAction}
-          className="mt-4 border-t border-line/10 pt-4"
+          className="mt-5 grid gap-3 border-t border-line/10 pt-4"
         >
           <input type="hidden" name="id" value={template.id} />
           <SubmitButton secondary>Arsipkan pengeluaran</SubmitButton>

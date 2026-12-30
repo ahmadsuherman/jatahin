@@ -6,15 +6,18 @@ import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { authIsConfigured } from "@/lib/env";
 import { googleSignIn } from "@/features/auth/actions";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { KikiMascot } from "@/components/mascot/kiki-mascot";
-import { ThemeToggle } from "@/components/shell/theme-provider";
-import { PublicFooter } from "@/features/public/public-footer";
-import { SupportButton } from "@/features/support/support-button";
+import { Icon } from "@/components/ui/icon";
+import { PageIntro } from "@/features/public/public-ui";
+import { PublicShell } from "@/features/public/public-shell";
 export const metadata: Metadata = {
   title: "Masuk",
   robots: { ...privateRobots, follow: true },
 };
+const facts = [
+  ["shield", "Catatanmu pribadi dan hanya tampil di akunmu."],
+  ["wallet", "Tidak terhubung ke rekening bank dan tidak memindahkan uang."],
+  ["device", "Buka dari ponsel mana pun dengan akun yang sama."],
+] as const;
 export const dynamic = "force-dynamic";
 export default async function Login({
   searchParams,
@@ -29,45 +32,19 @@ export default async function Login({
     redirect("/beranda");
   const { error } = await searchParams;
   return (
-    <div className="flex min-h-dvh flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
-      <header className="flex items-center justify-between gap-3">
-        <BrandLogo />
-        <div className="flex shrink-0 items-center gap-2">
-          <SupportButton compact />
-          <ThemeToggle />
-        </div>
-      </header>
-      <main id="main-content" className="flex flex-1 flex-col gap-6 py-8">
-        <section>
-          <span className="eyebrow inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            Sedikit lebih teratur, setiap hari
-          </span>
-          <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-.065em]">
-            Hari ini cukup.
-            <br />
-            <span className="text-accent">Besok tetap aman.</span>
-          </h1>
-          <p className="mt-4 text-sm leading-6 text-muted">
-            Dari uang yang kamu punya, beri setiap rupiah tempatnya. Atur pengeluaran rutin,
-            catat yang terpakai, dan tahu kapan masih ada ruang.
-          </p>
-        </section>
-        <KikiMascot welcome />
-        <section className="glass relative overflow-hidden p-6">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Mulai dari jatahmu.
-          </h2>
-          <p className="mb-5 mt-3 text-sm leading-6 text-muted">
-            Masuk untuk membuat rencana pertamamu. Cukup akun Google, tanpa
-            password baru.
+    <PublicShell>
+      <div className="space-y-5">
+        <PageIntro eyebrow="Sedikit lebih teratur, setiap hari" title="Hari ini cukup. Besok tetap aman.">
+          <p>Dari uang yang kamu punya, beri setiap rupiah tempatnya. Kiki menemanimu: satu centang, satu suap.</p>
+        </PageIntro>
+        <section className="glass p-6">
+          <h2 className="text-2xl font-semibold tracking-tight">Mulai dari jatahmu.</h2>
+          <p className="mb-5 mt-2 text-sm leading-6 text-muted">
+            Cukup akun Google, tanpa password baru.
           </p>
           <form action={googleSignIn}>
             <input type="hidden" name="intent" value="google" />
-            <button
-              disabled={!configured}
-              className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border border-line/15 bg-surface/80 text-sm font-semibold transition-colors hover:bg-surface"
-            >
+            <button disabled={!configured} className="secondary google-key !min-h-14 w-full !gap-3 !font-semibold">
               <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                 <path
                   fill="#4285F4"
@@ -90,24 +67,22 @@ export default async function Login({
             </button>
           </form>
           {(!configured || error) && (
-            <p role="status" className="mt-4 text-sm text-muted">
+            <p role={error ? "alert" : "status"} className={`mt-4 rounded-xl px-3 py-2 text-sm leading-6 ${error ? "bg-danger/10 text-danger" : "bg-amber/10 text-muted"}`}>
               {configured
                 ? "Belum berhasil masuk. Silakan coba kembali."
                 : "Masuk belum tersedia. Silakan coba lagi nanti."}
             </p>
           )}
-          <p className="mt-5 text-center text-xs leading-5 text-muted">
-            Catatan pribadi, tersimpan untukmu.
-            <AppLink
-              href="/kebijakan-privasi"
-              className="mt-1 block text-accent underline underline-offset-4"
-            >
-              Baca Kebijakan Privasi
-            </AppLink>
-          </p>
+          <ul className="mt-6 space-y-3 border-t border-line/10 pt-5 text-sm leading-6 text-muted">
+            {facts.map(([icon, text]) => (
+              <li key={text} className="flex items-start gap-3"><Icon name={icon} className="mt-0.5 h-5 w-5 shrink-0 text-accent" />{text}</li>
+            ))}
+          </ul>
+          <AppLink href="/kebijakan-privasi" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4">
+            Baca Kebijakan Privasi
+          </AppLink>
         </section>
-      </main>
-      <PublicFooter />
-    </div>
+      </div>
+    </PublicShell>
   );
 }

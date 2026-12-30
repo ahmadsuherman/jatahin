@@ -6,7 +6,7 @@ import { feedbackIsConfigured } from "@/lib/feedback-env";
 export default async function FeedbackSettings() {
   await requireUser();
   return (
-    <SettingsSubpage title="Kirim masukan">
+    <SettingsSubpage title="Kirim masukan" description="Punya ide fitur atau menemukan masalah? Ceritakan di sini.">
       <FeedbackForm available={feedbackIsConfigured()} />
       <SupportCard />
     </SettingsSubpage>

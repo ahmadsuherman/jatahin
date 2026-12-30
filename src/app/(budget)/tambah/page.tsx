@@ -1,9 +1,16 @@
 import { requireUser } from "@/server/require-user";
-import { activeCycle } from "@/server/queries/cycles";
+import { activeCycle, cycleBudget } from "@/server/queries/cycles";
+import { cycleSavings, savingsOverview } from "@/server/queries/savings";
 import { dayKey, todayKey, DAY_MS } from "@/lib/calendar";
-import { ExpenseForm } from "@/features/expenses/expense-form";
+import { expenseSuggestions } from "@/domain/expense-draft";
+import { AmountVisibility } from "@/features/budget/amount-visibility";
+import { AddExpense } from "@/features/expenses/add-expense";
 import { EmptyState } from "@/components/ui/empty-state";
 import { receiptScanIsConfigured } from "@/lib/env";
+
+// Dipakai sampai pengguna punya catatan sendiri di periode ini.
+const starterNames = ["Makan", "Kopi", "Parkir", "Belanja"].map((name) => ({ name, amount: 0 }));
+
 export default async function Add() {
   const user = await requireUser(),
     cycle = await activeCycle(user.id);
@@ -16,25 +23,29 @@ export default async function Add() {
         action="Buat periode jatah"
       />
     );
+  const budget = cycleBudget(cycle, cycleSavings(await savingsOverview(user.id), cycle));
+  const today = todayKey();
+  const end = dayKey(new Date(cycle.endsOn.getTime() - DAY_MS));
+  const suggestions = expenseSuggestions(cycle.extraExpenses);
   return (
-    <div className="mx-auto max-w-xl space-y-7">
+    <div className="space-y-6">
       <header>
-        <p className="eyebrow">Di luar rencana</p>
-        <h1 className="page-title mt-3">Catat yang terpakai.</h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Kebutuhan mendadak juga punya tempat dalam catatanmu.
-        </p>
+        <p className="text-sm text-muted">Di luar rencana</p>
+        <h1 className="page-title mt-1">Catat yang terpakai.</h1>
       </header>
-      <div className="glass space-y-5 p-6">
-        <ExpenseForm
+      <AmountVisibility>
+        <AddExpense
           cycleId={cycle.id}
           start={dayKey(cycle.startsOn)}
-          end={dayKey(new Date(cycle.endsOn.getTime() - DAY_MS))}
-          today={todayKey()}
+          lastDay={end < today ? end : today}
+          today={today}
           requestKey={crypto.randomUUID()}
           receiptEnabled={receiptScanIsConfigured()}
+          available={budget.balance - budget.remainingTarget - budget.reserved}
+          remainingDays={budget.remainingDays}
+          suggestions={suggestions.length ? suggestions : starterNames}
         />
-      </div>
+      </AmountVisibility>
     </div>
   );
 }

@@ -65,11 +65,12 @@ export function CycleSetupGuide({
           )}
         </div>
       )}
-      <div className="mt-4 flex flex-col items-start gap-3">
+      <div className="mt-4 grid gap-3">
         {targets.length > 0 && <ApplyRoutinesForm cycleId={cycle.id} />}
         {inTemplates ? (
           <a href="#tambah-pengeluaran" className="secondary">
-            Tambah pengeluaran lagi<Icon name="plus" className="h-4 w-4" />
+            {templates.length ? "Tambah pengeluaran lagi" : "Isi pengeluaran pertama"}
+            <Icon name="plus" className="h-4 w-4" />
           </a>
         ) : (
           <Link href="/profil/template" className={templates.length ? "secondary" : "primary"}>

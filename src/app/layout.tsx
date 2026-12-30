@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { brand } from "@/lib/brand";
 import { siteMetadata } from "@/lib/seo";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Sans, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/shell/theme-provider";
 import { MeshBackground } from "@/components/shell/mesh-background";
@@ -11,6 +11,11 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+// Hanya diunduh saat dipilih di Tampilan; halaman biasa tetap memuat Inter saja.
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", preload: false });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap", preload: false });
+const plex = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex", display: "swap", preload: false });
+const fonts = [inter, manrope, jakarta, plex].map((font) => font.variable).join(" ");
 export const metadata: Metadata = siteMetadata;
 export const viewport: Viewport = {
   width: "device-width",
@@ -18,11 +23,12 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#F3F0E8",
 };
-const themeScript = `(function(){try{var t=localStorage.getItem('${brand.themeKey}')||localStorage.getItem('jatahku-theme');if(t)localStorage.setItem('${brand.themeKey}',t);document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches)}})()`;
+// Dijalankan sebelum halaman tergambar agar tampilan pilihan pengguna tidak berkedip.
+const themeScript = `(function(){var r=document.documentElement,d=matchMedia('(prefers-color-scheme: dark)').matches;try{var s=localStorage,t=s.getItem('${brand.themeKey}')||s.getItem('${brand.legacyThemeKey}');if(t)s.setItem('${brand.themeKey}',t);d=t==='dark'||(t!=='light'&&d);var a=JSON.parse(s.getItem('${brand.appearanceKey}')||'{}');if(a.font)r.dataset.font=a.font;if(a.size)r.dataset.size=a.size;if(a.corner)r.dataset.corner=a.corner;if(a.calm)r.dataset.calm='';if(a.festive===false)r.dataset.plain='';if(a.css){var e=document.createElement('style');e.id='${brand.appearanceKey}';e.textContent=a.css;document.head.append(e)}}catch(e){}r.classList.toggle('dark',d)})()`;
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${inter.variable} min-h-dvh`}>
+      <body className={`${fonts} min-h-dvh`}>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <a
           href="#main-content"

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import AppLink from "@/components/ui/app-link";
+import { Icon } from "@/components/ui/icon";
+import { PageIntro } from "./public-ui";
 import { parseInline, type DocBlock, type PublicDocument } from "./content/document";
 
 const linkClass = "text-accent underline underline-offset-4";
@@ -32,21 +34,41 @@ function Block({ block }: { block: DocBlock }) {
     : <Anchor href={block.href} className={`mt-3 inline-block ${linkClass}`}>{block.text}</Anchor>;
 }
 
-export function PublicDocumentView({ document }: { document: PublicDocument }) {
+const numbered = (title: string) => /^(\d+)\.\s+(.+)$/.exec(title);
+const sectionId = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export function PublicDocumentView({ document, children }: { document: PublicDocument; children?: ReactNode }) {
   return (
-    <article className="space-y-8 text-sm leading-7 text-muted">
-      <header>
-        <p className="eyebrow">{document.eyebrow}</p>
-        <h1 className="page-title mt-4 text-ink">{document.title}</h1>
-        {document.updated && <p className="mt-3 text-xs">Terakhir diperbarui: {document.updated}</p>}
-        {document.intro.map((text) => <p key={text} className="mt-5"><InlineText text={text} /></p>)}
-      </header>
-      {document.sections.map((section) => (
-        <section key={section.title}>
-          <h2 className="section-title text-ink">{section.title}</h2>
-          {section.blocks.map((block, index) => <Block key={index} block={block} />)}
-        </section>
-      ))}
+    <article className="space-y-6 text-sm leading-7 text-muted">
+      <PageIntro eyebrow={document.eyebrow} title={document.title} note={document.updated && `Terakhir diperbarui: ${document.updated}`}>
+        {document.intro.map((text) => <p key={text}><InlineText text={text} /></p>)}
+      </PageIntro>
+      {children}
+      {document.sections.length > 4 && (
+        <details className="fold">
+          <summary>
+            <span className="flex items-center gap-3 text-ink"><Icon name="list" className="h-5 w-5 text-accent" />Daftar isi</span>
+            <Icon name="down" className="fold-mark" />
+          </summary>
+          <nav aria-label="Daftar isi" className="px-2 pb-2">
+            {document.sections.map(({ title }) => (
+              <a key={title} href={`#${sectionId(title)}`} className="row-press flex min-h-11 items-center px-2 font-medium leading-6 text-ink">{title}</a>
+            ))}
+          </nav>
+        </details>
+      )}
+      {document.sections.map((section) => {
+        const parts = numbered(section.title);
+        return (
+          <section key={section.title} id={sectionId(section.title)} className="glass scroll-mt-6 p-5">
+            <h2 className="section-title flex items-start gap-3 leading-7 text-ink">
+              {parts && <span className="step-number">{parts[1]}<span className="sr-only">.</span></span>}
+              <span className="min-w-0">{parts?.[2] ?? section.title}</span>
+            </h2>
+            {section.blocks.map((block, index) => <Block key={index} block={block} />)}
+          </section>
+        );
+      })}
     </article>
   );
 }

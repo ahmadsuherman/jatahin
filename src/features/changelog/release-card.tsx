@@ -7,7 +7,7 @@ function ReleaseHeading({ release, current, date }: { release: ReleaseEntry; cur
     <>
       <span className="flex flex-wrap items-center gap-2">
         <span data-release-tag className="break-all font-semibold tabular-nums text-accent">{release.tag}</span>
-        {current && <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-accent">Versi terpasang</span>}
+        {current && <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[0.625rem] font-semibold text-accent">Versi terpasang</span>}
         {date && <time dateTime={release.publishedAt!} className="text-xs text-muted">· {date}</time>}
       </span>
       <span id={`release-${release.tag}`} className="mt-1.5 block break-words font-semibold tracking-tight">{release.title}</span>
@@ -56,7 +56,7 @@ export function ReleaseCard({ release, current, expanded }: { release: ReleaseEn
         </>
       ) : (
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-xl py-1 text-sm [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-start justify-between gap-3 row-press -mx-2 px-2 py-2 text-sm [&::-webkit-details-marker]:hidden">
             <h2 className="min-w-0"><ReleaseHeading release={release} current={current} date={date} /></h2>
             <Icon name="down" className="mt-0.5 h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
           </summary>

@@ -1,3 +1,4 @@
+/** Batas kolom Int (32-bit bertanda) di MySQL, tempat semua nominal disimpan. */
 export const MAX_RUPIAH = 2_147_483_647;
 
 export function parseMoneyInput(value: string): string | null {

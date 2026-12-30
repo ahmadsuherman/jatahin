@@ -35,10 +35,10 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
     assert.equal(await page.getByRole("navigation", { name: "Navigasi utama" }).count(), 0);
     await checkMobileLayout(page);
     if (path === "/") {
-      assert.ok((await page.locator("main").innerText()).trim().split(/\s+/).length < 160);
+      assert.ok((await page.locator("main").innerText()).trim().split(/\s+/).length < 220);
       const tabs = page.getByRole("tablist", { name: "Cara kerja Jatahin" });
-      assert.equal(await tabs.getByRole("tab").count(), 3);
-      for (const name of ["1. Saldo", "2. Rencana", "3. Centang"]) {
+      assert.equal(await tabs.getByRole("tab").count(), 4);
+      for (const name of ["1. Saldo", "2. Rencana", "3. Centang", "4. Nabung"]) {
         await tabs.getByRole("tab", { name }).click();
         const img = page.getByRole("tabpanel").getByRole("img");
         assert.match(await img.getAttribute("alt"), /Contoh/);
@@ -49,7 +49,7 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         const layouts = [];
-        for (const name of ["1. Saldo", "2. Rencana", "3. Centang"]) {
+        for (const name of ["1. Saldo", "2. Rencana", "3. Centang", "4. Nabung"]) {
           await tabs.getByRole("tab", { name }).click();
           layouts.push(await page.getByRole("tabpanel").boundingBox());
         }
@@ -89,7 +89,7 @@ export async function checkPublicSeo(page, { origin, checkMobileLayout }) {
     await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
     if (path === "/") {
-      for (const name of ["1. Saldo", "2. Rencana", "3. Centang", "1. Saldo"]) {
+      for (const name of ["1. Saldo", "2. Rencana", "3. Centang", "4. Nabung", "1. Saldo"]) {
         await page.getByRole("tab", { name }).click();
         const img = page.getByRole("tabpanel").getByRole("img");
         assert.match(await img.getAttribute("src"), /dark/);

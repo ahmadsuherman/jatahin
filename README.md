@@ -125,6 +125,10 @@ Selesai dan Lewati menyimpan `users.onboardingSeenAt` di database, sehingga berl
 
 Jalankan `npm run db:generate` dan `npm run db:migrate` sebelum menjalankan versi ini pada environment lain. Migrasi hanya menambah kolom timestamp nullable pada users; data cycle dan rutinitas tetap tersedia. Pengujian tambahan meliputi batas tanggal, hari aktif, penerapan concurrent, snapshot pembayaran, isolasi akun, validasi server, status panduan lintas sesi, tombol lanjut/kembali/lewati/selesai, kegagalan koneksi, dan tampilan mobile.
 
+## Pengumuman berjalan
+
+Teks pengumuman disimpan di tabel `announcements` dan dikelola di **Pengaturan → Pengumuman**. Halaman itu hanya terbuka untuk satu akun Google yang emailnya sama dengan `ADMIN_EMAIL`; akun lain mendapat halaman tidak ditemukan, dan setiap aksi memeriksa akses yang sama di server. Tanpa `ADMIN_EMAIL`, tidak ada admin. Mengubah `ADMIN_EMAIL` perlu memulai ulang aplikasi, sedangkan mengubah pengumuman tidak perlu deploy. Jalankan `npm run db:migrate` sebelum memakai versi ini. Jika database bermasalah, halaman tetap terbuka tanpa pengumuman.
+
 ## Feedback ke Google Spreadsheet
 
 Menu Profil menyediakan section **Masukan untuk Jatahin** dengan kategori Saran fitur, Lapor masalah, dan Masukan lainnya. Pesan harus berisi 10–2.000 karakter setelah whitespace di awal dan akhir dibersihkan. Server mengambil nama dan email dari akun yang sedang masuk; data anggaran tidak dikirim. Form menjelaskan bahwa nama dan email ikut disimpan untuk tindak lanjut.

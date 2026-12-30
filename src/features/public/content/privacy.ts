@@ -16,7 +16,7 @@ export const privacyDocument: PublicDocument = {
         list(
           "**Data akun:** identitas akun Google, email terverifikasi, nama, dan foto profil yang diberikan Google saat login. Jatahin tidak menerima password Google dan tidak menyimpan access token Google di database aplikasi.",
           "**Catatan anggaran:** jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari atau tanggal, nominal rencana dan aktual, status pembayaran, tanggal, nominal, dan catatan pengeluaran tambahan, serta nama, harga, dana awal, tanggal target, dan setoran atau penarikan tabungan yang kamu input.",
-          "**Preferensi dan data teknis:** status panduan dan tur Kiki yang sudah dilihat, waktu pembuatan atau pembaruan catatan, cookie sesi login, serta preferensi tema dan penyembunyian nominal yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur hosting juga dapat mencatat akses dan kesalahan untuk operasional.",
+          "**Preferensi dan data teknis:** status panduan dan tur Kiki yang sudah dilihat, waktu pembuatan atau pembaruan catatan, cookie sesi login, serta preferensi tampilan, penyembunyian nominal, dan pengumuman yang sudah ditutup yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur hosting juga dapat mencatat akses dan kesalahan untuk operasional.",
           "**Masukan yang kamu kirim:** kategori, isi pesan, waktu pengiriman, nama, dan email akun. Jangan masukkan password, PIN, nomor kartu, atau informasi sensitif yang tidak diperlukan.",
         ),
       ],
@@ -55,7 +55,7 @@ export const privacyDocument: PublicDocument = {
       title: "6. Pilihan dan permintaan terkait data",
       blocks: [
         p(`Kamu bisa mengoreksi preferensi, pembayaran, dan pengeluaran tambahan melalui aplikasi. Jatah awal dan tanggal periode jatah yang telah disimpan tidak dapat diedit melalui form. Untuk meminta akses, koreksi lain, atau penghapusan data, hubungi Pengelola Jatahin melalui formulir Kirim masukan di Pengaturan dan pilih Masukan lainnya, atau kirim email ke [${contactEmail}](mailto:${contactEmail}).`),
-        p("Jelaskan jenis permintaan tanpa menyertakan kredensial. Pengelola perlu memverifikasi kepemilikan akun sebelum menindaklanjuti permintaan. Preferensi tema dapat dihapus dengan membersihkan penyimpanan browser; tindakan ini tidak menghapus catatan di server."),
+        p("Jelaskan jenis permintaan tanpa menyertakan kredensial. Pengelola perlu memverifikasi kepemilikan akun sebelum menindaklanjuti permintaan. Preferensi tampilan dapat dihapus dengan membersihkan penyimpanan browser; tindakan ini tidak menghapus catatan di server."),
         link("Buka formulir masukan di Pengaturan", "/profil/masukan", true),
       ],
     },

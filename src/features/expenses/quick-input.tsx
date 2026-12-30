@@ -113,28 +113,32 @@ export function ExpenseQuickInput({
 
   if (!voiceSupported && !receiptEnabled) return null;
   return (
-    <div className="space-y-3 border-b border-line/10 pb-5">
-      <div className={`grid ${receiptEnabled ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
+    <div className="space-y-3">
+      <div className={`grid ${receiptEnabled ? "grid-cols-2" : "grid-cols-1"} gap-2.5`}>
         {voiceSupported && (
           <button
             type="button"
-            className={listening ? "primary" : "secondary"}
+            className="tile choice flex min-h-14 items-center justify-center gap-2.5 px-3 text-sm font-medium"
             onClick={toggleVoice}
             disabled={scanning}
             aria-pressed={listening}
           >
-            <Icon name="mic" className="h-4 w-4" />
+            {listening ? (
+              <span aria-hidden="true" className="voice-bars"><i /><i /><i /><i /></span>
+            ) : (
+              <Icon name="mic" className="h-5 w-5 text-accent" />
+            )}
             {listening ? "Selesai bicara" : "Isi pakai suara"}
           </button>
         )}
         {receiptEnabled && (
           <button
             type="button"
-            className="secondary"
+            className="tile flex min-h-14 items-center justify-center gap-2.5 px-3 text-sm font-medium"
             onClick={() => photo.current?.click()}
             disabled={scanning || listening}
           >
-            <Icon name="camera" className="h-4 w-4" />
+            <Icon name="camera" className="h-5 w-5 text-accent" />
             {scanning ? "Membaca struk…" : "Foto struk"}
           </button>
         )}
@@ -150,8 +154,8 @@ export function ExpenseQuickInput({
       )}
       {voiceSupported && (
         <p className="text-xs leading-relaxed text-muted">
-          Suara harus menyebut untuk apa, kapan, dan berapa. Contoh: &ldquo;Makan siang 35 ribu hari ini&rdquo;.
-          {receiptEnabled && " Foto struk dibaca otomatis dan tidak disimpan."}
+          Sebut untuk apa, kapan, dan berapa: &ldquo;Makan siang 35 ribu hari ini&rdquo;.
+          {receiptEnabled && " Foto struk tidak disimpan."}
         </p>
       )}
       {!voiceSupported && receiptEnabled && (

@@ -254,7 +254,7 @@ export function KikiTour({
         <div
           aria-hidden="true"
           data-tour-spotlight
-          className="pointer-events-none fixed z-[70] rounded-[1.25rem] ring-2 ring-accent/70"
+          className="pointer-events-none fixed z-[70] rounded-spot ring-2 ring-accent/70"
           style={{
             top: spot.top,
             left: spot.left,

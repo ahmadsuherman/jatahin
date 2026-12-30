@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { displayDay } from "@/lib/calendar";
+import { displayRange } from "@/lib/calendar";
 import { reportFilterSchema, type ReportFilter } from "./schema";
 
 interface PeriodOption {
@@ -19,6 +19,8 @@ export function ReportFilterForm({ periods, initial, preserve = {} }: {
   const [view, setView] = useState(initial.view);
   const [selected, setSelected] = useState(initial.period);
   const valid = reportFilterSchema.safeParse({ view, period: view === "all" ? [] : selected }).success;
+  const changed = view !== initial.view
+    || (view === "selected" && (selected.length !== initial.period.length || selected.some((id) => !initial.period.includes(id))));
 
   function toggle(id: string) {
     setSelected((previous) => previous.includes(id)
@@ -26,40 +28,35 @@ export function ReportFilterForm({ periods, initial, preserve = {} }: {
   }
 
   return (
-    <form action="/riwayat" method="get" aria-label="Filter laporan" className="rounded-2xl border border-line/15 bg-surface/40 p-4">
+    <form action="/riwayat" method="get" aria-label="Filter laporan">
       {Object.entries(preserve).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <fieldset>
-        <legend className="text-sm font-semibold">Periode yang ingin dilihat</legend>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input type="radio" name="view" value="all" checked={view === "all"} onChange={() => setView("all")} className="h-4 w-4 accent-accent" />
-            Semua periode
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input type="radio" name="view" value="selected" checked={view === "selected"} onChange={() => setView("selected")} className="h-4 w-4 accent-accent" />
-            Pilih periode
-          </label>
+        <legend className="sr-only">Periode yang ingin dilihat</legend>
+        <div className="grid grid-cols-2 gap-2.5">
+          {([["all", "Semua periode"], ["selected", "Pilih periode"]] as const).map(([value, label]) => (
+            <label key={value} className="tile choice press relative flex min-h-11 cursor-pointer items-center justify-center px-3 text-sm font-medium">
+              <input type="radio" name="view" value={value} checked={view === value} onChange={() => setView(value)} className="choice-input" />
+              {label}
+            </label>
+          ))}
         </div>
       </fieldset>
       {view === "selected" && (
-        <fieldset className="mt-3">
+        <fieldset className="mt-5">
           <legend className="text-xs leading-5 text-muted">Pilih satu atau beberapa periode, hingga 100 sekaligus.</legend>
-          <div className="mt-2 max-h-60 space-y-1 overflow-y-auto rounded-xl border border-line/10 p-2">
+          <div className="mt-2 max-h-64 space-y-2.5 overflow-y-auto px-0.5 pb-2 pt-0.5">
             {periods.map((period) => (
-              <label key={period.id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-accent/5">
-                <input type="checkbox" name="period" value={period.id} checked={selected.includes(period.id)} onChange={() => toggle(period.id)} className="mt-1 h-4 w-4 shrink-0 accent-accent" />
-                <span className="text-sm leading-5">
-                  {displayDay(period.startsOn)}
-                  <span className="block text-xs text-muted">Sampai sebelum {displayDay(period.endsOn)}</span>
-                </span>
+              <label key={period.id} className="tile choice press relative flex min-h-11 cursor-pointer items-center px-4 text-sm">
+                <input type="checkbox" name="period" value={period.id} checked={selected.includes(period.id)} onChange={() => toggle(period.id)} className="choice-input" />
+                {displayRange(period.startsOn, period.endsOn)}
               </label>
             ))}
           </div>
         </fieldset>
       )}
-      <button type="submit" disabled={!valid} className="secondary mt-3 w-full">Tampilkan laporan</button>
+      {changed && <button type="submit" disabled={!valid} className="primary mt-4 w-full">Tampilkan laporan</button>}
     </form>
   );
 }

@@ -17,14 +17,14 @@ export default async function NewGoal() {
     ? await db.cycle.findUnique({ where: { id: running.id }, select: { startsOn: true, endsOn: true, depositAmount: true } })
     : null;
   return (
-    <div className="mx-auto max-w-xl space-y-7">
+    <div className="space-y-6">
       <header>
-        <Link href="/tabungan" className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-accent">
-          <Icon name="back" className="h-5 w-5" />
+        <Link href="/tabungan" className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
+          <Icon name="back" className="h-4 w-4" />
           Tabungan
         </Link>
-        <h1 className="page-title mt-2">Target baru.</h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
+        <h1 className="page-title mt-6">Target baru.</h1>
+        <p className="mt-2 text-sm leading-6 text-muted">
           Jatahin menghitung jatah nabung per hari dan menyisihkannya dari jatah aman harianmu.
         </p>
       </header>
@@ -34,7 +34,7 @@ export default async function NewGoal() {
           description="Selesaikan atau arsipkan salah satu target agar tabunganmu tetap fokus."
           href="/tabungan"
           action="Lihat tabungan"
-          icon="wallet"
+          icon="piggy"
         />
       ) : (
         <GoalForm

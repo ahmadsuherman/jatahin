@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/server/require-user";
 import { cycleDetail } from "@/server/queries/history";
-import { dayKey, displayDay, todayKey, DAY_MS } from "@/lib/calendar";
+import { dayKey, displayDay, displayRange, todayKey, DAY_MS } from "@/lib/calendar";
 import { idSchema } from "@/lib/validation";
 import { calculateBudget } from "@/domain/calculate-budget";
 import { cycleSavings, savingEntries, savingsOverview } from "@/server/queries/savings";
 import Link from "@/components/ui/app-link";
 import { rupiah } from "@/lib/money";
 import { BudgetSummary } from "@/components/budget-summary";
+import { BudgetBreakdown } from "@/features/home/budget-breakdown";
+import { Icon } from "@/components/ui/icon";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { ExpenseList } from "@/features/expenses/expense-list";
 import { dailyPace } from "@/domain/report-charts";
@@ -45,15 +47,17 @@ export default async function Detail({
     groups.set(key, [...(groups.get(key) ?? []), target]);
   }
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <header>
-        <p className="eyebrow">Rincian periode jatah</p>
-        <h1 className="page-title mt-3">{displayDay(cycle.startsOn)}</h1>
-        <p className="mt-3 text-sm text-muted">
-          Sampai sebelum {displayDay(cycle.endsOn)}.
-        </p>
+        <Link href="/riwayat" className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
+          <Icon name="back" className="h-4 w-4" />
+          Riwayat
+        </Link>
+        <p className="mt-6 text-sm text-muted">Rincian periode jatah</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-[-.04em]">{displayRange(start, end)}</h1>
       </header>
-      <BudgetSummary budget={budget} />
+      <BudgetSummary budget={budget} deposit={cycle.depositAmount} />
+      <BudgetBreakdown deposit={cycle.depositAmount} budget={budget} ended={budget.safePerDay === null} />
       <PaceChart
         data={dailyPace({
           startsOn: start,
@@ -65,33 +69,33 @@ export default async function Detail({
         })}
       />
       <section>
-        <h2 className="section-title mb-4">Target harian</h2>
+        <h2 className="section-title mb-3">Target harian</h2>
         {groups.size ? (
-          <div className="space-y-3">
-            {Array.from(groups, ([date, targets]) => (
+          <div className="glass px-3 py-1">
+            {Array.from(groups, ([date, targets]) => {
+              const paid = targets.filter((target) => target.paidAt !== null).length;
+              const status = paid === targets.length ? "done" : date < today ? "missed" : "open";
+              return (
               <details
                 key={date}
                 id={`hari-${date}`}
                 open={date === (typeof hari === "string" ? hari : today)}
-                className="rounded-2xl border border-line/10 bg-surface/30 px-5"
+                className="group/day scroll-mt-6 border-b border-line/10 py-1 last:border-0"
               >
-                <summary className="cursor-pointer py-4 text-sm font-medium">
-                  {displayDay(date, true)}
-                  <span className="ml-2 text-xs text-muted">
-                    {targets.filter((target) => target.paidAt !== null).length}/
-                    {targets.length} dibayar
+                <summary className="row-press flex min-h-12 cursor-pointer list-none items-center gap-3 px-2 text-sm font-medium">
+                  <span className="min-w-0 flex-1">{displayDay(date, true)}</span>
+                  <span className="day-mark" data-status={status}>
+                    {status === "done" && <Icon name="check" strokeWidth={3} className="h-4 w-4" />}
                   </span>
+                  <span className="shrink-0 text-xs text-muted tabular-nums">{paid}/{targets.length}<span className="sr-only"> dibayar</span></span>
+                  <Icon name="down" className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open/day:rotate-180" />
                 </summary>
-                <DailyChecklist
-                  targets={targets}
-                  today={today}
-                  date={date}
-                  extras={cycle.extraExpenses.filter(
-                    (expense) => dayKey(expense.spentOn) === date,
-                  )}
-                />
+                <div className="px-2">
+                  <DailyChecklist targets={targets} today={today} date={date} mascot={false} />
+                </div>
               </details>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p className="text-sm text-muted">
@@ -102,7 +106,8 @@ export default async function Detail({
       <section>
         <h2 className="section-title mb-3">Pengeluaran tambahan</h2>
         {cycle.extraExpenses.length ? (
-          <ExpenseList
+          <div className="glass px-4">
+            <ExpenseList
             cycleId={cycle.id}
             start={start}
             end={dayKey(new Date(cycle.endsOn.getTime() - DAY_MS))}
@@ -112,6 +117,7 @@ export default async function Detail({
               spentOn: dayKey(expense.spentOn),
             }))}
           />
+          </div>
         ) : (
           <p className="text-sm text-muted">
             Belum ada pengeluaran tambahan dalam periode jatah ini.
@@ -124,10 +130,10 @@ export default async function Detail({
             <h2 className="section-title">Tabungan periode ini</h2>
             <span className="text-sm font-semibold tabular-nums text-accent">{rupiah(budget.saved)}</span>
           </div>
-          <ul className="border-y border-line/10">
+          <ul className="glass px-3 py-1">
             {periodSavings.map((entry) => (
-              <li key={entry.id} className="flex items-center justify-between gap-3 border-b border-line/10 py-3 last:border-0">
-                <Link href={`/tabungan/${entry.goalId}`} className="min-w-0">
+              <li key={entry.id} className="flex items-center justify-between gap-3 border-b border-line/10 py-1 pr-1 last:border-0">
+                <Link href={`/tabungan/${entry.goalId}`} className="row-press block min-w-0 flex-1 px-1 py-2">
                   <span className="block truncate text-sm font-medium">{entry.amount < 0 ? "Tarik" : "Setor"} · {entry.goalName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{displayDay(entry.savedOn)}{entry.note ? ` · ${entry.note}` : ""}</span>
                 </Link>

@@ -194,3 +194,20 @@ model SavingDeposit {
   @@index([goalId, savedOn])
   @@map("saving_deposits")
 }
+
+/// Pengumuman berjalan di atas header, dikelola akun ADMIN_EMAIL.
+model Announcement {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  text      String   @db.VarChar(280)
+  urgent    Boolean  @default(false)
+  startsAt  DateTime @db.DateTime(3)
+  endsAt    DateTime @db.DateTime(3)
+  published Boolean  @default(true)
+  /// Naik saat isi berubah, agar tampil lagi bagi yang sudah menutupnya.
+  revision  Int      @default(1)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  updatedAt DateTime @updatedAt @db.DateTime(3)
+
+  @@index([published, endsAt])
+  @@map("announcements")
+}

@@ -32,8 +32,8 @@ export function PaceChart({ data }: { data: ReturnType<typeof dailyPace> }) {
   }
 
   return (
-    <figure aria-labelledby={title} className="rounded-2xl border border-line/10 bg-surface/30 p-4">
-      <figcaption id={title} className="text-sm font-semibold">Laju pengeluaran periode ini</figcaption>
+    <figure aria-labelledby={title} className="glass p-4">
+      <figcaption id={title} className="section-title">Laju pengeluaran periode ini</figcaption>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-accent" />Terpakai (kumulatif)</span>
         <span className="flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-dashed border-muted" />Laju ideal</span>
@@ -54,7 +54,7 @@ export function PaceChart({ data }: { data: ReturnType<typeof dailyPace> }) {
         {scale.ticks.map((tick) => (
           <g key={tick}>
             <line x1={LEFT} x2={W - RIGHT} y1={y(tick)} y2={y(tick)} className="stroke-line/10" strokeWidth="1" />
-            <text x={LEFT - 6} y={y(tick) + 3.5} textAnchor="end" className="fill-muted text-[10px] tabular-nums">
+            <text x={LEFT - 6} y={y(tick) + 3.5} textAnchor="end" className="fill-muted text-[0.625rem] tabular-nums">
               {shortRupiah(tick)}
             </text>
           </g>
@@ -71,7 +71,7 @@ export function PaceChart({ data }: { data: ReturnType<typeof dailyPace> }) {
           </g>
         )}
         {labels.map((index) => (
-          <text key={index} x={x(index)} y={H - 6} textAnchor={index === 0 ? "start" : index === days.length - 1 ? "end" : "middle"} className="fill-muted text-[10px]">
+          <text key={index} x={x(index)} y={H - 6} textAnchor={index === 0 ? "start" : index === days.length - 1 ? "end" : "middle"} className="fill-muted text-[0.625rem]">
             {dayLabel(days[index].day)}
           </text>
         ))}

@@ -1,13 +1,12 @@
 "use client";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { updateTargetAction } from "./actions";
 import { BudgetAmount } from "@/features/budget/budget-amount";
 import { useAmountVisibility } from "@/features/budget/amount-visibility";
-import { Icon } from "@/components/ui/icon";
-import { ActionForm, useActionForm } from "@/components/ui/action-form";
+import { ActionForm } from "@/components/ui/action-form";
+import { CheckKey } from "@/components/ui/check-key";
 import { Feedback, SubmitButton } from "@/components/ui/form-controls";
+import { Icon } from "@/components/ui/icon";
 import { MoneyField } from "@/components/ui/money-field";
 import { useKiki } from "@/components/mascot/kiki-provider";
 import { targetSchema } from "./schema";
@@ -21,29 +20,6 @@ export interface TargetView {
   paid: boolean;
   version: number;
   date: string;
-}
-function TargetToggle({
-  target,
-  editable,
-}: {
-  target: TargetView;
-  editable: boolean;
-}) {
-  const { pending } = useActionForm();
-  const reduced = useReducedMotion();
-  return (
-    <motion.button
-      type="submit"
-      role="checkbox"
-      aria-checked={target.paid}
-      aria-label={`${target.paid ? "Batalkan pembayaran" : "Tandai dibayar"}: ${target.name}`}
-      disabled={pending || !editable}
-      whileTap={reduced ? undefined : { scale: 0.9 }}
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${target.paid ? "border-accent bg-accent text-canvas" : "border-line/25 bg-surface/60"}`}
-    >
-      {target.paid && <Icon name="check" className="h-5 w-5" />}
-    </motion.button>
-  );
 }
 export function TargetRow({
   target,
@@ -77,7 +53,11 @@ export function TargetRow({
           value={target.paid ? "unpay" : "pay"}
         />
         <div className="flex items-center gap-3">
-          <TargetToggle target={target} editable={editable} />
+          <CheckKey
+            checked={target.paid}
+            label={`${target.paid ? "Batalkan pembayaran" : "Tandai dibayar"}: ${target.name}`}
+            disabled={!editable}
+          />
           <div className="min-w-0 flex-1">
             <p
               className={`truncate text-sm font-medium ${target.paid ? "text-muted" : ""}`}
@@ -93,7 +73,7 @@ export function TargetRow({
               <BudgetAmount amount={target.actualAmount ?? target.plannedAmount} />
             </p>
             {target.paid && target.actualAmount !== target.plannedAmount && (
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-[0.6875rem] text-muted">
                 Target <BudgetAmount amount={target.plannedAmount} />
               </p>
             )}
@@ -104,14 +84,12 @@ export function TargetRow({
         </div>
       </ActionForm>
       {target.paid && editable && !payPending && (
-        <details className="ml-11 mt-2">
-          <summary className="cursor-pointer text-xs text-accent">
-            Ubah nominal aktual
-          </summary>
+        <details className="ml-12 mt-2">
+          <summary className="secondary !min-h-8 cursor-pointer list-none !gap-1.5 !rounded-lg !px-2.5 !py-1 text-xs"><Icon name="edit" className="h-3.5 w-3.5 text-accent" />Ubah nominal aktual</summary>
           {hidden ? (
             <p className="mt-3 text-xs leading-5 text-muted">
               Tampilkan nominal terlebih dahulu untuk mengubah jumlahnya.
-              <button type="button" onClick={toggle} className="mt-2 block min-h-11 text-accent underline underline-offset-4">Tampilkan nominal untuk mengubah</button>
+              <button type="button" onClick={toggle} className="secondary mt-2 text-xs">Tampilkan nominal untuk mengubah</button>
             </p>
           ) : <ActionForm
             serverAction={updateTargetAction}

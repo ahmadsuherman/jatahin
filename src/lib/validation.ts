@@ -1,17 +1,22 @@
 import { z } from "zod";
 import { parseDay } from "./calendar";
 import { InputError } from "./action-result";
+import { formatMoneyInput, MAX_RUPIAH } from "./money-input";
 z.config(z.locales.id());
 export const idSchema = z
   .string()
   .min(1)
   .max(30)
   .regex(/^[a-z0-9]+$/);
+/** Satu-satunya pintu masuk nominal. Batasnya mengikuti kolom Int MySQL, jadi tidak ada nilai yang gagal disimpan. */
 export const amountSchema = z
   .string()
   .regex(/^\d+$/, "Masukkan nominal rupiah tanpa titik atau koma.")
   .transform(Number)
-  .pipe(z.number().int().min(0).max(2_147_483_647));
+  .refine(
+    (value) => value <= MAX_RUPIAH,
+    `Nominal terlalu besar. Maksimal Rp${formatMoneyInput(String(MAX_RUPIAH))}.`,
+  );
 export const integerSchema = z
   .string()
   .regex(/^\d+$/)

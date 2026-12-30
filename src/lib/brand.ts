@@ -2,6 +2,8 @@ export const brand = {
   name: "Jatahin",
   wordmark: "jatahin",
   themeKey: "jatahin-theme",
+  legacyThemeKey: "jatahku-theme",
+  appearanceKey: "jatahin-tampilan",
 } as const;
 
 export const kikiColors = {

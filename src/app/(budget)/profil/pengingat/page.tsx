@@ -11,7 +11,7 @@ export default async function ReminderSettings() {
     where: { userId: user.id, deviceHash }, select: { endpointHash: true },
   }) : null;
   return (
-    <SettingsSubpage title="Pengingat Kiki">
+    <SettingsSubpage title="Pengingat Kiki" description="Sebentar saja untuk cek pengeluaran hari ini.">
       <NotificationSettings enabled={user.dailyReminderEnabled} endpointHash={device?.endpointHash ?? null} publicKey={configuredPush()?.publicKey ?? null} />
     </SettingsSubpage>
   );

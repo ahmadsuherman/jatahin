@@ -21,6 +21,10 @@ interface MoneyFieldProps {
   hint?: string;
   className?: string;
   onValueChange?: (digits: string) => void;
+  /** Nilai yang dikendalikan dari luar, misalnya oleh papan angka. */
+  digits?: string;
+  /** Tampil sebagai layar angka besar; keyboard HP tidak dibuka karena ada papan angka. */
+  display?: boolean;
 }
 
 export function MoneyField({
@@ -33,6 +37,8 @@ export function MoneyField({
   hint,
   className = "",
   onValueChange,
+  digits: controlled,
+  display: large = false,
 }: MoneyFieldProps) {
   const ready = useHydrated();
   const id = useId();
@@ -41,8 +47,16 @@ export function MoneyField({
     digits: initial,
     caret: null as number | null,
   });
+  // Setelah tersimpan, nilai awal dari server berubah; tampilkan yang baru, bukan yang lama.
+  const [seed, setSeed] = useState(initial);
+  if (seed !== initial) {
+    setSeed(initial);
+    setValue({ digits: initial, caret: null });
+  }
   const input = useRef<HTMLInputElement>(null);
-  const display = formatMoneyInput(value.digits);
+  const current = controlled ?? value.digits;
+  const display = formatMoneyInput(current);
+  const tooLarge = Number(current) > MAX_RUPIAH;
 
   function validate(element: HTMLInputElement, digits: string) {
     const amount = Number(digits);
@@ -56,8 +70,8 @@ export function MoneyField({
   useLayoutEffect(() => {
     const element = input.current;
     if (!element) return;
-    validate(element, value.digits);
-    if (value.caret !== null && document.activeElement === element)
+    validate(element, current);
+    if (value.caret !== null && value.digits === current && document.activeElement === element)
       element.setSelectionRange(value.caret, value.caret);
   });
 
@@ -88,7 +102,7 @@ export function MoneyField({
     );
     validate(element, digits);
     setValue({ digits, caret });
-    if (digits !== value.digits) onValueChange?.(digits);
+    if (digits !== current) onValueChange?.(digits);
   }
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -104,30 +118,36 @@ export function MoneyField({
     event.preventDefault();
     validate(element, edited.digits);
     setValue(edited);
-    if (edited.digits !== value.digits) onValueChange?.(edited.digits);
+    if (edited.digits !== current) onValueChange?.(edited.digits);
   }
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className={`block text-sm font-medium ${large ? "text-hero-muted" : ""}`}>
         {label}
       </label>
       <input
         ref={input}
         id={id}
-        className="field tabular-nums"
+        className={large ? `amount-display ${display.length > 10 ? "text-3xl" : display.length > 7 ? "text-4xl" : "text-5xl"}` : "field tabular-nums"}
         type="text"
-        inputMode="numeric"
+        inputMode={large ? "none" : "numeric"}
         autoComplete="off"
         required={required}
         disabled={!ready}
         value={display}
         placeholder={placeholder}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-invalid={tooLarge || undefined}
+        aria-describedby={[tooLarge && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined}
         onChange={change}
         onKeyDown={keyDown}
       />
-      <input type="hidden" name={name} value={value.digits} />
+      <input type="hidden" name={name} value={current} />
+      {tooLarge && (
+        <p id={`${id}-error`} role="alert" className={`text-xs font-medium leading-relaxed ${large ? "text-hero-warn" : "text-danger"}`}>
+          Nominal terlalu besar. Maksimal Rp{formatMoneyInput(String(MAX_RUPIAH))}.
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted">
           {hint}

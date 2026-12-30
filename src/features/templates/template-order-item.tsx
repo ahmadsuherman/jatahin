@@ -5,7 +5,8 @@ import { Icon } from "@/components/ui/icon";
 import { rupiah } from "@/lib/money";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { TemplateForm, type TemplateView } from "./template-form";
-import { amountUnit, scheduleLabel } from "@/domain/routine-schedule";
+import { ScheduleMarks } from "./schedule-marks";
+import { amountUnit } from "@/domain/routine-schedule";
 
 export function TemplateOrderItem({
   template, index, count, pending, onMove, onDragEnd, periodEnd,
@@ -30,12 +31,13 @@ export function TemplateOrderItem({
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 450, damping: 36 }}
       onDragEnd={onDragEnd}
       tabIndex={-1}
-      className="relative rounded-2xl border border-line/10 bg-canvas"
+      whileDrag={reduced ? undefined : { scale: 1.02 }}
+      className="routine-card"
     >
-      <div className="flex items-center gap-1 px-2 py-2">
+      <div className="flex items-start gap-2 p-3">
         <button
           type="button"
-          className="flex h-11 w-11 shrink-0 touch-none items-center justify-center rounded-xl text-muted disabled:opacity-40"
+          className="secondary h-10 !min-h-0 w-9 shrink-0 cursor-grab touch-none !rounded-xl !p-0 text-muted active:cursor-grabbing"
           aria-label={`Geser urutan: ${template.name}`}
           disabled={pending}
           onPointerDown={(event) => { if (!pending) controls.start(event); }}
@@ -44,30 +46,37 @@ export function TemplateOrderItem({
           <Icon name="grip" className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1 px-1">
-          <p className="break-words text-sm font-semibold">{template.name}</p>
-          <p className="mt-1 text-xs text-muted">
-            {rupiah(template.plannedAmount)} / {amountUnit(template)} · {scheduleLabel(template)}
-          </p>
+          <p className="break-words text-sm font-semibold leading-5">{template.name}</p>
+          <span className="mt-0.5 block text-xs text-muted tabular-nums">
+            {rupiah(template.plannedAmount)} / {amountUnit(template)}
+          </span>
+          <ScheduleMarks schedule={template} />
           <span className="sr-only">Posisi {index + 1} dari {count}</span>
         </div>
-        {([-1, 1] as const).map((direction) => (
-          <button
-            key={direction}
-            type="button"
-            disabled={pending || (direction === -1 ? index === 0 : index === count - 1)}
-            aria-label={`${direction === -1 ? "Naikkan" : "Turunkan"}: ${template.name}`}
-            onClick={() => onMove(direction)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-accent hover:bg-accent/5 disabled:opacity-30"
-          >
-            <Icon name={direction === -1 ? "up" : "down"} className="h-4 w-4" />
-          </button>
-        ))}
+        <span className="flex shrink-0 flex-col gap-2">
+          {([-1, 1] as const).map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              disabled={pending || (direction === -1 ? index === 0 : index === count - 1)}
+              aria-label={`${direction === -1 ? "Naikkan" : "Turunkan"}: ${template.name}`}
+              onClick={() => onMove(direction)}
+              className="secondary h-9 !min-h-0 w-10 !rounded-xl !p-0 text-accent"
+            >
+              <Icon name={direction === -1 ? "up" : "down"} className="h-4 w-4" />
+            </button>
+          ))}
+        </span>
       </div>
-      <details className="border-t border-line/10">
-        <summary className="min-h-11 cursor-pointer px-5 py-3 text-xs font-medium text-accent">
-          Edit pengeluaran<span className="sr-only">: {template.name}</span>
+      <details className="group/edit border-t border-line/10 p-1">
+        <summary className="row-press flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-xs font-semibold text-accent">
+          <Icon name="edit" className="h-4 w-4" />
+          <span className="flex-1">Edit pengeluaran<span className="sr-only">: {template.name}</span></span>
+          <Icon name="down" className="h-4 w-4 text-muted transition-transform duration-200 group-open/edit:rotate-180" />
         </summary>
-        <TemplateForm template={template} periodEnd={periodEnd} />
+        <div className="px-3 pb-4 pt-3">
+          <TemplateForm template={template} periodEnd={periodEnd} />
+        </div>
       </details>
     </Reorder.Item>
   );

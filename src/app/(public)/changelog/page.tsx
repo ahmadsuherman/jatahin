@@ -1,6 +1,5 @@
-import AppLink from "@/components/ui/app-link";
-import { KikiArtwork } from "@/components/mascot/kiki-artwork";
 import { ReleaseCard } from "@/features/changelog/release-card";
+import { LinkTile, PageIntro } from "@/features/public/public-ui";
 import { appRelease } from "@/lib/app-version";
 import { publicPageMetadata } from "@/lib/seo";
 
@@ -13,18 +12,13 @@ export const metadata = publicPageMetadata(
 export default function ChangelogPage() {
   return (
     <>
-      <header>
-        <p className="eyebrow">Jatahin terus bertumbuh</p>
-        <h1 className="page-title mt-4">Pembaruan Jatahin</h1>
-        <p className="mt-4 text-sm leading-7 text-muted">Langkah kecil untuk membantu kamu mengatur jatah. Kenali fitur baru dan perbaikan di setiap versi.</p>
-      </header>
-      <div className="glass mt-7 flex items-center gap-4 px-5 py-4">
-        <KikiArtwork className="h-20 w-20 shrink-0" />
-        <div className="min-w-0">
-          <p className="text-xs text-muted">Versi yang kamu gunakan</p>
-          <p className="mt-1 break-all text-lg font-semibold tabular-nums text-accent">{appRelease.version ?? "Versi pengembangan"}</p>
-        </div>
-      </div>
+      <PageIntro eyebrow="Jatahin terus bertumbuh" title="Pembaruan Jatahin">
+        <p>Kenali fitur baru dan perbaikan di setiap versi.</p>
+        <p>
+          <span className="block text-xs">Versi yang kamu gunakan</span>
+          <span className="mt-1 block break-words text-lg font-semibold tabular-nums text-hero-ink">{appRelease.version ?? "Versi pengembangan"}</span>
+        </p>
+      </PageIntro>
       {appRelease.releases.length > 0 ? (
         <section aria-label="Riwayat pembaruan" className="ml-1 mt-9">
           {appRelease.releases.map((release, index) => (
@@ -45,7 +39,7 @@ export default function ChangelogPage() {
           <p className="mt-3 text-sm leading-7 text-muted">Versi ini masih dalam pengembangan. Catatan pembaruan akan muncul setelah rilis resmi tersedia.</p>
         </section>
       )}
-      <AppLink href="/" className="secondary mt-9 w-full">Kenalan dengan Jatahin</AppLink>
+      <div className="mt-9"><LinkTile href="/" icon="home" label="Kenalan dengan Jatahin" note="Lihat cara kerjanya di halaman utama" /></div>
     </>
   );
 }

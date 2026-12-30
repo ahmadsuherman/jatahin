@@ -40,7 +40,8 @@ export function useFormValidity(validate?: FormValidator) {
     if (!element) return;
     let frame: number | null = null;
     const refresh = () => {
-      if (frame !== null) cancelAnimationFrame(frame);
+      // Cukup satu pengecekan per frame; menjadwal ulang akan tertunda terus selama ada animasi di formulir.
+      if (frame !== null) return;
       frame = requestAnimationFrame(() => {
         frame = null;
         setValid(isValid(element, validator.current));

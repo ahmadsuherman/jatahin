@@ -3,6 +3,7 @@ import { deleteExpenseAction } from "./actions";
 import { ExpenseForm, type ExpenseView } from "./expense-form";
 import { ActionForm } from "@/components/ui/action-form";
 import { Feedback, SubmitButton } from "@/components/ui/form-controls";
+import { Icon } from "@/components/ui/icon";
 import { rupiah } from "@/lib/money";
 import { displayDay } from "@/lib/calendar";
 function ExpenseRow({
@@ -19,9 +20,9 @@ function ExpenseRow({
   today: string;
 }) {
   return (
-    <details className="border-b border-line/10 py-4 last:border-0">
-      <summary className="cursor-pointer list-none">
-        <span className="flex items-start justify-between gap-3">
+    <details className="group border-b border-line/10 py-2 last:border-0">
+      <summary className="row-press cursor-pointer list-none py-2">
+        <span className="flex items-center justify-between gap-3">
           <span className="min-w-0 flex-1">
             <span className="block break-words text-sm font-medium">
               {expense.name}
@@ -33,9 +34,10 @@ function ExpenseRow({
           <span className="shrink-0 text-sm font-semibold tabular-nums">
             {rupiah(expense.amount)}
           </span>
+          <Icon name="down" className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" />
         </span>
       </summary>
-      <div className="mt-5">
+      <div className="mb-3 mt-4">
         <ExpenseForm
           key={expense.version}
           expense={expense}
@@ -43,7 +45,6 @@ function ExpenseRow({
           start={start}
           end={end}
           today={today}
-          requestKey={expense.requestKey}
         />
         <ActionForm
           serverAction={deleteExpenseAction}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BudgetAmount } from "@/features/budget/budget-amount";
 import { KikiMotionArtwork } from "./kiki-motion-artwork";
@@ -10,9 +10,14 @@ interface KikiMascotProps {
   date?: string;
   budget?: { planned: number; spent: number; overTarget: boolean };
   welcome?: boolean;
+  /** Pesan saat Kiki tidak sedang makan atau kekenyangan. */
+  message?: { title: string; description: string };
+  /** Kartu mendatar dengan Kiki di samping teks. */
+  row?: boolean;
+  children?: ReactNode;
 }
 
-export function KikiMascot({ date, budget, welcome = false }: KikiMascotProps) {
+export function KikiMascot({ date, budget, welcome = false, message, row = false, children }: KikiMascotProps) {
   const { bite } = useKiki();
   const scene = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(true);
@@ -33,17 +38,17 @@ export function KikiMascot({ date, budget, welcome = false }: KikiMascotProps) {
       ? "Wah, Kiki kekenyangan."
       : welcome
         ? "Kenalan dengan Kiki."
-        : "Kiki siap menemanimu.";
+        : (message?.title ?? "Kiki siap menemanimu.");
   return (
     <>
       <section
         ref={scene}
-        className="kiki-scene"
+        className={row ? "kiki-card" : "kiki-scene"}
         aria-label="Kiki, teman budgeting"
         data-kiki-state={pose}
         data-kiki-bite={eating ? bite?.id : undefined}
       >
-        <div className="relative mx-auto w-44">
+        <div className={row ? "relative w-28 shrink-0" : "relative mx-auto w-44"}>
           <div className="absolute inset-x-3 bottom-4 top-8 rounded-full bg-mascot/10" />
           <KikiMotionArtwork
             pose={pose}
@@ -51,23 +56,25 @@ export function KikiMascot({ date, budget, welcome = false }: KikiMascotProps) {
             className="relative h-auto w-full"
           />
         </div>
-        <div className="text-center">
-          <p className="text-sm font-semibold" role="status" aria-live="polite">
+        <div className={row ? "min-w-0 flex-1" : "text-center"}>
+          <p className={row ? "text-lg font-semibold leading-6 tracking-tight" : "text-sm font-semibold"} role="status" aria-live="polite">
             {title}
           </p>
-          <p className="mx-auto mt-1.5 max-w-64 text-xs leading-5 text-muted">
+          <p className={`mt-1.5 text-xs leading-5 text-muted ${row ? "" : "mx-auto max-w-64"}`}>
             {pose === "full"
               ? "Pengeluaran harian melewati target. Yuk, atur lagi jatah berikutnya."
               : welcome
                 ? "Si oren pembawa rantang. Satu centang, satu suap."
-                : "Satu centang, satu suap. Pelan-pelan, catatanmu jadi rapi."}
+                : (message?.description ?? "Satu centang, satu suap. Pelan-pelan, catatanmu jadi rapi.")}
           </p>
           {budget && (
             <p className="mt-3 text-xs tabular-nums text-muted">
-              Terpakai <BudgetAmount amount={budget.spent} /> <span aria-hidden="true">/</span>{" "}
-              Target <BudgetAmount amount={budget.planned} />
+              <span className="min-[360px]:whitespace-nowrap">Terpakai <BudgetAmount amount={budget.spent} /></span>{" "}
+              <span aria-hidden="true" className={row ? "hidden" : ""}>/ </span>
+              <span className={row ? "block whitespace-nowrap" : "whitespace-nowrap"}>Target <BudgetAmount amount={budget.planned} /></span>
             </p>
           )}
+          {children}
         </div>
       </section>
       {eating &&

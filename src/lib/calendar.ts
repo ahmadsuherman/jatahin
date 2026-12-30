@@ -33,3 +33,16 @@ export function displayDay(date: Date | string, weekday = false): string {
   }).format(typeof date === "string" ? parseDay(date) : date);
 }
 export const DAY_MS = 86_400_000;
+/** Rentang ringkas "16 Des 2026 – 14 Jan 2027"; `endsOn` eksklusif seperti Cycle.endsOn. */
+export function displayRange(startsOn: string, endsOn: string): string {
+  const last = new Date(parseDay(endsOn).getTime() - DAY_MS);
+  const format = (date: Date, year: boolean) =>
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      ...(year ? { year: "numeric" as const } : {}),
+    }).format(date);
+  const start = parseDay(startsOn);
+  return `${format(start, start.getUTCFullYear() !== last.getUTCFullYear())} – ${format(last, true)}`;
+}

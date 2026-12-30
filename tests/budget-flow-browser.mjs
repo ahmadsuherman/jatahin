@@ -78,7 +78,7 @@ export async function checkBudgetFlow(browser, { db, origin, signIn, users, root
     assert.equal(await db.cycle.count({ where: { userId: user.id } }), 1);
     await stale.close();
     await page.getByText("Sisa anggaran rutin", { exact: true }).waitFor();
-    const reserved = page.getByText("Sisa anggaran rutin", { exact: true }).locator("..").locator("dd");
+    const reserved = page.getByText("Sisa anggaran rutin", { exact: true }).locator("..").locator("[data-budget-amount]");
     assert.match(await reserved.innerText(), /Rp\s*210\.000/);
     assert.equal(await page.getByRole("button", { name: "Periode jatah baru", exact: true }).isDisabled(), true);
     await page.goto(`${origin}/riwayat`);
