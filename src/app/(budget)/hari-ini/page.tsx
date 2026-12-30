@@ -20,9 +20,9 @@ const MISSED_LIMIT = 4;
 
 function kikiMessage(paid: number, total: number, timing: "past" | "today" | "future") {
   if (!total) return { title: "Tidak ada rencana.", description: "Tidak ada pengeluaran rutin terjadwal di hari ini." };
-  if (paid === total) return { title: "Rantang kosong, semua beres!", description: "Semua pengeluaran rutinnya sudah dibayar." };
+  if (paid === total) return { mood: "happy" as const, title: "Rantang kosong, semua beres!", description: "Semua pengeluaran rutinnya sudah dibayar." };
   if (timing === "future") return { title: "Ini rencana untuk nanti.", description: "Centang baru bisa dilakukan saat harinya tiba." };
-  if (timing === "past") return { title: `${total - paid} masih belum dicatat.`, description: "Sudah dibayar waktu itu? Centang sekarang." };
+  if (timing === "past") return { mood: "waiting" as const, title: `${total - paid} masih belum dicatat.`, description: "Sudah dibayar waktu itu? Centang sekarang." };
   return { title: `${total - paid} suap lagi.`, description: "Centang yang sudah dibayar, Kiki ikut makan." };
 }
 
@@ -55,6 +55,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const extras = cycle.extraExpenses
     .filter((expense) => dayKey(expense.spentOn) === selected)
     .map((expense) => ({ ...expense, spentOn: dayKey(expense.spentOn) }));
+  const kiki = calculateKikiState(targets, extras);
   const week = weekStrip({
     selected,
     today,
@@ -75,8 +76,8 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         <KikiMascot
           key={selected}
           date={selected}
-          budget={calculateKikiState(targets, extras)}
-          message={kikiMessage(paid, targets.length, isToday ? "today" : selected < today ? "past" : "future")}
+          budget={kiki}
+          message={kiki.overTarget ? undefined : kikiMessage(paid, targets.length, isToday ? "today" : selected < today ? "past" : "future")}
           row
         >
           {targets.length > 0 && (
@@ -93,7 +94,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         </div>
         {targets.length ? (
           <div className="glass px-4">
-            <DailyChecklist targets={targets} today={today} mascot={false} />
+            <DailyChecklist targets={targets} today={today} />
           </div>
         ) : (
           <Link href="/profil/template" className="tile flex items-center gap-4 p-4 text-sm">

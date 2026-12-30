@@ -8,24 +8,26 @@ datasource db {
 }
 
 model User {
-  id               String         @id @default(cuid()) @db.VarChar(30)
-  googleSubject    String         @unique @db.VarChar(255)
-  email            String         @db.VarChar(254)
-  name             String?        @db.VarChar(120)
-  image            String?        @db.Text
-  paydayDay        Int?           @db.UnsignedTinyInt
-  onboardingSeenAt DateTime?      @db.DateTime(3)
-  toursSeen        String         @default("") @db.VarChar(255)
-  dailyReminderEnabled Boolean    @default(false)
-  apiTokenHash      String?       @unique @db.Char(64)
-  apiTokenPrefix    String?       @db.VarChar(16)
-  apiTokenCreatedAt DateTime?     @db.DateTime(3)
-  createdAt        DateTime       @default(now()) @db.DateTime(3)
-  updatedAt        DateTime       @updatedAt @db.DateTime(3)
-  cycles           Cycle[]
-  planTemplates    PlanTemplate[]
-  pushSubscriptions PushSubscription[]
-  savingGoals      SavingGoal[]
+  id                   String             @id @default(cuid()) @db.VarChar(30)
+  googleSubject        String             @unique @db.VarChar(255)
+  email                String             @db.VarChar(254)
+  name                 String?            @db.VarChar(120)
+  image                String?            @db.Text
+  paydayDay            Int?               @db.UnsignedTinyInt
+  onboardingSeenAt     DateTime?          @db.DateTime(3)
+  toursSeen            String             @default("") @db.VarChar(255)
+  dailyReminderEnabled Boolean            @default(false)
+  apiTokenHash         String?            @unique @db.Char(64)
+  apiTokenPrefix       String?            @db.VarChar(16)
+  apiTokenCreatedAt    DateTime?          @db.DateTime(3)
+  createdAt            DateTime           @default(now()) @db.DateTime(3)
+  updatedAt            DateTime           @updatedAt @db.DateTime(3)
+  cycles               Cycle[]
+  planTemplates        PlanTemplate[]
+  pushSubscriptions    PushSubscription[]
+  savingGoals          SavingGoal[]
+  savingMembers        SavingMember[]
+  savingDeposits       SavingDeposit[]
 
   @@index([dailyReminderEnabled])
   @@map("users")
@@ -60,7 +62,9 @@ enum PushDeliveryStatus {
 model PushDelivery {
   id             String             @id @default(cuid()) @db.VarChar(30)
   subscriptionId String             @db.VarChar(30)
-  reminderOn     DateTime           @db.Date
+  /// Terisi untuk pengingat harian; kosong untuk notifikasi admin.
+  reminderOn     DateTime?          @db.Date
+  broadcastId    String?            @db.VarChar(30)
   status         PushDeliveryStatus @default(PENDING)
   attempts       Int                @default(0) @db.UnsignedTinyInt
   leaseUntil     DateTime?          @db.DateTime(3)
@@ -71,10 +75,31 @@ model PushDelivery {
   createdAt      DateTime           @default(now()) @db.DateTime(3)
   updatedAt      DateTime           @updatedAt @db.DateTime(3)
   subscription   PushSubscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  broadcast      PushBroadcast?     @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
 
   @@unique([subscriptionId, reminderOn])
+  @@unique([broadcastId, subscriptionId])
   @@index([reminderOn, status, nextAttemptAt])
   @@map("push_deliveries")
+}
+
+/// Notifikasi yang dikirim admin ke pengguna dengan Pengingat Kiki aktif.
+model PushBroadcast {
+  id         String         @id @default(cuid()) @db.VarChar(30)
+  requestKey String         @unique @db.VarChar(36)
+  title      String         @db.VarChar(60)
+  body       String         @db.VarChar(180)
+  /// Halaman tujuan, lihat broadcastPages di src/domain/broadcast.ts.
+  page       String         @db.VarChar(40)
+  /// Ekspresi Kiki pada gambar notifikasi, lihat kikiMoods di src/domain/kiki-mood.ts.
+  mood       String         @default("ready") @db.VarChar(20)
+  devices    Int
+  accepted   Int            @default(0)
+  createdAt  DateTime       @default(now()) @db.DateTime(3)
+  deliveries PushDelivery[]
+
+  @@index([createdAt])
+  @@map("push_broadcasts")
 }
 
 model Cycle {
@@ -158,30 +183,51 @@ model ExtraExpense {
 }
 
 model SavingGoal {
-  id            String          @id @default(cuid()) @db.VarChar(30)
-  userId        String          @db.VarChar(30)
-  requestKey    String          @db.VarChar(36)
-  name          String          @db.VarChar(100)
-  targetAmount  Int
-  initialAmount Int             @default(0)
-  startsOn      DateTime        @db.Date
-  targetOn      DateTime        @db.Date
-  achievedAt    DateTime?       @db.DateTime(3)
-  archivedAt    DateTime?       @db.DateTime(3)
-  version       Int             @default(0)
-  createdAt     DateTime        @default(now()) @db.DateTime(3)
-  updatedAt     DateTime        @updatedAt @db.DateTime(3)
-  user          User            @relation(fields: [userId], references: [id], onDelete: Restrict)
-  deposits      SavingDeposit[]
+  id              String          @id @default(cuid()) @db.VarChar(30)
+  userId          String          @db.VarChar(30)
+  requestKey      String          @db.VarChar(36)
+  name            String          @db.VarChar(100)
+  targetAmount    Int
+  initialAmount   Int             @default(0)
+  startsOn        DateTime        @db.Date
+  targetOn        DateTime        @db.Date
+  achievedAt      DateTime?       @db.DateTime(3)
+  archivedAt      DateTime?       @db.DateTime(3)
+  version         Int             @default(0)
+  /// Tautan undangan yang belum dipakai: hanya hash-nya, untuk satu orang.
+  inviteHash      String?         @unique @db.Char(64)
+  inviteExpiresAt DateTime?       @db.DateTime(3)
+  createdAt       DateTime        @default(now()) @db.DateTime(3)
+  updatedAt       DateTime        @updatedAt @db.DateTime(3)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  deposits        SavingDeposit[]
+  members         SavingMember[]
 
   @@unique([userId, requestKey])
   @@index([userId, archivedAt, targetOn])
   @@map("saving_goals")
 }
 
+/// Anggota tabungan bersama selain pemiliknya.
+model SavingMember {
+  goalId   String     @db.VarChar(30)
+  userId   String     @db.VarChar(30)
+  joinedAt DateTime   @default(now()) @db.DateTime(3)
+  /// Terisi setelah keluar. Barisnya tetap ada agar setorannya tetap tercatat di periodenya.
+  leftAt   DateTime?  @db.DateTime(3)
+  goal     SavingGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([goalId, userId])
+  @@index([userId, leftAt])
+  @@map("saving_members")
+}
+
 model SavingDeposit {
   id         String     @id @default(cuid()) @db.VarChar(30)
   goalId     String     @db.VarChar(30)
+  /// Yang menyetor; kosong jika akunnya sudah dihapus.
+  userId     String?    @db.VarChar(30)
   requestKey String     @db.VarChar(36)
   savedOn    DateTime   @db.Date
   // Positif = setor, negatif = tarik.
@@ -189,9 +235,11 @@ model SavingDeposit {
   note       String?    @db.VarChar(200)
   createdAt  DateTime   @default(now()) @db.DateTime(3)
   goal       SavingGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@unique([goalId, requestKey])
   @@index([goalId, savedOn])
+  @@index([userId])
   @@map("saving_deposits")
 }
 
@@ -210,4 +258,23 @@ model Announcement {
 
   @@index([published, endsAt])
   @@map("announcements")
+}
+
+/// Hiasan hari besar di Beranda dan halaman utama, dikelola akun ADMIN_EMAIL.
+model FestiveEvent {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  /// Gambar yang dipakai, lihat eventScenes di src/domain/events.ts.
+  scene     String   @db.VarChar(20)
+  /// {tahun} dan {ke} diganti angka saat ditampilkan.
+  greeting  String   @db.VarChar(60)
+  startsOn  DateTime @db.Date
+  /// Hari terakhir tampil, ikut dihitung.
+  endsOn    DateTime @db.Date
+  yearly    Boolean  @default(false)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  updatedAt DateTime @updatedAt @db.DateTime(3)
+
+  @@index([published, startsOn])
+  @@map("festive_events")
 }

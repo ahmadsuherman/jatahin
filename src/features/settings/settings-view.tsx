@@ -34,6 +34,8 @@ export function SettingsView({ user, admin }: {
       {admin && (
         <SettingsGroup label="Admin">
           <SettingsLink href="/profil/pengumuman" icon="megaphone" tone="amber" label="Pengumuman" note="Teks berjalan di semua halaman" />
+          <SettingsLink href="/profil/kirim-notifikasi" icon="bell" label="Kirim notifikasi" note="Ke pengguna Pengingat Kiki" />
+          <SettingsLink href="/profil/hari-besar" icon="sparkle" label="Hiasan hari besar" note="Latar di Beranda dan halaman utama" />
         </SettingsGroup>
       )}
       <SettingsGroup label="Aplikasi">

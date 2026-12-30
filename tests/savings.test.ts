@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { calculateBudget } from "../src/domain/calculate-budget";
 import {
   evaluateGoal, perDayFor, reservedForCycle, savedInCycle, savingShare, savingsHistory, targetDateFromDuration,
+  withdrawable,
 } from "../src/domain/savings";
 
 const today = "2026-11-25";
@@ -107,4 +108,39 @@ test("riwayat grafik mengumpulkan setoran per hari sampai hari ini", () => {
     { day: "2026-11-25", saved: 180_000, plan: 300_000 },
     { day: "2026-11-26", saved: null, plan: 400_000 },
   ]);
+});
+
+test("tabungan bersama: sisa dibagi rata dan hanya setoran sendiri yang dihitung", () => {
+  const mine = { savedOn: today, amount: 20_000 }, friend = { savedOn: today, amount: 40_600 };
+  const shared = (deposits: typeof mine[], own: typeof mine[]) => ({ ...laptop(deposits), share: { people: 2, deposits: own } });
+  const fresh = evaluateGoal(shared([], []), today);
+  assert.equal(fresh.dueToday, 40_600);
+  assert.equal(fresh.plannedPerDay, 40_600);
+  assert.equal(reservedForCycle(shared([], []), november, today), 6 * 40_600);
+  const paidByFriend = evaluateGoal(shared([friend], []), today);
+  assert.equal(paidByFriend.saved, 40_600);
+  assert.equal(paidByFriend.savedToday, 0);
+  assert.equal(paidByFriend.doneToday, false);
+  assert.equal(paidByFriend.dueToday, 40_600);
+  const both = shared([friend, mine], [mine]);
+  assert.equal(evaluateGoal(both, today).savedToday, 20_000);
+  assert.equal(reservedForCycle(both, november, today), 6 * 40_600 - 20_000);
+});
+
+test("tabungan bersama: jatah tidak melebihi sisa setelah teman menyetor", () => {
+  const friend = { savedOn: today, amount: 2_990_000 };
+  assert.equal(evaluateGoal({ ...laptop([friend]), share: { people: 2, deposits: [] } }, today).dueToday, 10_000);
+  const done = { savedOn: today, amount: 3_000_000 };
+  const finished = { ...laptop([done]), share: { people: 2, deposits: [] } };
+  assert.equal(evaluateGoal(finished, today).dueToday, 0);
+  assert.equal(reservedForCycle(finished, november, today), 0);
+});
+
+test("anggota hanya bisa menarik bagiannya; pemilik memegang dana awal dan sisa yang keluar", () => {
+  const goal = {
+    ownerId: "a", initialAmount: 100_000, memberIds: ["b"],
+    deposits: [{ userId: "a", amount: 50_000 }, { userId: "b", amount: 30_000 }, { userId: "b", amount: -10_000 }, { userId: "c", amount: 5_000 }, { userId: null, amount: 1_000 }],
+  };
+  assert.equal(withdrawable(goal, "b"), 20_000);
+  assert.equal(withdrawable(goal, "a"), 156_000);
 });

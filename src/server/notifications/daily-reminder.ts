@@ -1,62 +1,46 @@
+import { Prisma } from "@prisma/client";
 import { db } from "../db";
-import { parseDay } from "../../lib/calendar";
+import { DAY_MS, parseDay, todayKey } from "../../lib/calendar";
 import { reminderWindow, reminderMessage, retryDelaySeconds } from "../../domain/daily-reminder";
 import { sendPush, type PushSender } from "./send-push";
-import { claimDelivery, eligibleSubscription, queueDailyReminders, readyDelivery } from "./delivery-queue";
+import { deliverQueue } from "./deliver";
+import { eligibleSubscription, queueDailyReminders, readyDelivery } from "./delivery-queue";
+
+/** Hari sejak catatan terakhir tiap pengguna. Yang belum pernah mencatat tidak dimasukkan. */
+async function idleDays(userIds: string[], day: Date) {
+  if (!userIds.length) return new Map<string, number>();
+  const ids = Prisma.join(userIds);
+  const rows = await db.$queryRaw<{ userId: string; last: Date | null }[]>`
+    SELECT userId, MAX(at) AS last FROM (
+      SELECT c.userId, t.paidAt AS at FROM daily_targets t JOIN cycles c ON c.id = t.cycleId WHERE c.userId IN (${ids})
+      UNION ALL
+      SELECT c.userId, e.createdAt AS at FROM extra_expenses e JOIN cycles c ON c.id = e.cycleId WHERE c.userId IN (${ids})
+      UNION ALL
+      SELECT userId, createdAt AS at FROM saving_deposits WHERE userId IN (${ids})
+    ) records GROUP BY userId`;
+  return new Map(rows.flatMap(({ userId, last }) =>
+    last ? [[userId, Math.max(0, Math.round((day.getTime() - parseDay(todayKey(last)).getTime()) / DAY_MS))] as const] : []));
+}
 
 export async function dispatchDailyReminders({ now = new Date(), send = sendPush }: { now?: Date; send?: PushSender } = {}) {
   const startedAt = Date.now();
-  const result = { queued: 0, accepted: 0, failed: 0, removed: 0, skipped: 0, outsideWindow: false };
   const window = reminderWindow(now);
-  if (!window) return { ...result, outsideWindow: true };
+  if (!window) return { queued: 0, accepted: 0, failed: 0, removed: 0, skipped: 0, outsideWindow: true };
   const day = parseDay(window.day);
-  result.queued = await queueDailyReminders(day, now);
+  const queued = await queueDailyReminders(day, now);
   const candidates = await db.pushDelivery.findMany({
     where: { reminderOn: day, ...readyDelivery(now), subscription: eligibleSubscription(now) },
     orderBy: [{ nextAttemptAt: "asc" }, { id: "asc" }], take: 100,
-    select: { id: true },
+    select: { id: true, subscription: { select: { userId: true } } },
   });
-  const deadline = startedAt + 20_000;
-  let index = 0;
-  async function work() {
-    while (index < candidates.length && Date.now() < deadline) {
-      const tick = new Date(now.getTime() + Date.now() - startedAt);
-      const currentWindow = reminderWindow(tick);
-      if (!currentWindow) break;
-      const candidate = candidates[index++];
-      const token = await claimDelivery(candidate.id, tick);
-      if (!token) continue;
-      const delivery = await db.pushDelivery.findFirst({
-        where: { id: candidate.id, claimToken: token, subscription: eligibleSubscription(tick) },
-        include: { subscription: true },
-      });
-      if (!delivery) {
-        await db.pushDelivery.updateMany({ where: { id: candidate.id, claimToken: token }, data: { status: "SKIPPED", leaseUntil: null } });
-        result.skipped++;
-        continue;
-      }
-      let outcome;
-      try { outcome = await send(delivery.subscription, reminderMessage(currentWindow.day), currentWindow.ttl); }
-      catch { outcome = { status: "retry" as const, statusCode: null }; }
-      const where = { id: candidate.id, claimToken: token };
-      if (outcome.status === "expired") {
-        await db.pushSubscription.deleteMany({ where: {
-          id: delivery.subscription.id, updatedAt: delivery.subscription.updatedAt,
-        } });
-        result.removed++;
-      } else if (outcome.status === "accepted") {
-        await db.pushDelivery.updateMany({ where, data: { status: "SENT", sentAt: tick, leaseUntil: null, statusCode: 201 } });
-        result.accepted++;
-      } else {
-        const seconds = Math.max(retryDelaySeconds(delivery.attempts), outcome.retryAfterSeconds ?? 0);
-        await db.pushDelivery.updateMany({ where, data: {
-          status: "FAILED", statusCode: outcome.statusCode, leaseUntil: null,
-          nextAttemptAt: new Date(tick.getTime() + Math.min(86400, seconds) * 1000),
-        } });
-        result.failed++;
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: 5 }, () => work()));
-  return result;
+  const idle = await idleDays([...new Set(candidates.map(({ subscription }) => subscription.userId))], day);
+  const result = await deliverQueue(candidates.map(({ id }) => id), {
+    now, startedAt, send,
+    next: (tick, userId) => {
+      const current = reminderWindow(tick);
+      return current && { message: reminderMessage(current.day, idle.get(userId)), ttl: current.ttl };
+    },
+    retrySeconds: (attempts, retryAfter) => Math.min(86400, Math.max(retryDelaySeconds(attempts), retryAfter)),
+  });
+  return { queued, ...result, outsideWindow: false };
 }

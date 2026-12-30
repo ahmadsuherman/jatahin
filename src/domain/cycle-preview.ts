@@ -2,7 +2,7 @@ import { calculateBudget } from "./calculate-budget";
 import { cycleDayCount } from "./cycle-dates";
 import type { TargetTemplate } from "./generate-daily-targets";
 import { generateCycleTargets } from "./generate-cycle-targets";
-import { reservedForCycle, savedInCycle, type SavingGoalInput } from "./savings";
+import { ownDeposits, reservedForCycle, savedInCycle, type SavingGoalInput } from "./savings";
 
 interface PreviewInput {
   depositAmount: number;
@@ -27,7 +27,7 @@ export function cyclePreview({ depositAmount, startsOn, endsOn, today, templates
     targets: targets.map((target) => ({ plannedAmount: target.plannedAmount, actualAmount: null, paidAt: null })),
     extras: [],
     savings: {
-      saved: savingGoals.reduce((total, goal) => total + savedInCycle(goal.deposits, range), 0),
+      saved: savingGoals.reduce((total, goal) => total + savedInCycle(ownDeposits(goal), range), 0),
       reserved: savingGoals.reduce((total, goal) => total + reservedForCycle(goal, range, today), 0),
     },
   });

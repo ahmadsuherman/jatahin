@@ -52,7 +52,7 @@ test("dokumen publik menjadi Markdown dengan tautan absolut dan email terbaca me
   assert.ok(contact.includes(`[${contactEmail}](mailto:${contactEmail})`));
   assert.ok(contact.includes("[Buka formulir masukan](https://jatahin.example/profil/masukan)"));
   const privacy = documentToMarkdown(privacyDocument, origin);
-  assert.match(privacy, /Terakhir diperbarui: 21 Desember 2026/);
+  assert.match(privacy, /Terakhir diperbarui: 30 Desember 2026/);
   assert.match(privacy, /^- \*\*Data akun:\*\*/m);
   assert.ok(privacy.includes(`mailto:${contactEmail}`));
   const terms = documentToMarkdown(termsDocument, origin);

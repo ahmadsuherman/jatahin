@@ -1,24 +1,9 @@
 import type { DailyTarget } from "@prisma/client";
 import { TargetRow } from "./target-row";
 import { dayKey } from "@/lib/calendar";
-import { calculateKikiState } from "@/domain/kiki-state";
-import { KikiMascot } from "@/components/mascot/kiki-mascot";
-export function DailyChecklist({
-  targets,
-  today,
-  date = today,
-  extras = [],
-  mascot = true,
-}: {
-  targets: DailyTarget[];
-  today: string;
-  date?: string;
-  extras?: readonly { amount: number }[];
-  mascot?: boolean;
-}) {
+export function DailyChecklist({ targets, today }: { targets: DailyTarget[]; today: string }) {
   return (
     <div>
-      {mascot && <KikiMascot date={date} budget={calculateKikiState(targets, extras)} />}
       {targets.map((target) => (
         <TargetRow
           key={target.id}

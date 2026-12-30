@@ -30,6 +30,12 @@ test("pesan hanya pengingat umum, tujuan tetap Hari Ini, tag berbeda per tanggal
   assert.match(message.body, /Kiki/);
   assert.doesNotMatch(JSON.stringify(message), /saldo|email|depositAmount|actualAmount/);
   assert.notEqual(message.tag, reminderMessage("2026-10-05").tag);
+  for (const [idle, mood] of [[undefined, "ready"], [0, "happy"], [1, "ready"], [2, "waiting"], [3, "sad"], [40, "sad"]] as const) {
+    const text = reminderMessage("2026-10-04", idle);
+    assert.equal(text.mood, mood);
+    assert.equal(text.tag, message.tag);
+    assert.doesNotMatch(text.title + text.body, /\d|saldo/);
+  }
   assert.equal(retryDelaySeconds(1), 300);
   assert.equal(retryDelaySeconds(2), 600);
   assert.equal(retryDelaySeconds(50), 900);

@@ -3,6 +3,9 @@
 import { DAY_MS, parseDay } from "../lib/calendar";
 
 export const MAX_ACTIVE_GOALS = 5;
+// Tabungan bersama: jumlah orang termasuk pemilik, dan masa berlaku tautan undangan.
+export const MAX_SAVERS = 5;
+export const INVITE_DAYS = 7;
 // Jatah nabung dibulatkan ke atas ke kelipatan ini agar mudah disetor.
 export const SAVING_ROUNDING = 100;
 // Di atas porsi ini dari jatah harian, pengguna diberi saran sebelum menyimpan.
@@ -21,7 +24,15 @@ export interface SavingGoalInput {
   // Hari terakhir target (inklusif).
   targetOn: string;
   deposits: readonly SavingDepositInput[];
+  // Hanya untuk tabungan bersama: jumlah orang dan setoran milik pengguna ini.
+  // Sisa target dibagi rata; hanya bagian dan setoran sendiri yang masuk jatahnya.
+  share?: { people: number; deposits: readonly SavingDepositInput[] };
 }
+
+export const ownDeposits = (goal: Pick<SavingGoalInput, "deposits" | "share">) => goal.share?.deposits ?? goal.deposits;
+
+const totalOn = (deposits: readonly SavingDepositInput[], day: string) =>
+  deposits.filter((deposit) => deposit.savedOn === day).reduce((total, deposit) => total + deposit.amount, 0);
 
 export type SavingStatus = "tercapai" | "lebih-cepat" | "sesuai" | "tertinggal" | "terlewat";
 
@@ -55,19 +66,20 @@ export function targetDateFromDuration(today: string, amount: number, unit: "min
 
 export function evaluateGoal(goal: SavingGoalInput, today: string) {
   const deposited = goal.deposits.reduce((total, deposit) => total + deposit.amount, 0);
-  const savedToday = goal.deposits
-    .filter((deposit) => deposit.savedOn === today)
-    .reduce((total, deposit) => total + deposit.amount, 0);
+  const people = goal.share?.people ?? 1;
+  const savedToday = totalOn(ownDeposits(goal), today);
   const saved = goal.initialAmount + deposited;
   const remaining = Math.max(0, goal.targetAmount - saved);
   const achieved = saved >= goal.targetAmount;
   // Jatah hari ini dihitung dari saldo sebelum setoran hari ini, jadi tidak
   // berubah setelah dicentang; hari yang terlewat disebar ke sisa hari.
-  const dueToday = achieved && savedToday <= 0
+  const due = achieved && savedToday <= 0
     ? 0
     : today > goal.targetOn
-      ? remaining
-      : perDayFor(goal.targetAmount - (saved - savedToday), today, goal.targetOn);
+      ? Math.ceil(remaining / people)
+      : perDayFor((goal.targetAmount - (saved - totalOn(goal.deposits, today))) / people, today, goal.targetOn);
+  // Teman bisa saja sudah menutup hampir semua sisa hari ini.
+  const dueToday = goal.share ? Math.min(due, remaining + Math.max(0, savedToday)) : due;
   const totalDays = daysBetween(goal.startsOn, goal.targetOn) + 1;
   const plannedPerDay = perDayFor(goal.targetAmount - goal.initialAmount, goal.startsOn, goal.targetOn);
   const elapsed = Math.min(totalDays, Math.max(0, daysBetween(goal.startsOn, today)));
@@ -90,7 +102,9 @@ export function evaluateGoal(goal: SavingGoalInput, today: string) {
     // Seperti target rutin: sudah dicentang jika ada setoran hari ini,
     // walaupun nominal aktualnya berbeda dari jatah.
     doneToday: savedToday > 0,
-    plannedPerDay,
+    plannedPerDay: people === 1
+      ? plannedPerDay
+      : perDayFor((goal.targetAmount - goal.initialAmount) / people, goal.startsOn, goal.targetOn),
     daysLeft: Math.max(0, daysBetween(today, goal.targetOn) + 1),
     expected,
     status,
@@ -116,7 +130,8 @@ export function reservedForCycle(
   // Periode yang belum mulai: anggap jatah hari ini tetap disetor sampai periode itu mulai.
   const before = Math.max(0, daysBetween(today, from)) * evaluation.dueToday;
   const alreadyToday = from === today ? Math.max(0, evaluation.savedToday) : 0;
-  const left = Math.max(0, evaluation.remaining - Math.max(0, before - Math.max(0, evaluation.savedToday)));
+  const remaining = Math.ceil(evaluation.remaining / (goal.share?.people ?? 1));
+  const left = Math.max(0, remaining - Math.max(0, before - Math.max(0, evaluation.savedToday)));
   return Math.max(0, Math.min(left, evaluation.dueToday * overlap - alreadyToday));
 }
 
@@ -155,4 +170,20 @@ export function savingsHistory(goal: SavingGoalInput, today: string) {
       plan: goal.initialAmount + Math.round(((goal.targetAmount - goal.initialAmount) * (index + 1)) / totalDays),
     };
   });
+}
+
+export interface SaverDeposit { userId: string | null; amount: number }
+
+// Dana yang boleh ditarik seseorang dari tabungan. Anggota hanya bagiannya
+// sendiri; pemilik juga memegang dana awal dan sisa dari anggota yang keluar.
+export function withdrawable(
+  goal: { ownerId: string; initialAmount: number; memberIds: readonly string[]; deposits: readonly SaverDeposit[] },
+  userId: string,
+): number {
+  const total = goal.deposits.reduce((sum, deposit) => sum + deposit.amount, goal.initialAmount);
+  const contributed = (id: string) =>
+    goal.deposits.reduce((sum, deposit) => (deposit.userId === id ? sum + deposit.amount : sum), 0);
+  return userId === goal.ownerId
+    ? total - goal.memberIds.reduce((sum, id) => sum + contributed(id), 0)
+    : Math.min(total, contributed(userId));
 }

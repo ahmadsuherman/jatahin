@@ -115,6 +115,12 @@ Ilustrasi Kiki dibuat dengan SVG dan dianimasikan memakai Framer Motion. Prefere
 
 Semua halaman berada dalam kerangka maksimal 420px, satu kolom, termasuk halaman masuk dan halaman publik. Pada tablet dan desktop kerangka berada di tengah; bottom navigation mengikuti lebarnya. Font Inter, tema light/dark, dan safe-area iOS tetap digunakan. Browser check menguji lebar 320, 390, 768, dan 1440px, ikon, branding, migrasi tema, animasi sukses, keadaan kekenyangan, serta reduced motion.
 
+### Ekspresi Kiki
+
+Daftar ekspresi ada di `src/domain/kiki-mood.ts` dan gambarnya di `src/components/mascot/kiki-head.tsx`. Beranda memilih satu ekspresi dengan urutan: sedih (3 hari tanpa catatan), cemas (jatah periode terlewati), kekenyangan (target hari ini terlewati), menunggu (kemarin tanpa catatan), bangga (7 hari berturut-turut mencatat), senang (semua rutin hari ini selesai), mengantuk (21.00–05.00 WIB), pesta (hari besar), lalu biasa. Hari mencatat dihitung dari pembayaran, pengeluaran tambahan, dan setoran di periode berjalan. Mengetuk Kiki memunculkan ekspresi sayang sebentar.
+
+Pengingat harian memakai ekspresi senang, biasa, menunggu, atau sedih sesuai catatan terakhir. Admin memilih ekspresi sendiri di Kirim notifikasi. Gambar notifikasinya ada di `public/icons/kiki/<id>.png`; id baru juga harus ditambahkan ke `public/sw.js`.
+
 ## Panduan Kiki dan setup cycle
 
 Beranda menampilkan arahan Kiki ketika cycle berjalan belum memiliki target, beserta tombol **Tambah rutinitas** atau ringkasan target dan tombol **Terapkan ke periode jatah ini**. Halaman template menyediakan aksi yang sama sehingga pengguna dapat menyusun beberapa rutinitas sebelum menerapkannya. Beranda tetap menyediakan **Kelola rutinitas** setelah setup. Hari tanpa jadwal tidak menampilkan arahan setup jika cycle sudah memiliki target pada tanggal lain.
@@ -128,6 +134,18 @@ Jalankan `npm run db:generate` dan `npm run db:migrate` sebelum menjalankan vers
 ## Pengumuman berjalan
 
 Teks pengumuman disimpan di tabel `announcements` dan dikelola di **Pengaturan → Pengumuman**. Halaman itu hanya terbuka untuk satu akun Google yang emailnya sama dengan `ADMIN_EMAIL`; akun lain mendapat halaman tidak ditemukan, dan setiap aksi memeriksa akses yang sama di server. Tanpa `ADMIN_EMAIL`, tidak ada admin. Mengubah `ADMIN_EMAIL` perlu memulai ulang aplikasi, sedangkan mengubah pengumuman tidak perlu deploy. Jalankan `npm run db:migrate` sebelum memakai versi ini. Jika database bermasalah, halaman tetap terbuka tanpa pengumuman.
+
+## Hiasan hari besar
+
+Latar dan ucapan hari besar di Beranda dan halaman utama disimpan di tabel `festive_events` dan dikelola di **Pengaturan → Hiasan hari besar** oleh akun `ADMIN_EMAIL` yang sama. Migrasi sudah mengisi jadwal awal; tanggal Ramadan dan Idulfitri 2027 masih perkiraan, jadi sesuaikan setelah sidang isbat. Acara bertanggal tetap dapat diulang setiap tahun, sedangkan Imlek, Ramadan, dan Idulfitri perlu dibuat per tahun. Ucapan boleh memuat `{tahun}` dan `{ke}` (usia kemerdekaan). Gambarnya dipilih dari daftar di `src/domain/events.ts`; menambah gambar baru perlu mengubah kode di `src/features/events/event-backdrop.tsx`. Jika tabel belum ada atau database bermasalah, halaman tetap terbuka tanpa hiasan.
+
+## Kirim notifikasi dari admin
+
+Akun `ADMIN_EMAIL` dapat mengirim push notification dari **Pengaturan → Kirim notifikasi** ke semua perangkat yang menyalakan Pengingat Kiki. Fitur ini memakai kunci VAPID yang sama dengan pengingat dan langsung terkirim tanpa menunggu cron. **Coba ke perangkatku dulu** hanya mengirim ke perangkat admin sendiri. Satu pengiriman berjalan paling lama 20 detik; perangkat yang belum terkirim dapat dilanjutkan dari riwayat, dan yang sudah menerima tidak dikirimi lagi. Riwayat disimpan 30 hari di `push_broadcasts`. Halaman tujuan dibatasi oleh daftar di `src/domain/broadcast.ts` dan `public/sw.js`; keduanya harus sama.
+
+## Tabungan bersama
+
+Pemilik target membuat tautan undangan dari halaman target. Tautan berlaku 7 hari untuk satu orang, hanya hash-nya yang disimpan, dan tautan baru menggantikan yang belum dipakai. Satu tabungan paling banyak lima orang. Jatah nabung harian adalah sisa target dibagi rata; setiap anggota hanya melihat bagiannya di checklist, dan hanya setorannya sendiri yang mengurangi saldo periodenya. Setoran hanya bisa dihapus atau diubah oleh pencatatnya, dan penarikan dibatasi pada bagian sendiri. Hanya pemilik yang dapat mengubah, mengarsipkan, mengundang, atau mengeluarkan anggota. Setoran anggota yang keluar tetap tercatat di tabungan dan di periode lamanya.
 
 ## Feedback ke Google Spreadsheet
 
@@ -158,7 +176,7 @@ Unit test menguji validasi, konfigurasi, penulisan literal, konfirmasi penyimpan
 
 Profil menyediakan **Pengingat Kiki** pukul **12.00 WIB**. Preferensi akun default nonaktif. Mengaktifkannya meminta izin browser hanya setelah pengguna menekan tombol. Izin dan langganan dibutuhkan pada setiap perangkat; pengguna yang sudah mengaktifkan di perangkat lain dapat memilih **Aktifkan di perangkat ini**. Mematikan pengingat menghapus seluruh langganan akun. **Lepaskan perangkat ini** dan logout hanya menghapus langganan perangkat tersebut. Perangkat dibatasi 10 per akun. Menghapus cookie browser tidak menghapus catatan anggaran; langganan push yang tidak lagi dapat dijangkau dibersihkan setelah penyedia memberi 404/410 atau saat tanggal kedaluwarsa lewat.
 
-Pesan hanya pengingat umum dari Kiki, tanpa saldo, email, atau rincian anggaran. Mengetuk notifikasi membuka `/hari-ini`; jika sesi habis, pengguna perlu masuk kembali. Preferensi akun berlaku lintas perangkat, tetapi izin browser tetap terpisah. Pesan yang telah diterima layanan push bisa muncul setelah logout/opt-out. Izin yang diblokir harus diubah melalui pengaturan browser/perangkat; aplikasi tidak bisa mengubah izin itu sendiri.
+Pesan mengikuti kapan terakhir pengguna mencatat, tanpa saldo, email, atau rincian anggaran. Mengetuk notifikasi membuka `/hari-ini`; jika sesi habis, pengguna perlu masuk kembali. Preferensi akun berlaku lintas perangkat, tetapi izin browser tetap terpisah. Pesan yang telah diterima layanan push bisa muncul setelah logout/opt-out. Izin yang diblokir harus diubah melalui pengaturan browser/perangkat; aplikasi tidak bisa mengubah izin itu sendiri.
 
 Manifest memakai `display: standalone`, `start_url: /beranda`, dan ikon PNG 192/512. Service worker `/sw.js` hanya menangani push dan klik notifikasi; tidak memiliki fetch handler, CacheStorage, atau cache catatan pribadi. Worker disiapkan ketika Profil dibuka. Untuk iPhone/iPad, tambahkan Jatahin ke Layar Utama, buka dari ikon tersebut, masuk, lalu aktifkan pengingat. Browser yang tidak mendukung push menampilkan penjelasan. Produksi wajib HTTPS; localhost bisa digunakan untuk pengembangan.
 

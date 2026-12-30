@@ -43,7 +43,7 @@ export interface Appearance {
   contrast: boolean;
   calm: boolean;
   haptics: boolean;
-  /** Hiasan hari besar di Beranda. */
+  /** Hiasan hari besar di Beranda dan halaman utama. */
   festive: boolean;
 }
 

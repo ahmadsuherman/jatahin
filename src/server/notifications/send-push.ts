@@ -1,9 +1,10 @@
 import webPush from "web-push";
+import type { KikiMood } from "../../domain/kiki-mood";
 import { pushConfig } from "../../lib/push-env";
 import { subscriptionSchema } from "../../features/notifications/schema";
 
 export type PushRecipient = { endpoint: string; p256dh: string; auth: string };
-export type PushMessage = { title: string; body: string; url: string; tag: string };
+export type PushMessage = { title: string; body: string; url: string; tag: string; mood?: KikiMood };
 export type PushSendResult =
   | { status: "accepted" }
   | { status: "expired" }
@@ -23,7 +24,7 @@ export const sendPush: PushSender = async (recipient, message, ttl) => {
       vapidDetails: config,
       contentEncoding: "aes128gcm",
       timeout: 5000,
-      TTL: Math.min(3600, Math.max(1, ttl)),
+      TTL: Math.min(86_400, Math.max(1, ttl)),
       urgency: "normal",
       topic: message.tag.replaceAll("-", "").slice(0, 32),
     });

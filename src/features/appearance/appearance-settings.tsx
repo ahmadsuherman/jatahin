@@ -162,7 +162,7 @@ export function AppearanceSettings() {
             checked={appearance.contrast} onChange={(contrast) => setAppearance({ contrast })} />
           <Toggle label="Kurangi animasi" note="Kiki dan perpindahan tampilan dibuat lebih tenang."
             checked={appearance.calm} onChange={(calm) => setAppearance({ calm })} />
-          <Toggle label="Hiasan hari besar" note="Latar khusus di Beranda, misalnya saat tahun baru."
+          <Toggle label="Hiasan hari besar" note="Latar khusus di Beranda dan halaman utama, misalnya saat tahun baru."
             checked={appearance.festive} onChange={(festive) => setAppearance({ festive })} />
           {canVibrate && (
             <Toggle label="Getaran tombol" note="Getar singkat saat menekan papan angka."

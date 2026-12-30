@@ -5,7 +5,7 @@ export const privacyDocument: PublicDocument = {
   path: "/kebijakan-privasi",
   eyebrow: "Transparansi tentang catatanmu",
   title: "Kebijakan Privasi Jatahin",
-  updated: "21 Desember 2026",
+  updated: "30 Desember 2026",
   intro: [
     "Jatahin adalah aplikasi pencatatan budget harian yang dikelola oleh Pengelola Jatahin. Halaman ini menjelaskan data yang digunakan untuk menyediakan layanan dan pilihan yang tersedia untukmu.",
   ],
@@ -41,6 +41,7 @@ export const privacyDocument: PublicDocument = {
       title: "4. Akses dan perlindungan",
       blocks: [
         p("Halaman anggaran membutuhkan login. Server memeriksa kepemilikan catatan sebelum membaca atau mengubahnya, dan memvalidasi isian yang dikirim. Catatan anggaran tidak ditampilkan di halaman publik."),
+        p("Jika kamu membuat atau bergabung ke tabungan bersama, semua anggotanya dapat melihat nama akunmu, target, serta tanggal, nominal, dan catatan setoranmu di tabungan itu. Pemegang tautan undangan yang masih berlaku dapat melihat nama pemilik dan nama tabungan. Email, saldo, dan catatanmu yang lain tidak dibagikan. Setelah kamu keluar, setoran yang sudah tercatat tetap terlihat oleh anggota yang tersisa."),
         p("Perlindungan juga bergantung pada konfigurasi infrastruktur dan keamanan akun Google milikmu. Tidak ada sistem yang dapat menjamin keamanan mutlak. Gunakan perangkat yang kamu percaya dan keluar dari akun setelah menggunakan perangkat bersama."),
       ],
     },
@@ -62,8 +63,8 @@ export const privacyDocument: PublicDocument = {
     {
       title: "Pengingat harian dan notifikasi",
       blocks: [
-        p("Pengingat default nonaktif. Jika kamu mengaktifkannya dan memberikan izin browser, Jatahin menyimpan preferensi akun, alamat langganan push, kunci enkripsi perangkat, dan identitas perangkat melalui cookie. Informasi tersebut digunakan untuk mengirim pengingat pukul 12.00 WIB melalui layanan push penyedia browser, seperti Google, Mozilla, Apple, atau Microsoft."),
-        p("Pesan tidak memuat saldo atau rincian pengeluaran. Mematikan pengingat menghapus langganan yang tersimpan untuk akunmu; logout atau melepas perangkat menghapus langganan perangkat tersebut. Pesan yang sudah dikirim ke layanan push mungkin masih muncul. Riwayat teknis pengiriman yang lebih lama dari tujuh hari dibersihkan ketika job pengingat berjalan. Data langganan kedaluwarsa juga dibersihkan oleh job tersebut."),
+        p("Pengingat default nonaktif. Jika kamu mengaktifkannya dan memberikan izin browser, Jatahin menyimpan preferensi akun, alamat langganan push, kunci enkripsi perangkat, dan identitas perangkat melalui cookie. Informasi tersebut digunakan untuk mengirim pengingat pukul 12.00 WIB dan sesekali kabar dari Jatahin, seperti fitur baru atau gangguan layanan, melalui layanan push penyedia browser, seperti Google, Mozilla, Apple, atau Microsoft."),
+        p("Pesan tidak memuat saldo atau rincian pengeluaran. Mematikan pengingat menghapus langganan yang tersimpan untuk akunmu; logout atau melepas perangkat menghapus langganan perangkat tersebut. Pesan yang sudah dikirim ke layanan push mungkin masih muncul. Riwayat teknis pengingat yang lebih lama dari tujuh hari dibersihkan ketika job pengingat berjalan, sedangkan riwayat kabar yang lebih lama dari 30 hari dibersihkan saat kabar berikutnya dikirim. Data langganan kedaluwarsa juga dibersihkan oleh job tersebut."),
       ],
     },
     {

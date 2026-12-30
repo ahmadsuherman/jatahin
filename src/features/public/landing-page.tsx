@@ -1,6 +1,8 @@
 import type { IconName } from "@/components/ui/icon";
 import AppLink from "@/components/ui/app-link";
 import { Icon } from "@/components/ui/icon";
+import type { FestiveEvent } from "@/domain/events";
+import { EventBackdrop, EventGreeting } from "@/features/events/event-backdrop";
 import { AppPreview } from "./app-preview";
 import { JatahCalculator } from "./jatah-calculator";
 import { IconBadge, LinkTile, PhoneFrame, SectionHeading, StartCard, type Tone } from "./public-ui";
@@ -12,11 +14,14 @@ const features: readonly [icon: IconName, tone: Tone, title: string, text: strin
   ["palette", "accent", "Sesuai seleramu", "Atur warna, huruf, dan sudut."],
 ];
 
-export function LandingPage() {
+export function LandingPage({ event }: { event: FestiveEvent | null }) {
   return (
+    <>
+    <EventBackdrop event={event} belowNav />
     <div className="space-y-14">
       <section aria-labelledby="jatahin-title">
-        <p className="eyebrow">Jatah harian untuk setiap kebutuhan</p>
+        <EventGreeting event={event} />
+        <p className={`eyebrow ${event ? "event-instead" : ""}`}>Jatah harian untuk setiap kebutuhan</p>
         <h1 id="jatahin-title" className="mt-4 text-[min(2.25rem,10vw)] font-semibold leading-[1.08] tracking-[-.055em]">
           Jatahin.<br />
           Atur jatah hari ini,<br />
@@ -57,5 +62,6 @@ export function LandingPage() {
       </section>
       <StartCard />
     </div>
+    </>
   );
 }

@@ -108,3 +108,28 @@ test("di luar jadwal tidak mengirim; retensi dan pengecualian browser dibatasi",
   assert.equal(await db.pushDelivery.count({ where: { subscriptionId: active.id, reminderOn: parseDay("2026-09-20") } }), 0);
   await disableDailyReminder(owner.id);
 });
+
+test("ekspresi Kiki di pengingat mengikuti catatan terakhir pemilik perangkat", async () => {
+  const day = (offset: number) => new Date(now.getTime() + offset * 86_400_000);
+  const moods = new Map<string, string>();
+  const expected = new Map<string, string>();
+  const cycles: string[] = [];
+  for (const [idle, mood] of [[null, "ready"], [0, "happy"], [2, "waiting"], [5, "sad"]] as const) {
+    const user = await account(), subscription = payload();
+    await savePushSubscription(user.id, hash(), subscription);
+    expected.set(subscription.endpoint, mood);
+    if (idle === null) continue;
+    const cycle = await db.cycle.create({ data: {
+      userId: user.id, requestKey: randomUUID(), startsOn: parseDay("2026-09-20"), endsOn: parseDay("2026-10-20"), depositAmount: 1_000_000, paydaySnapshot: 20,
+      extraExpenses: { create: [-idle, -9].map((offset) => ({ requestKey: randomUUID(), spentOn: parseDay("2026-09-21"), name: "Kopi", amount: 1_000, createdAt: day(offset) })) },
+    } });
+    cycles.push(cycle.id);
+  }
+  await dispatchDailyReminders({ now, send: async (recipient, message) => {
+    moods.set(recipient.endpoint, message.mood ?? "");
+    return { status: "accepted" };
+  } });
+  for (const [endpoint, mood] of expected) assert.equal(moods.get(endpoint), mood);
+  await db.extraExpense.deleteMany({ where: { cycleId: { in: cycles } } });
+  await db.cycle.deleteMany({ where: { id: { in: cycles } } });
+});

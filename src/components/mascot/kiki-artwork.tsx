@@ -1,15 +1,17 @@
 import type { ReactNode, SVGProps } from "react";
+import type { KikiMood } from "@/domain/kiki-mood";
+import { KikiHead } from "./kiki-head";
 import { KikiSpoon } from "./kiki-spoon";
 import { kikiColors as c } from "@/lib/brand";
-
-export type KikiPose = "ready" | "eating" | "full";
 
 export function KikiArtwork({
   pose = "ready",
   spoon,
   ...props
-}: SVGProps<SVGSVGElement> & { pose?: KikiPose; spoon?: ReactNode }) {
+}: SVGProps<SVGSVGElement> & { pose?: KikiMood; spoon?: ReactNode }) {
   const full = pose === "full";
+  // Saat lesu, Kiki menaruh sendoknya.
+  const resting = pose === "sad" || pose === "sleepy" || pose === "worried";
   return (
     <svg
       width="240"
@@ -78,65 +80,7 @@ export function KikiArtwork({
         strokeWidth="2"
         strokeLinecap="round"
       />
-      <path
-        d="M51 67 59 21q3-7 9-2l30 28m72 20-8-46q-3-7-9-2l-30 28"
-        fill={c.orange}
-        stroke={c.ink}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="m61 51 4-21 18 23m75-2-4-21-18 23" fill={c.blush} />
-      <path
-        d="M47 83c0-32 24-43 63-43s65 11 65 43c0 29-22 49-65 49S47 112 47 83Z"
-        fill={c.orange}
-        stroke={c.ink}
-        strokeWidth="3"
-      />
-      <path
-        d="m99 43 3 14m9-16v14m12-12-3 14"
-        stroke={c.stripe}
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <ellipse cx="110" cy="106" rx="33" ry="22" fill={c.cream} />
-      <ellipse cx="70" cy="100" rx="10" ry="5" fill={c.blush} opacity=".7" />
-      <ellipse cx="150" cy="100" rx="10" ry="5" fill={c.blush} opacity=".7" />
-      {full ? (
-        <path
-          d="m78 84 13 4m-13 0 13-4m39 4 13-4m-13 0 13 4"
-          stroke={c.ink}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      ) : (
-        <path
-          d="M79 88q6-9 12 0m38 0q6-9 12 0"
-          stroke={c.ink}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      )}
-      <path d="m105 96 5 5 5-5Z" fill={c.ink} />
-      {pose === "eating" ? (
-        <ellipse cx="110" cy="110" rx="7" ry="8" fill={c.ink} />
-      ) : (
-        <path
-          d={
-            full
-              ? "M105 110q5-5 10 0"
-              : "M110 101v5m0 0q-5 7-10 0m10 0q5 7 10 0"
-          }
-          stroke={c.ink}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-      )}
-      <path
-        d="m47 96 23 3m-19 7 18-3m102-7-23 3m19 7-18-3"
-        stroke={c.ink}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      {KikiHead({ mood: pose })}
       <g stroke={c.ink} strokeWidth="2.5" strokeLinejoin="round">
         <path
           d="M162 148v-10q0-12 13-12t13 12v10"
@@ -185,7 +129,12 @@ export function KikiArtwork({
             stroke={c.ink}
             strokeWidth="3"
           />
-          {spoon ?? KikiSpoon()}
+          {resting ? (
+            <g stroke={c.ink} strokeWidth="3" strokeLinecap="round">
+              <path d="M56 130q-9 15 3 27" />
+              <ellipse cx="64" cy="161" rx="12" ry="9" fill={c.orange} />
+            </g>
+          ) : (spoon ?? KikiSpoon())}
         </g>
       )}
     </svg>

@@ -57,3 +57,8 @@ export const updateDepositSchema = z.object({
   previousAmount: amountSchema,
   amount: positiveAmount,
 });
+
+export const goalIdSchema = z.object({ goalId: idSchema }).strict();
+export const inviteTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/, "Tautan undangan tidak valid.");
+export const acceptInviteSchema = z.object({ token: inviteTokenSchema });
+export const removeMemberSchema = z.object({ goalId: idSchema, memberId: idSchema });

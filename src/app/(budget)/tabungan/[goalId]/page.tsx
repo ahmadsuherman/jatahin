@@ -5,14 +5,18 @@ import { savingsOverview } from "@/server/queries/savings";
 import { idSchema } from "@/lib/validation";
 import { displayDay, DAY_MS, parseDay } from "@/lib/calendar";
 import { Icon } from "@/components/ui/icon";
+import { KikiMoodIcon } from "@/components/mascot/kiki-head";
 import { AmountVisibility, AmountVisibilityToggle } from "@/features/budget/amount-visibility";
 import { BudgetAmount } from "@/features/budget/budget-amount";
 import { GoalRing } from "@/features/savings/goal-ring";
 import { statusLabel } from "@/features/savings/status";
 import { DepositForm } from "@/features/savings/deposit-form";
 import { SavingsChart } from "@/features/savings/savings-chart";
+import { Savers } from "@/features/savings/savers";
 import { ArchiveGoalButton, DeleteDepositButton, GoalEditForm } from "@/features/savings/goal-manage";
 import { savingsHistory } from "@/domain/savings";
+
+const inviteDate = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long" });
 
 export default async function GoalDetail({ params }: { params: Promise<{ goalId: string }> }) {
   const user = await requireUser();
@@ -26,10 +30,11 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
   const badge = statusLabel[evaluation.status];
   const tomorrow = new Date(parseDay(today).getTime() + DAY_MS).toISOString().slice(0, 10);
   const open = !goal.archived && evaluation.status !== "tercapai";
+  const shared = goal.people.length > 1;
   const facts = [
-    { label: "Jatah nabung hari ini", value: <BudgetAmount amount={evaluation.dueToday} /> },
+    { label: shared ? "Bagianmu hari ini" : "Jatah nabung hari ini", value: <BudgetAmount amount={evaluation.dueToday} /> },
     { label: "Sisa waktu", value: `${evaluation.daysLeft} hari` },
-    { label: "Rencana awal", value: <><BudgetAmount amount={evaluation.plannedPerDay} />/hari</> },
+    { label: shared ? "Rencana per orang" : "Rencana awal", value: <><BudgetAmount amount={evaluation.plannedPerDay} />/hari</> },
   ];
   return (
     <AmountVisibility>
@@ -70,6 +75,15 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
               ))}
             </dl>
           </div>
+          {evaluation.status === "tercapai" && !goal.archived && (
+            <div className="kiki-card !gap-3 !p-4">
+              <KikiMoodIcon mood="proud" size={56} className="shrink-0" />
+              <div className="min-w-0 text-sm">
+                <p className="font-semibold">Target tercapai!</p>
+                <p className="mt-0.5 leading-6 text-muted">{shared ? "Kalian berhasil mengumpulkannya bersama." : "Kamu berhasil mengumpulkannya."} Kiki bangga.</p>
+              </div>
+            </div>
+          )}
           {evaluation.status === "tertinggal" && (
             <p className="rounded-2xl bg-amber/10 px-4 py-3 text-xs leading-5 text-amber">
               Sedikit tertinggal dari rencana. Jatah nabung hari ini sudah disesuaikan agar target tetap tercapai tepat waktu.
@@ -77,7 +91,7 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
           )}
           {evaluation.status === "terlewat" && (
             <p className="rounded-2xl bg-danger/10 px-4 py-3 text-xs leading-5 text-danger">
-              Tanggal target sudah lewat. Ubah tanggal target di bawah untuk menyusun ulang jatah nabungmu.
+              Tanggal target sudah lewat. {goal.owner ? "Ubah tanggal target di bawah untuk menyusun ulang jatah nabungmu." : "Minta pemilik tabungan mengubah tanggal targetnya."}
             </p>
           )}
         </section>
@@ -86,6 +100,17 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
             <h2 id="deposit-title" className="section-title">Catat setoran</h2>
             <DepositForm goalId={goal.id} suggested={open ? evaluation.dueToday : 0} today={today} startsOn={input.startsOn} />
           </section>
+        )}
+        {(!goal.archived || shared) && (
+          <Savers
+            goalId={goal.id}
+            goalName={goal.name}
+            owner={goal.owner}
+            archived={goal.archived}
+            people={goal.people}
+            leftover={evaluation.saved - goal.people.reduce((total, person) => total + person.contributed, 0)}
+            inviteUntil={goal.inviteUntil ? inviteDate.format(goal.inviteUntil) : null}
+          />
         )}
         <SavingsChart points={savingsHistory(input, today)} target={input.targetAmount} />
         <section aria-labelledby="deposit-history">
@@ -100,10 +125,10 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
                       <p className={`font-semibold tabular-nums ${deposit.amount < 0 ? "text-danger" : "text-accent"}`}>
                         {deposit.amount < 0 ? "−" : "+"}<BudgetAmount amount={Math.abs(deposit.amount)} />
                       </p>
-                      <p className="mt-0.5 text-xs text-muted">{kind} · {displayDay(deposit.savedOn)}</p>
+                      <p className="mt-0.5 text-xs text-muted">{input.share && `${deposit.mine ? "Kamu" : deposit.author} · `}{kind} · {displayDay(deposit.savedOn)}</p>
                       {deposit.note && <p className="mt-0.5 break-words text-xs text-muted">{deposit.note}</p>}
                     </div>
-                    <DeleteDepositButton id={deposit.id} label={`${deposit.amount < 0 ? "penarikan" : "setoran"} ${displayDay(deposit.savedOn)}`} />
+                    {deposit.mine && <DeleteDepositButton id={deposit.id} label={`${deposit.amount < 0 ? "penarikan" : "setoran"} ${displayDay(deposit.savedOn)}`} />}
                   </li>
                 );
               })}
@@ -114,7 +139,7 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
             </p>
           )}
         </section>
-        {!goal.archived && (
+        {goal.owner && !goal.archived && (
           <details className="group">
             <summary className="secondary w-full cursor-pointer list-none">
               <Icon name="edit" className="h-4 w-4 text-accent" />
@@ -129,7 +154,7 @@ export default async function GoalDetail({ params }: { params: Promise<{ goalId:
             </div>
           </details>
         )}
-        <ArchiveGoalButton id={goal.id} version={goal.version} archived={goal.archived} />
+        {goal.owner && <ArchiveGoalButton id={goal.id} version={goal.version} archived={goal.archived} />}
       </div>
     </AmountVisibility>
   );

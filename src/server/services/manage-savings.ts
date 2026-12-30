@@ -10,8 +10,9 @@ import {
 } from "../../features/savings/schema";
 import { InputError } from "../../lib/action-result";
 import { dayKey, parseDay, todayKey } from "../../lib/calendar";
-import { MAX_ACTIVE_GOALS, targetDateFromDuration } from "../../domain/savings";
+import { targetDateFromDuration } from "../../domain/savings";
 import { userTransaction } from "../transaction";
+import { availableFor, checkActiveLimit, openGoal } from "./saving-access";
 
 const MAX_TARGET_YEARS = 10;
 
@@ -50,9 +51,7 @@ export async function createGoal(userId: string, data: z.infer<typeof createGoal
       where: { userId_requestKey: { userId, requestKey: data.requestKey } },
     });
     if (existing) return existing.id;
-    const active = await tx.savingGoal.count({ where: { userId, archivedAt: null, achievedAt: null } });
-    if (active >= MAX_ACTIVE_GOALS)
-      throw new InputError(`Maksimal ${MAX_ACTIVE_GOALS} target aktif. Selesaikan atau arsipkan salah satu dulu.`);
+    await checkActiveLimit(tx, userId, "Selesaikan atau arsipkan salah satu dulu.");
     const goal = await tx.savingGoal.create({
       data: {
         userId,
@@ -91,14 +90,10 @@ export async function updateGoal(userId: string, data: z.infer<typeof updateGoal
 
 export async function archiveGoal(userId: string, data: z.infer<typeof goalVersionSchema>, archived: boolean) {
   return userTransaction(userId, async (tx) => {
-    if (!archived) {
-      const active = await tx.savingGoal.count({ where: { userId, archivedAt: null, achievedAt: null } });
-      if (active >= MAX_ACTIVE_GOALS)
-        throw new InputError(`Maksimal ${MAX_ACTIVE_GOALS} target aktif. Arsipkan salah satu dulu.`);
-    }
+    if (!archived) await checkActiveLimit(tx, userId, "Arsipkan salah satu dulu.");
     const result = await tx.savingGoal.updateMany({
       where: { id: data.id, userId, version: data.version },
-      data: { archivedAt: archived ? new Date() : null, version: { increment: 1 } },
+      data: { archivedAt: archived ? new Date() : null, inviteHash: null, inviteExpiresAt: null, version: { increment: 1 } },
     });
     if (result.count !== 1) throw new InputError("Data berubah atau tidak ditemukan. Muat ulang halaman.");
   });
@@ -108,7 +103,7 @@ export async function addDeposit(userId: string, data: z.infer<typeof depositSch
   const today = todayKey();
   if (data.savedOn > today) throw new InputError("Tanggal setoran tidak boleh melewati hari ini.");
   return userTransaction(userId, async (tx) => {
-    const goal = await tx.savingGoal.findFirst({ where: { id: data.goalId, userId } });
+    const goal = await openGoal(tx, userId, data.goalId);
     if (!goal) throw new InputError("Target tabungan tidak ditemukan.");
     if (goal.archivedAt) throw new InputError("Target ini sudah diarsipkan.");
     if (data.savedOn < dayKey(goal.startsOn))
@@ -117,14 +112,14 @@ export async function addDeposit(userId: string, data: z.infer<typeof depositSch
       where: { goalId_requestKey: { goalId: goal.id, requestKey: data.requestKey } },
     });
     if (duplicate) return syncAchieved(tx, goal.id);
-    if (data.kind === "tarik") {
-      const { _sum } = await tx.savingDeposit.aggregate({ where: { goalId: goal.id }, _sum: { amount: true } });
-      if (data.amount > goal.initialAmount + (_sum.amount ?? 0))
-        throw new InputError("Penarikan melebihi dana yang terkumpul.");
-    }
+    if (data.kind === "tarik" && data.amount > availableFor(goal, userId))
+      throw new InputError(goal.members.length
+        ? "Penarikan melebihi bagianmu di tabungan bersama ini."
+        : "Penarikan melebihi dana yang terkumpul.");
     await tx.savingDeposit.create({
       data: {
         goalId: goal.id,
+        userId,
         requestKey: data.requestKey,
         savedOn: parseDay(data.savedOn),
         amount: data.kind === "tarik" ? -data.amount : data.amount,
@@ -135,42 +130,40 @@ export async function addDeposit(userId: string, data: z.infer<typeof depositSch
   });
 }
 
+// Setoran hanya bisa diubah oleh yang mencatatnya, termasuk di tabungan bersama.
+async function openOwnDeposit(tx: Prisma.TransactionClient, userId: string, id: string) {
+  const found = await tx.savingDeposit.findUnique({ where: { id }, select: { goalId: true } });
+  const goal = found && (await openGoal(tx, userId, found.goalId));
+  const deposit = goal?.deposits.find((item) => item.id === id && item.userId === userId);
+  return goal && deposit ? { goal, deposit } : null;
+}
+
 export async function deleteDeposit(userId: string, data: z.infer<typeof deleteDepositSchema>) {
   return userTransaction(userId, async (tx) => {
-    const deposit = await tx.savingDeposit.findFirst({
-      where: { id: data.id, goal: { userId } },
-      select: { goalId: true, amount: true, goal: { select: { initialAmount: true } } },
-    });
-    if (!deposit) throw new InputError("Setoran tidak ditemukan. Muat ulang halaman.");
-    if (deposit.amount > 0) {
-      const { _sum } = await tx.savingDeposit.aggregate({ where: { goalId: deposit.goalId }, _sum: { amount: true } });
-      if (deposit.goal.initialAmount + (_sum.amount ?? 0) - deposit.amount < 0)
-        throw new InputError("Hapus penarikan terkait terlebih dahulu.");
-    }
+    const own = await openOwnDeposit(tx, userId, data.id);
+    if (!own) throw new InputError("Setoran tidak ditemukan. Muat ulang halaman.");
+    if (own.deposit.amount > 0 && availableFor(own.goal, userId) - own.deposit.amount < 0)
+      throw new InputError("Hapus penarikan terkait terlebih dahulu.");
     await tx.savingDeposit.delete({ where: { id: data.id } });
-    return syncAchieved(tx, deposit.goalId);
+    return syncAchieved(tx, own.goal.id);
   });
 }
 
 // Ubah nominal aktual setoran (bukan penarikan), seperti nominal aktual target rutin.
 export async function updateDeposit(userId: string, data: z.infer<typeof updateDepositSchema>) {
   return userTransaction(userId, async (tx) => {
-    const deposit = await tx.savingDeposit.findFirst({
-      where: { id: data.id, goal: { userId } },
-      select: { goalId: true, amount: true, goal: { select: { initialAmount: true, archivedAt: true } } },
-    });
-    if (!deposit || deposit.amount !== data.previousAmount)
+    const own = await openOwnDeposit(tx, userId, data.id);
+    if (!own || own.deposit.amount !== data.previousAmount)
       throw new InputError("Data berubah atau tidak ditemukan. Muat ulang halaman.");
-    if (deposit.amount <= 0) throw new InputError("Hanya setoran yang bisa diubah nominalnya.");
-    if (deposit.goal.archivedAt) throw new InputError("Target ini sudah diarsipkan.");
-    const { _sum } = await tx.savingDeposit.aggregate({ where: { goalId: deposit.goalId }, _sum: { amount: true } });
-    if (deposit.goal.initialAmount + (_sum.amount ?? 0) - deposit.amount + data.amount < 0)
+    if (own.deposit.amount <= 0) throw new InputError("Hanya setoran yang bisa diubah nominalnya.");
+    if (own.goal.archivedAt) throw new InputError("Target ini sudah diarsipkan.");
+    if (availableFor(own.goal, userId) - own.deposit.amount + data.amount < 0)
       throw new InputError("Nominal ini membuat tabungan lebih kecil dari penarikan yang sudah dicatat.");
     const result = await tx.savingDeposit.updateMany({
       where: { id: data.id, amount: data.previousAmount },
       data: { amount: data.amount },
     });
     if (result.count !== 1) throw new InputError("Data berubah di tab lain. Muat ulang halaman lalu coba lagi.");
-    return syncAchieved(tx, deposit.goalId);
+    return syncAchieved(tx, own.goal.id);
   });
 }

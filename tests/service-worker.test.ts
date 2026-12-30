@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { kikiMoods } from "../src/domain/kiki-mood";
 
 test("service worker menampilkan pengingat, membatasi payload dan membuka Hari Ini di origin sendiri", async () => {
-  type Event = { data?: { json(): unknown }; notification?: { close(): void }; waitUntil(promise: Promise<unknown>): void };
+  type Event = { data?: { json(): unknown }; notification?: { close(): void; data?: { url: string } }; waitUntil(promise: Promise<unknown>): void };
   const listeners = new Map<string, (event: Event) => void>();
-  const shown: { title: string; options: { body: string; data: { url: string }; renotify: boolean } }[] = [];
+  const shown: { title: string; options: { body: string; icon: string; data: { url: string }; renotify: boolean } }[] = [];
   const urls: string[] = [];
   let focused = false, closed = false;
   const self = {
@@ -36,6 +37,19 @@ test("service worker menampilkan pengingat, membatasi payload dan membuka Hari I
   listeners.get("notificationclick")!({ notification: { close: () => { closed = true; } }, waitUntil: (promise) => waits.push(promise) });
   await Promise.all(waits);
   assert.deepEqual(urls, ["https://jatahin.example/hari-ini"]);
+  listeners.get("push")!({ data: { json: () => ({ title: "Kabar", body: "Fitur baru", url: "/tabungan", tag: "kabar" }) }, waitUntil: (promise) => waits.push(promise) });
+  assert.equal(shown[1].options.data.url, "/tabungan");
+  assert.equal(shown[1].options.icon, "/icons/jatahin-192.png");
+  for (const [mood, icon] of [...kikiMoods.map(({ id }) => [id, `/icons/kiki/${id}.png`]), ["../rahasia", "/icons/jatahin-192.png"]]) {
+    listeners.get("push")!({ data: { json: () => ({ title: "Kiki", body: "Halo", mood }) }, waitUntil: (promise) => waits.push(promise) });
+    assert.equal(shown.at(-1)!.options.icon, icon);
+    assert.equal(existsSync(`public${icon}`), true, icon);
+  }
+  for (const [url, opened] of [["/tabungan", "/tabungan"], ["//evil.invalid", "/hari-ini"]]) {
+    listeners.get("notificationclick")!({ notification: { close: () => undefined, data: { url } }, waitUntil: (promise) => waits.push(promise) });
+    await Promise.all(waits);
+    assert.equal(urls.at(-1), `https://jatahin.example${opened}`);
+  }
   assert.equal(focused, true);
   assert.equal(closed, true);
 });

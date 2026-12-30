@@ -23,6 +23,3 @@ export const announcementSchema = z
   })
   .strict()
   .refine((data) => data.endsAt > data.startsAt, { message: "Waktu berakhir harus setelah waktu mulai.", path: ["endsAt"] });
-
-export const announcementIdSchema = z.object({ id: idSchema }).strict();
-export const announcementToggleSchema = z.object({ id: idSchema, published: z.enum(["true", "false"]) }).strict();

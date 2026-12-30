@@ -39,6 +39,9 @@ export default async function Savings() {
               <p className="mt-1 break-words text-[min(2rem,10vw)] font-semibold leading-tight tracking-[-.055em] tabular-nums min-[360px]:text-[min(2.5rem,10.7vw)]">
                 <BudgetAmount amount={overview.totalSaved} />
               </p>
+              {overview.goals.some((goal) => goal.people.length > 1) && (
+                <p className="mt-1 text-xs leading-5 text-hero-muted">Di tabungan bersama, hanya setoranmu yang dihitung di sini.</p>
+              )}
               {overview.perDayTotal > 0 && (
                 <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-hero-ink/15 pt-4">
                   <p className="text-sm text-hero-muted">Jatah nabung hari ini</p>

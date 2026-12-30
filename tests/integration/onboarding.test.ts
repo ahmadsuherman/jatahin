@@ -41,7 +41,7 @@ test("hari aktif di luar seluruh periode ditolak tanpa target sebagian", async (
   const fourthDay = offset(4);
   const mask = 1 << ((fourthDay.getUTCDay() + 6) % 7);
   const template = await db.planTemplate.create({ data: { userId: owner, name: "Belum jadwalnya", plannedAmount: 10000, activeDaysMask: mask } });
-  await assert.rejects(applyCycleRoutines(owner, cycleId), /Hari yang dipilih/);
+  await assert.rejects(applyCycleRoutines(owner, cycleId), /Hari atau tanggal yang dipilih/);
   assert.equal(await db.dailyTarget.count({ where: { cycleId } }), 0);
   await db.planTemplate.update({ where: { id: template.id }, data: { archivedAt: new Date() } });
 });

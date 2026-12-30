@@ -3,14 +3,15 @@
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { KikiSpoon } from "./kiki-spoon";
-import { KikiArtwork, type KikiPose } from "./kiki-artwork";
+import type { KikiMood } from "@/domain/kiki-mood";
+import { KikiArtwork } from "./kiki-artwork";
 
 export function KikiMotionArtwork({
   pose,
   biteId,
   className,
 }: {
-  pose: KikiPose;
+  pose: KikiMood;
   biteId?: number;
   className?: string;
 }) {

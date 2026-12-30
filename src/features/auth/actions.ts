@@ -5,16 +5,17 @@ import { redirect } from "next/navigation";
 import { auth, signIn, signOut } from "@/auth";
 import { authIsConfigured } from "@/lib/env";
 import { validated } from "@/lib/validation";
+import { inviteTokenSchema } from "@/features/savings/schema";
 import { pushDeviceHash, forgetPushDevice } from "@/server/notifications/device";
 import { detachPushDevice } from "@/server/notifications/subscriptions";
 export async function googleSignIn(form: FormData) {
-  validated(
-    z.object({ intent: z.literal("google") }),
+  const { invite } = validated(
+    z.object({ intent: z.literal("google"), invite: inviteTokenSchema.optional() }),
     Object.fromEntries(form),
   );
   if (!authIsConfigured()) redirect("/masuk?error=unavailable");
   try {
-    await signIn("google", { redirectTo: "/beranda" });
+    await signIn("google", { redirectTo: invite ? `/undangan/${invite}` : "/beranda" });
   } catch (error) {
     if (error instanceof AuthError) redirect("/masuk?error=signin");
     throw error;

@@ -5,13 +5,14 @@ import { createPortal } from "react-dom";
 import { BudgetAmount } from "@/features/budget/budget-amount";
 import { KikiMotionArtwork } from "./kiki-motion-artwork";
 import { useKiki } from "./kiki-provider";
+import type { KikiMood } from "@/domain/kiki-mood";
 
 interface KikiMascotProps {
   date?: string;
   budget?: { planned: number; spent: number; overTarget: boolean };
   welcome?: boolean;
-  /** Pesan saat Kiki tidak sedang makan atau kekenyangan. */
-  message?: { title: string; description: string };
+  /** Pesan dan suasana saat Kiki tidak sedang makan. Tanpa `mood`, Kiki kekenyangan jika target terlewati. */
+  message?: { title: string; description: string; mood?: KikiMood };
   /** Kartu mendatar dengan Kiki di samping teks. */
   row?: boolean;
   children?: ReactNode;
@@ -20,6 +21,12 @@ interface KikiMascotProps {
 export function KikiMascot({ date, budget, welcome = false, message, row = false, children }: KikiMascotProps) {
   const { bite } = useKiki();
   const scene = useRef<HTMLElement>(null);
+  const [petted, setPetted] = useState(0);
+  useEffect(() => {
+    if (!petted) return;
+    const timer = setTimeout(() => setPetted(0), 1800);
+    return () => clearTimeout(timer);
+  }, [petted]);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -31,10 +38,14 @@ export function KikiMascot({ date, budget, welcome = false, message, row = false
     return () => observer.disconnect();
   }, []);
   const eating = Boolean(date && bite?.date === date);
-  const pose = eating ? "eating" : budget?.overTarget ? "full" : "ready";
+  const mood = message?.mood;
+  const pose = eating ? "eating" : (mood ? mood === "full" : budget?.overTarget) ? "full" : "ready";
+  const love = !eating && petted > 0;
   const title = eating
     ? "Nyam! Satu catatan selesai."
-    : pose === "full"
+    : love
+      ? "Purr… Kiki suka dielus."
+      : pose === "full"
       ? "Wah, Kiki kekenyangan."
       : welcome
         ? "Kenalan dengan Kiki."
@@ -50,18 +61,16 @@ export function KikiMascot({ date, budget, welcome = false, message, row = false
       >
         <div className={row ? "relative w-28 shrink-0" : "relative mx-auto w-44"}>
           <div className="absolute inset-x-3 bottom-4 top-8 rounded-full bg-mascot/10" />
-          <KikiMotionArtwork
-            pose={pose}
-            biteId={bite?.id}
-            className="relative h-auto w-full"
-          />
+          <button type="button" onClick={() => setPetted((count) => count + 1)} aria-label="Elus Kiki" className="kiki-pet relative block w-full">
+            <KikiMotionArtwork pose={love ? "love" : eating ? "eating" : (mood ?? pose)} biteId={bite?.id} className="h-auto w-full" />
+          </button>
         </div>
         <div className={row ? "min-w-0 flex-1" : "text-center"}>
           <p className={row ? "text-lg font-semibold leading-6 tracking-tight" : "text-sm font-semibold"} role="status" aria-live="polite">
             {title}
           </p>
           <p className={`mt-1.5 text-xs leading-5 text-muted ${row ? "" : "mx-auto max-w-64"}`}>
-            {pose === "full"
+            {pose === "full" && !mood
               ? "Pengeluaran harian melewati target. Yuk, atur lagi jatah berikutnya."
               : welcome
                 ? "Si oren pembawa rantang. Satu centang, satu suap."

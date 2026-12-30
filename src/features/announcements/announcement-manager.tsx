@@ -4,6 +4,7 @@ import { ActionForm, useActionForm } from "@/components/ui/action-form";
 import { Feedback, Field, SubmitButton } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { MAX_ANNOUNCEMENT_LENGTH, type AnnouncementStatus } from "@/domain/announcements";
+import { ManagedItem } from "@/features/admin/managed-item";
 import { AnnouncementBar } from "./announcement-bar";
 import { deleteAnnouncementAction, publishAnnouncementAction, saveAnnouncementAction } from "./actions";
 import { announcementSchema } from "./schema";
@@ -22,12 +23,6 @@ export interface ManagedAnnouncement {
 
 const validate = (data: FormData) => announcementSchema.safeParse(Object.fromEntries(data)).success;
 const tones = [["info", "Info biasa", "megaphone"], ["penting", "Penting", "alert"]] as const;
-const statuses: Record<AnnouncementStatus, [label: string, className: string]> = {
-  tayang: ["Tayang", "bg-accent/15 text-accent"],
-  terjadwal: ["Terjadwal", "bg-amber/15 text-amber"],
-  dijeda: ["Dijeda", "bg-line/10 text-muted"],
-  selesai: ["Selesai", "bg-line/10 text-muted"],
-};
 
 function Fields({ item, startsAt, endsAt, onCancel }: {
   item?: ManagedAnnouncement; startsAt: string; endsAt: string; onCancel?: () => void;
@@ -75,70 +70,18 @@ function Fields({ item, startsAt, endsAt, onCancel }: {
   );
 }
 
-function PublishSwitch({ item }: { item: ManagedAnnouncement }) {
-  const { pending } = useActionForm();
-  return (
-    <>
-      <input type="hidden" name="id" value={item.id} />
-      <input type="hidden" name="published" value={String(!item.published)} />
-      <button type="submit" role="switch" disabled={pending} aria-checked={item.published} aria-label="Tayangkan pengumuman" className="switch-key">
-        <span aria-hidden="true">{item.published && <Icon name="check" strokeWidth={3} className="h-4 w-4 text-accent" />}</span>
-      </button>
-      <Feedback plain />
-    </>
-  );
-}
-
-function DeleteButton() {
-  const { pending } = useActionForm();
-  return (
-    <button type="submit" disabled={pending} className="secondary danger-key !min-h-11 !rounded-xl text-xs">
-      {pending ? "Menghapus…" : "Ya, hapus"}
-    </button>
-  );
-}
-
 function Card({ item }: { item: ManagedAnnouncement }) {
-  const [mode, setMode] = useState<"lihat" | "ubah" | "hapus">("lihat");
-  const [label, tone] = statuses[item.status];
-  if (mode === "ubah")
-    return (
-      <li className="glass p-5">
-        <ActionForm serverAction={saveAnnouncementAction} validate={validate} onSuccess={() => setMode("lihat")}>
-          <Fields item={item} startsAt={item.startsAt} endsAt={item.endsAt} onCancel={() => setMode("lihat")} />
-        </ActionForm>
-      </li>
-    );
   return (
-    <li className="glass space-y-4 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap gap-2 text-[0.6875rem] font-semibold">
-          <span className={`rounded-lg px-2 py-1 ${tone}`}>{label}</span>
-          {item.urgent && <span className="rounded-lg bg-amber/15 px-2 py-1 text-amber">Penting</span>}
-        </div>
-        {item.status !== "selesai" && (
-          <ActionForm serverAction={publishAnnouncementAction} className="text-right text-xs"><PublishSwitch item={item} /></ActionForm>
-        )}
-      </div>
+    <ManagedItem id={item.id} noun="pengumuman" status={item.status} published={item.published} badge={item.urgent ? "Penting" : undefined}
+      publishAction={publishAnnouncementAction} deleteAction={deleteAnnouncementAction}
+      editor={(close) => (
+        <ActionForm serverAction={saveAnnouncementAction} validate={validate} onSuccess={close}>
+          <Fields item={item} startsAt={item.startsAt} endsAt={item.endsAt} onCancel={close} />
+        </ActionForm>
+      )}>
       <p className="break-words text-sm leading-6">{item.text}</p>
       <p className="text-xs leading-5 text-muted">{item.period}</p>
-      {mode === "hapus" ? (
-        <ActionForm serverAction={deleteAnnouncementAction} className="space-y-3 rounded-2xl bg-danger/10 p-3">
-          <input type="hidden" name="id" value={item.id} />
-          <p role="alert" className="text-xs leading-5">Hapus pengumuman ini? Tindakan ini tidak bisa dibatalkan.</p>
-          <div className="grid grid-cols-2 gap-2">
-            <DeleteButton />
-            <button type="button" onClick={() => setMode("lihat")} className="secondary !min-h-11 !rounded-xl text-xs">Batal</button>
-          </div>
-          <Feedback />
-        </ActionForm>
-      ) : (
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setMode("ubah")} className="secondary !min-h-11 !rounded-xl text-xs">Ubah</button>
-          <button type="button" onClick={() => setMode("hapus")} className="secondary !min-h-11 !rounded-xl text-xs text-danger">Hapus</button>
-        </div>
-      )}
-    </li>
+    </ManagedItem>
   );
 }
 

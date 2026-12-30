@@ -178,7 +178,7 @@ export default async function History({
           icon="history"
         />
       )}
-      {savings.goals.length > 0 && (
+      {(savings.goals.length > 0 || recentSavings.length > 0) && (
         <AmountVisibility>
           <section aria-labelledby="history-savings-title">
             <div className="flex items-start justify-between gap-3">
@@ -199,7 +199,7 @@ export default async function History({
               <ul className="glass mt-3 px-3 py-1 text-sm">
                 {recentSavings.map((entry) => (
                   <li key={entry.id} className="border-b border-line/10 py-1 last:border-0">
-                    <Link href={`/tabungan/${entry.goalId}`} className="row-press flex min-h-14 items-center justify-between gap-3 px-1">
+                    <Link href={entry.href} className="row-press flex min-h-14 items-center justify-between gap-3 px-1">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{entry.amount < 0 ? "Tarik" : "Setor"} · {entry.goalName}</span>
                         <span className="mt-0.5 block text-xs text-muted">{displayDay(entry.savedOn)}</span>

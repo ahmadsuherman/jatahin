@@ -91,7 +91,7 @@ export default async function Detail({
                   <Icon name="down" className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open/day:rotate-180" />
                 </summary>
                 <div className="px-2">
-                  <DailyChecklist targets={targets} today={today} date={date} mascot={false} />
+                  <DailyChecklist targets={targets} today={today} />
                 </div>
               </details>
               );
@@ -133,7 +133,7 @@ export default async function Detail({
           <ul className="glass px-3 py-1">
             {periodSavings.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-3 border-b border-line/10 py-1 pr-1 last:border-0">
-                <Link href={`/tabungan/${entry.goalId}`} className="row-press block min-w-0 flex-1 px-1 py-2">
+                <Link href={entry.href} className="row-press block min-w-0 flex-1 px-1 py-2">
                   <span className="block truncate text-sm font-medium">{entry.amount < 0 ? "Tarik" : "Setor"} · {entry.goalName}</span>
                   <span className="mt-0.5 block text-xs text-muted">{displayDay(entry.savedOn)}{entry.note ? ` · ${entry.note}` : ""}</span>
                 </Link>

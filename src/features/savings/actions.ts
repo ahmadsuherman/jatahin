@@ -12,11 +12,15 @@ import {
   updateDeposit,
   updateGoal,
 } from "@/server/services/manage-savings";
+import { acceptInvite, cancelInvite, createInvite, removeMember } from "@/server/services/share-savings";
 import {
+  acceptInviteSchema,
   createGoalSchema,
   deleteDepositSchema,
   depositSchema,
+  goalIdSchema,
   goalVersionSchema,
+  removeMemberSchema,
   updateDepositSchema,
   updateGoalSchema,
 } from "./schema";
@@ -102,6 +106,57 @@ export async function updateDepositAction(_previous: ActionResult, form: FormDat
     const { achieved } = await updateDeposit(user.id, data);
     refreshSavings();
     return { status: "success", message: achieved ? "Nominal tersimpan. Target tercapai!" : "Nominal setoran tersimpan." };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+/** Tautan lengkap hanya diketahui saat dibuat; server menyimpan hash-nya. */
+export async function createInviteAction(input: unknown): Promise<ActionResult & { token?: string }> {
+  try {
+    const { goalId } = validated(goalIdSchema, input);
+    const user = await actionUser();
+    const token = await createInvite(user.id, goalId);
+    refreshSavings();
+    return { status: "success", message: "Tautan undangan siap dikirim.", token };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function cancelInviteAction(input: unknown): Promise<ActionResult> {
+  try {
+    const { goalId } = validated(goalIdSchema, input);
+    const user = await actionUser();
+    await cancelInvite(user.id, goalId);
+    refreshSavings();
+    return { status: "success", message: "Undangan dibatalkan." };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function acceptInviteAction(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  try {
+    const { token } = validated(acceptInviteSchema, Object.fromEntries(form));
+    const user = await actionUser();
+    const id = await acceptInvite(user.id, token);
+    refreshSavings();
+    return { status: "success", message: "Kamu sudah bergabung.", redirectTo: `/tabungan/${id}` };
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function removeMemberAction(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  try {
+    const { goalId, memberId } = validated(removeMemberSchema, Object.fromEntries(form));
+    const user = await actionUser();
+    await removeMember(user.id, goalId, memberId);
+    refreshSavings();
+    return user.id === memberId
+      ? { status: "success", message: "Kamu sudah keluar dari tabungan ini.", redirectTo: "/tabungan" }
+      : { status: "success", message: "Anggota dikeluarkan." };
   } catch (error) {
     return actionError(error);
   }

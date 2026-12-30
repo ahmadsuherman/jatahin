@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import AppLink from "@/components/ui/app-link";
 import { Icon, type IconName } from "@/components/ui/icon";
+import type { KikiMood } from "@/domain/kiki-mood";
 import { KikiMotionArtwork } from "@/components/mascot/kiki-motion-artwork";
 
 /** Pembuka halaman publik: kartu hijau dengan Kiki di sudutnya. */
-export function PageIntro({ eyebrow, title, children, note }: { eyebrow: string; title: string; children?: ReactNode; note?: string }) {
+export function PageIntro({ eyebrow, title, children, note, mood = "ready" }: { eyebrow: string; title: string; children?: ReactNode; note?: string; mood?: KikiMood }) {
   return (
     <header className="hero-card relative isolate overflow-hidden !p-6">
       <span aria-hidden="true" className="hero-rings" />
@@ -13,7 +14,7 @@ export function PageIntro({ eyebrow, title, children, note }: { eyebrow: string;
       <h1 className="page-title mt-3">{title}</h1>
       {/* Kiki mengambang di kanan agar teks panjang tetap memakai lebar penuh di bawahnya. */}
       <div className="mt-4 flow-root text-sm leading-6 text-hero-muted">
-        <KikiMotionArtwork pose="ready" className="float-right -mr-2 ml-2 h-24 w-24" />
+        <KikiMotionArtwork pose={mood} className="float-right -mr-2 ml-2 h-24 w-24" />
         <div className="space-y-3">
           {children}
           {note && <p className="text-xs">{note}</p>}

@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js && node --experimental-strip-types --test tests/release-build.test.mjs",
-    "test:integration": "tsc -p tests/integration/tsconfig.json && node --test .integration-build/tests/integration/*.test.js",
+    "test:integration": "tsc -p tests/integration/tsconfig.json && node --test --test-concurrency=1 .integration-build/tests/integration/*.test.js",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",

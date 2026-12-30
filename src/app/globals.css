@@ -765,6 +765,8 @@ body {
 .event-scene[data-paused] * {
   animation-play-state: paused;
 }
+/* Saat hiasan tampil, ucapannya menggantikan teks kecil di atas judul halaman utama. */
+:root:not([data-plain]) .event-instead,
 [data-plain] :is(.event-scene, .event-greeting) {
   display: none;
 }
@@ -784,6 +786,24 @@ body {
 @keyframes event-fall {
   from { translate: 0 -220px; }
   to { translate: 12px 320px; }
+}
+/* Kiki: elusan terasa tertekan, dan hiasan di sekitar kepalanya bergerak pelan. */
+.kiki-pet {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kiki-pet:active {
+  transform: translateY(3px) scale(0.94);
+}
+.kiki-float { animation: kiki-float 2.6s ease-in-out infinite; }
+.kiki-tear { animation: kiki-tear 2.8s ease-in infinite; }
+.kiki-twinkle { animation: event-twinkle 1.8s ease-in-out infinite; }
+@keyframes kiki-float {
+  50% { transform: translateY(-5px); }
+}
+@keyframes kiki-tear {
+  0%, 35% { transform: none; opacity: 1; }
+  85%, 95% { transform: translateY(16px); opacity: 0; }
+  100% { transform: none; opacity: 0; }
 }
 /* Teks berjalan: dua salinan yang sama digeser tepat satu salinan, jadi sambungannya tidak terlihat. */
 .marquee {
@@ -811,11 +831,11 @@ button:is(:hover, :focus-visible, [data-pressed]) .marquee-track {
   to { transform: translateX(-50%); }
 }
 /* Gerak berulang dihentikan, bukan dipercepat, saat animasi dikurangi. */
-[data-calm] :is(.event-scene *, .marquee-track) {
+[data-calm] :is(.event-canvas *, .marquee-track, .kiki-float, .kiki-tear, .kiki-twinkle) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.event-scene *, .marquee-track) {
+  :is(.event-canvas *, .marquee-track, .kiki-float, .kiki-tear, .kiki-twinkle) {
     animation: none !important;
   }
 }

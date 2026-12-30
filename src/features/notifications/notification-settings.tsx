@@ -1,12 +1,16 @@
 "use client";
 
-import { KikiMark } from "@/components/brand/kiki-mark";
+import { KikiMoodIcon } from "@/components/mascot/kiki-head";
 import { Icon } from "@/components/ui/icon";
 import { reminderMessage } from "@/domain/daily-reminder";
 import { usePushSubscription } from "./use-push-subscription";
 
 // Pratinjau memakai teks yang benar-benar dikirim, agar tidak berbeda.
-const reminderText = reminderMessage("contoh");
+const examples = [
+  ["Rajin mencatat", reminderMessage("contoh", 0)],
+  ["Sehari terlewat", reminderMessage("contoh", 2)],
+  ["Lama tidak mencatat", reminderMessage("contoh", 3)],
+] as const;
 
 export function NotificationSettings({ enabled, endpointHash, publicKey }: {
   enabled: boolean; endpointHash: string | null; publicKey: string | null;
@@ -58,15 +62,22 @@ export function NotificationSettings({ enabled, endpointHash, publicKey }: {
       </div>
       <div>
         <h2 className="section-title mb-3">Contoh pengingatnya</h2>
-        <div className="kiki-card !gap-3 !p-4">
-          <KikiMark className="h-11 w-11 shrink-0" />
-          <div className="min-w-0 text-sm">
-            <p className="font-semibold">{reminderText.title}</p>
-            <p className="mt-0.5 leading-6 text-muted">{reminderText.body}</p>
-          </div>
-        </div>
+        <p className="mb-3 text-sm leading-6 text-muted">Pesan Kiki mengikuti kapan terakhir kamu mencatat.</p>
+        <ul className="space-y-3">
+          {examples.map(([when, message]) => (
+            <li key={when} className="kiki-card !items-start !gap-3 !p-4">
+              <KikiMoodIcon mood={message.mood} size={52} className="shrink-0" />
+              <div className="min-w-0 text-sm">
+                <p className="text-xs text-muted">{when}</p>
+                <p className="mt-0.5 font-semibold">{message.title}</p>
+                <p className="mt-0.5 leading-6 text-muted">{message.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
       <p className="text-xs leading-6 text-muted">
+        Sesekali Kiki juga mengirim kabar dari Jatahin, misalnya fitur baru.
         Pengingat dimulai setelah kamu mengizinkan notifikasi. Mematikan pengingat
         berlaku untuk semua perangkat akunmu. Pesan yang sudah dikirim mungkin
         masih muncul. Di iPhone/iPad, gunakan Jatahin dari Layar Utama.

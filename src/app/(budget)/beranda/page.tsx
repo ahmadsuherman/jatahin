@@ -2,7 +2,6 @@ import Link from "@/components/ui/app-link";
 import { requireUser } from "@/server/require-user";
 import { activeCycle, cycleBudget } from "@/server/queries/cycles";
 import { DAY_MS, dayKey, displayDay, todayKey } from "@/lib/calendar";
-import { eventFor } from "@/content/events";
 import { EventBackdrop, EventGreeting } from "@/features/events/event-backdrop";
 import { AmountVisibility } from "@/features/budget/amount-visibility";
 import { NewCycleButton } from "@/features/cycles/new-cycle-button";
@@ -14,15 +13,17 @@ import { Icon } from "@/components/ui/icon";
 import { DailyChecklist } from "@/features/targets/daily-checklist";
 import { KikiMascot } from "@/components/mascot/kiki-mascot";
 import { CycleSetupGuide } from "@/features/cycles/cycle-setup-guide";
+import { homeMood, kikiActivity } from "@/domain/kiki-mood";
+import { calculateKikiState } from "@/domain/kiki-state";
+import { todayEvent } from "@/server/queries/events";
 import { userTemplates } from "@/server/queries/profile";
-import { cycleSavings, savingsChecklist, savingsOverview } from "@/server/queries/savings";
+import { cycleSavings, savingEntries, savingsChecklist, savingsOverview } from "@/server/queries/savings";
 import { SavingsChecklist } from "@/features/savings/savings-checklist";
-export default async function Home({ searchParams }: { searchParams: Promise<{ acara?: string }> }) {
+export default async function Home() {
   const user = await requireUser();
   const cycle = await activeCycle(user.id);
   const today = todayKey();
-  // Di komputer pengembang, /beranda?acara=ramadan menampilkan hiasan sebelum tanggalnya.
-  const event = eventFor(today, process.env.NODE_ENV === "development" ? (await searchParams).acara : undefined);
+  const event = await todayEvent();
   const name = user.name?.trim().split(/\s+/)[0];
   if (!cycle)
     return (
@@ -32,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
           <div className="min-w-0 max-w-full">
             <p className="eyebrow">Rencana pertama dimulai di sini</p>
             <h1 className="page-title mt-3">Halo{name ? `, ${name}` : ""}.</h1>
-            <EventGreeting event={event} />
+            <div className="mt-2"><EventGreeting event={event} /></div>
             <p className="mt-3 text-sm leading-6 text-muted">
               Buat ruang untuk kebutuhanmu, satu hari setiap kali.
             </p>
@@ -66,6 +67,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   const paid = targets.filter((target) => target.paidAt !== null).length;
   const templates = cycle.dailyTargets.length ? [] : await userTemplates(user.id);
   const extras = cycle.extraExpenses.filter((expense) => dayKey(expense.spentOn) === today);
+  const activity = kikiActivity(
+    [
+      ...cycle.dailyTargets.flatMap((target) => (target.paidAt ? [todayKey(target.paidAt)] : [])),
+      ...cycle.extraExpenses.map((expense) => todayKey(expense.createdAt)),
+      ...savingEntries(savings).map((entry) => entry.savedOn),
+    ],
+    today,
+    todayKey(cycle.createdAt),
+  );
+  const kiki = calculateKikiState(targets, extras);
+  const mood = homeMood({
+    activity, paid, total: targets.length, balance: budget.balance, overTarget: kiki.overTarget, event: event !== null,
+    hour: (new Date().getUTCHours() + 7) % 24,
+  });
   return (
     <AmountVisibility>
       <EventBackdrop event={event} />
@@ -73,7 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         <header>
           <p className="text-sm text-muted">{displayDay(today, true)}</p>
           <h1 className="page-title mt-1">Halo{name ? `, ${name}` : ""}.</h1>
-          <EventGreeting event={event} />
+          <div className="mt-2"><EventGreeting event={event} /></div>
         </header>
         <div className="space-y-6">
           <div data-tour="saldo">
@@ -87,6 +102,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             />
           </div>
           <QuickKeys cycleId={cycle.id} hasTargets={cycle.dailyTargets.length > 0} />
+          <KikiMascot date={today} budget={kiki} message={mood} row />
         </div>
         {!cycle.dailyTargets.length && <CycleSetupGuide cycle={cycle} templates={templates} />}
         <section>
@@ -98,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             </Link>
           </div>
           <div className="glass px-4">
-            <DailyChecklist targets={targets} today={today} extras={extras} />
+            <DailyChecklist targets={targets} today={today} />
             {!targets.length && (
               <p className="border-t border-line/10 py-5 text-sm leading-6 text-muted">
                 {cycle.dailyTargets.length

@@ -19,7 +19,7 @@ export interface CalendarExtra {
 
 export interface CalendarSaving {
   id: string;
-  goalId: string;
+  href: string;
   goalName: string;
   savedOn: string;
   // Positif = setor, negatif = tarik.
@@ -118,7 +118,7 @@ export function buildPeriodCalendar(input: {
         ...savings.map((saving) => ({
           id: saving.id,
           kind: "tabungan" as const,
-          href: `/tabungan/${saving.goalId}`,
+          href: saving.href,
           name: `${saving.amount < 0 ? "Tarik dari" : "Nabung"} ${saving.goalName}`,
           amount: saving.amount,
           planned: null,

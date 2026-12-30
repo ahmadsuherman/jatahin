@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
-import type { EventId, FestiveEvent } from "@/content/events";
+import type { EventScene, FestiveEvent } from "@/domain/events";
 import { ParallaxScene } from "./parallax-scene";
 
 // Semua lapisan memakai kanvas 375×340. Logo dan salam ada di kiri, tombol di kanan atas,
@@ -49,7 +49,7 @@ function Hanging({ x, length, delay, children }: { x: number; length: number; de
   return (
     <g transform={`translate(${x} 0)`}>
       <g className="event-sway" style={{ "--delay": `${delay}s` } as CSSProperties}>
-        <path d={`M0-60V${length}`} stroke={amber} strokeWidth="1.4" />
+        <path d={`M0-600V${length}`} stroke={amber} strokeWidth="1.4" />
         <g transform={`translate(0 ${length})`}>{children}</g>
       </g>
     </g>
@@ -96,7 +96,7 @@ const Mosque = () => (
 type Point = readonly [x: number, y: number];
 
 /** Untaian bendera sepanjang lengkung dari `from` ke `to`, tertarik ke arah `via`. */
-function Bunting({ from, via, to, count }: { from: Point; via: Point; to: Point; count: number }) {
+function Bunting({ from, via, to, count, color = red }: { from: Point; via: Point; to: Point; count: number; color?: string }) {
   const at = (t: number, axis: 0 | 1) => (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * via[axis] + t ** 2 * to[axis];
   return (
     <g>
@@ -106,8 +106,8 @@ function Bunting({ from, via, to, count }: { from: Point; via: Point; to: Point;
         return (
           <g key={index} transform={`translate(${at(t, 0).toFixed(1)} ${at(t, 1).toFixed(1)})`}>
             <g className="event-sway" style={{ "--delay": `${-index * 0.4}s` } as CSSProperties}>
-              <path d="M-9 0H9L5.6 9H-5.6Z" fill={red} />
-              <path d="M-5.6 9H5.6L0 24Z" fill="#fffdf8" stroke={red} strokeOpacity=".25" strokeWidth=".8" />
+              <path d="M-9 0H9L5.6 9H-5.6Z" fill={color} />
+              <path d="M-5.6 9H5.6L0 24Z" fill="#fffdf8" stroke={color} strokeOpacity=".25" strokeWidth=".8" />
             </g>
           </g>
         );
@@ -116,11 +116,16 @@ function Bunting({ from, via, to, count }: { from: Point; via: Point; to: Point;
   );
 }
 
+/** Di bawah menu, pangkal untaian disembunyikan di balik tombol menu agar tidak menggantung di udara. */
+const topBunting = (belowNav: boolean): { from: Point; via: Point; to: Point; count: number } => belowNav
+  ? { from: [216, 40], via: [300, 104], to: [392, 62], count: 7 }
+  : { from: [128, -14], via: [232, 86], to: [392, 58], count: 11 };
+
 const Pine = ({ x, y, scale }: { x: number; y: number; scale: number }) => (
   <path transform={`translate(${x} ${y}) scale(${scale})`} d="M0-60 16-36H9L24-14H14L31 12H-31L-14-14H-24L-9-36H-16ZM-5 12H5V60H-5Z" />
 );
 
-const scenes: Record<EventId, (year: number) => ReactNode> = {
+const scenes: Record<EventScene, (year: number, belowNav: boolean) => ReactNode> = {
   "tahun-baru": (year) => (
     <>
       <Layer depth={0.5}>
@@ -166,10 +171,10 @@ const scenes: Record<EventId, (year: number) => ReactNode> = {
       <Layer depth={-0.08}><Falling colors={[gold, accent]} /></Layer>
     </>
   ),
-  kemerdekaan: () => (
+  kemerdekaan: (_, belowNav) => (
     <>
-      <Layer depth={0.4}><Bunting from={[392, 92]} via={[318, 176]} to={[212, 214]} count={8} /></Layer>
-      <Layer depth={0.2}><Bunting from={[128, -14]} via={[232, 86]} to={[392, 58]} count={11} /></Layer>
+      {!belowNav && <Layer depth={0.4}><Bunting from={[392, 92]} via={[318, 176]} to={[212, 214]} count={8} /></Layer>}
+      <Layer depth={0.2}><Bunting {...topBunting(belowNav)} /></Layer>
       <Layer depth={0.14}><Burst x={262} y={122} size={30} color={red} delay={0} /><Burst x={344} y={182} size={20} color={gold} delay={-1.8} rays={10} /></Layer>
       <Layer depth={-0.08}><Falling colors={[red, "#fffdf8", gold]} /></Layer>
     </>
@@ -182,15 +187,23 @@ const scenes: Record<EventId, (year: number) => ReactNode> = {
       <Layer depth={-0.1}><Falling round colors={["rgb(var(--snow))"]} /></Layer>
     </>
   ),
+  perayaan: (_, belowNav) => (
+    <>
+      <Layer depth={0.5}><Stars color={gold} points={[[186, 96, 5], [230, 168, 4], [354, 170, 5], [30, 82, 4]]} /></Layer>
+      <Layer depth={0.2}><Bunting color={accent} {...topBunting(belowNav)} /></Layer>
+      <Layer depth={0.14}><Burst x={236} y={124} size={32} color={gold} delay={0} /><Burst x={318} y={148} size={40} color={accent} delay={-1.6} rays={14} /></Layer>
+      <Layer depth={-0.08}><Falling colors={[gold, accent, red]} /></Layer>
+    </>
+  ),
 };
 
-/** Latar hari besar di belakang header Beranda. Isinya hiasan saja; ucapannya ada di EventGreeting. */
-export function EventBackdrop({ event }: { event: FestiveEvent | null }) {
+/** Latar hari besar di Beranda dan halaman utama. Isinya hiasan saja; ucapannya ada di EventGreeting. `belowNav` menurunkan gambar ke bawah menu halaman publik. */
+export function EventBackdrop({ event, belowNav = false }: { event: FestiveEvent | null; belowNav?: boolean }) {
   if (!event) return null;
   return (
     <ParallaxScene>
       <div className="event-sky" />
-      <div className="event-canvas">{scenes[event.id](event.year)}</div>
+      <div className={`event-canvas ${belowNav ? "mt-[4.5rem]" : ""}`}>{scenes[event.scene](event.year, belowNav)}</div>
     </ParallaxScene>
   );
 }
@@ -198,9 +211,21 @@ export function EventBackdrop({ event }: { event: FestiveEvent | null }) {
 export function EventGreeting({ event }: { event: FestiveEvent | null }) {
   if (!event) return null;
   return (
-    <p className="event-greeting mt-2 flex items-center gap-1.5 text-sm font-semibold text-accent">
+    <p className="event-greeting flex items-center gap-1.5 text-sm font-semibold text-accent">
       <Icon name="sparkle" className="h-4 w-4 shrink-0 text-amber" />
       {event.greeting}
     </p>
+  );
+}
+
+/** Contoh kecil untuk halaman admin. */
+export function EventPreview({ event }: { event: FestiveEvent }) {
+  return (
+    <div className="relative h-52 overflow-hidden rounded-2xl border border-line/10 bg-canvas">
+      <div aria-hidden="true" className="absolute inset-x-0 -top-4">
+        <div className="event-canvas"><div className="event-sky" />{scenes[event.scene](event.year, false)}</div>
+      </div>
+      <div className="absolute inset-x-4 bottom-3"><EventGreeting event={event} /></div>
+    </div>
   );
 }
