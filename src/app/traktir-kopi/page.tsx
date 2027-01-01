@@ -1,8 +1,7 @@
 import { SupportPage } from "@/features/support/support-page";
 import { publicPageMetadata } from "@/lib/seo";
-import { auth } from "@/auth";
+import { sessionUser } from "@/server/require-user";
 import { todayProgress } from "@/server/queries/cycles";
-import { authIsConfigured } from "@/lib/env";
 import { AppShell } from "@/components/shell/app-shell";
 import { PublicShell } from "@/features/public/public-shell";
 
@@ -14,10 +13,10 @@ export const metadata = publicPageMetadata(
 );
 
 export default async function Support() {
-  const session = authIsConfigured() ? await auth() : null;
-  if (!session?.user.id) return <PublicShell><SupportPage /></PublicShell>;
+  const user = await sessionUser();
+  if (!user || user.deactivatedAt) return <PublicShell><SupportPage /></PublicShell>;
   return (
-    <AppShell key={session.user.id} initialTutorialOpen={false} today={await todayProgress(session.user.id)}>
+    <AppShell key={user.id} initialTutorialOpen={false} today={await todayProgress(user.id)}>
       <SupportPage />
     </AppShell>
   );

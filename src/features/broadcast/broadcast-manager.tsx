@@ -5,6 +5,9 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Feedback, Field, SubmitButton } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { broadcastPages, MAX_BROADCAST_BODY, MAX_BROADCAST_TITLE, type BroadcastPage } from "@/domain/broadcast";
+import { withYear, type MessageTemplate } from "@/domain/message-templates";
+import { TemplatePicker } from "@/features/admin/template-picker";
+import { todayKey } from "@/lib/calendar";
 import { isKikiMood, kikiMoods, type KikiMood } from "@/domain/kiki-mood";
 import { initialResult } from "@/lib/action-result";
 import { resumeBroadcastAction, sendBroadcastAction } from "./actions";
@@ -47,12 +50,19 @@ function Recipients({ people, users }: Pick<Audience, "people" | "users">) {
 function Composer({ audience, ready }: { audience: Audience; ready: boolean }) {
   const id = useId();
   const [draft, setDraft] = useState(empty);
+  const [template, setTemplate] = useState<string | null>(null);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const [asking, setAsking] = useState(false);
   const [result, setResult] = useState(initialResult);
   const [pending, start] = useTransition();
   const change = (part: Partial<typeof empty>) => { setDraft((value) => ({ ...value, ...part })); setAsking(false); };
-  const valid = broadcastSchema.safeParse({ ...draft, requestKey, intent: "kirim" }).success;
+  const pick = ({ id, push, page, mood }: MessageTemplate) => {
+    setTemplate(id);
+    setResult(initialResult);
+    change({ title: withYear(push.title, todayKey()), body: push.body, page, mood });
+  };
+  const checked = broadcastSchema.safeParse({ ...draft, requestKey, intent: "kirim" });
+  const valid = checked.success, unfilled = checked.error?.issues.find(({ message }) => message.includes("kurung siku"))?.message;
 
   function send(intent: "uji" | "kirim") {
     start(async () => {
@@ -63,6 +73,7 @@ function Composer({ audience, ready }: { audience: Audience; ready: boolean }) {
         setResult(next);
         if (intent === "kirim" && next.status === "success") {
           setDraft(empty);
+          setTemplate(null);
           setRequestKey(crypto.randomUUID());
         }
       } catch {
@@ -75,6 +86,7 @@ function Composer({ audience, ready }: { audience: Audience; ready: boolean }) {
 
   return (
     <fieldset disabled={pending} className="glass min-w-0 space-y-5 p-5">
+      <TemplatePicker selected={template} onPick={pick} />
       <Field label="Judul" value={draft.title} maxLength={MAX_BROADCAST_TITLE} placeholder="Fitur baru di Jatahin"
         onChange={(event) => change({ title: event.target.value })} />
       <div className="space-y-2">
@@ -117,6 +129,7 @@ function Composer({ audience, ready }: { audience: Audience; ready: boolean }) {
           </div>
         </div>
       )}
+      {unfilled && <p role="status" className="rounded-xl bg-amber/10 px-3 py-2 text-xs leading-5 text-amber">{unfilled}</p>}
       <Feedback result={result} />
       {asking ? (
         <div className="space-y-3 rounded-2xl bg-amber/10 p-3">

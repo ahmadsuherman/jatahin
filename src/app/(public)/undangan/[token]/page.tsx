@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import AppLink from "@/components/ui/app-link";
 import { Icon } from "@/components/ui/icon";
 import { GoogleButton } from "@/features/auth/google-button";
@@ -11,7 +10,7 @@ import { dayKey, displayDay } from "@/lib/calendar";
 import { authIsConfigured } from "@/lib/env";
 import { rupiah } from "@/lib/money";
 import { privateRobots } from "@/lib/seo";
-import { db } from "@/server/db";
+import { deactivatedPath, sessionUser } from "@/server/require-user";
 import { findInvite } from "@/server/services/share-savings";
 
 export const dynamic = "force-dynamic";
@@ -29,8 +28,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const { token } = await params;
   const configured = authIsConfigured();
   const invite = inviteTokenSchema.safeParse(token).success ? await findInvite(token) : null;
-  const sessionId = configured ? (await auth())?.user.id : undefined;
-  const user = sessionId ? await db.user.findUnique({ where: { id: sessionId }, select: { id: true } }) : null;
+  const user = await sessionUser();
+  if (user?.deactivatedAt) redirect(deactivatedPath);
   if (!invite)
     return (
       <PageIntro eyebrow="Menabung bersama" title="Undangan ini tidak berlaku lagi." mood="sad">

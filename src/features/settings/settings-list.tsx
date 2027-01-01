@@ -77,13 +77,15 @@ export function StatusPill({ active, children }: { active: boolean; children: Re
   );
 }
 
-export function SettingsSubpage({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+export function SettingsSubpage({ title, description, back: [href, label] = ["/profil", "Pengaturan"], children }: {
+  title: string; description: string; back?: [href: string, label: string]; children: ReactNode;
+}) {
   return (
     <div className="space-y-6">
       <header>
-        <Link href="/profil" className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
+        <Link href={href} className="secondary !min-h-10 !gap-1.5 !rounded-xl !px-3 !py-1.5 text-xs">
           <Icon name="back" className="h-4 w-4" />
-          Pengaturan
+          {label}
         </Link>
         <h1 className="page-title mt-6">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-muted">{description}</p>

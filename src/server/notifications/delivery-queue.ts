@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "../db";
 
+export const reminderUser = { dailyReminderEnabled: true, deactivatedAt: null } satisfies Prisma.UserWhereInput;
+
 export function eligibleSubscription(now: Date): Prisma.PushSubscriptionWhereInput {
-  return { user: { dailyReminderEnabled: true }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+  return { user: reminderUser, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
 }
 
 export function readyDelivery(now: Date): Prisma.PushDeliveryWhereInput {

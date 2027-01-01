@@ -20,6 +20,13 @@ model User {
   apiTokenHash         String?            @unique @db.Char(64)
   apiTokenPrefix       String?            @db.VarChar(16)
   apiTokenCreatedAt    DateTime?          @db.DateTime(3)
+  /// Terakhir membuka atau memakai aplikasi, dicatat paling sering sekali per jam.
+  lastActiveAt         DateTime           @default(now()) @db.DateTime(3)
+  /// Terisi jika akun dinonaktifkan admin. Alasannya dibaca pengguna.
+  deactivatedAt        DateTime?          @db.DateTime(3)
+  deactivatedReason    String?            @db.VarChar(300)
+  /// Terisi jika pengguna berhenti menerima email dari Jatahin.
+  emailOptOutAt        DateTime?          @db.DateTime(3)
   createdAt            DateTime           @default(now()) @db.DateTime(3)
   updatedAt            DateTime           @updatedAt @db.DateTime(3)
   cycles               Cycle[]
@@ -28,8 +35,10 @@ model User {
   savingGoals          SavingGoal[]
   savingMembers        SavingMember[]
   savingDeposits       SavingDeposit[]
+  emailDeliveries      EmailDelivery[]
 
   @@index([dailyReminderEnabled])
+  @@index([deactivatedAt, lastActiveAt])
   @@map("users")
 }
 
@@ -100,6 +109,51 @@ model PushBroadcast {
 
   @@index([createdAt])
   @@map("push_broadcasts")
+}
+
+/// Email yang dikirim admin ke satu kelompok atau satu pengguna.
+model EmailCampaign {
+  id         String          @id @default(cuid()) @db.VarChar(30)
+  requestKey String          @unique @db.VarChar(36)
+  /// Lihat messageTemplates di src/domain/message-templates.ts.
+  template   String          @db.VarChar(30)
+  /// Lihat emailAudiences di src/domain/email-audience.ts.
+  audience   String          @db.VarChar(20)
+  subject    String          @db.VarChar(90)
+  heading    String          @db.VarChar(90)
+  body       String          @db.Text
+  createdAt  DateTime        @default(now()) @db.DateTime(3)
+  deliveries EmailDelivery[]
+
+  @@index([createdAt])
+  @@map("email_campaigns")
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model EmailDelivery {
+  id         String              @id @default(cuid()) @db.VarChar(30)
+  campaignId String              @db.VarChar(30)
+  userId     String              @db.VarChar(30)
+  status     EmailDeliveryStatus @default(PENDING)
+  attempts   Int                 @default(0) @db.UnsignedTinyInt
+  leaseUntil DateTime?           @db.DateTime(3)
+  claimToken String?             @db.Char(36)
+  sentAt     DateTime?           @db.DateTime(3)
+  createdAt  DateTime            @default(now()) @db.DateTime(3)
+  campaign   EmailCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, status])
+  @@index([userId, sentAt])
+  @@map("email_deliveries")
 }
 
 model Cycle {

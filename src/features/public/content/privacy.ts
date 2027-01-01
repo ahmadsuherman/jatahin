@@ -5,7 +5,7 @@ export const privacyDocument: PublicDocument = {
   path: "/kebijakan-privasi",
   eyebrow: "Transparansi tentang catatanmu",
   title: "Kebijakan Privasi Jatahin",
-  updated: "30 Desember 2026",
+  updated: "1 Januari 2027",
   intro: [
     "Jatahin adalah aplikasi pencatatan budget harian yang dikelola oleh Pengelola Jatahin. Halaman ini menjelaskan data yang digunakan untuk menyediakan layanan dan pilihan yang tersedia untukmu.",
   ],
@@ -16,7 +16,7 @@ export const privacyDocument: PublicDocument = {
         list(
           "**Data akun:** identitas akun Google, email terverifikasi, nama, dan foto profil yang diberikan Google saat login. Jatahin tidak menerima password Google dan tidak menyimpan access token Google di database aplikasi.",
           "**Catatan anggaran:** jatah awal dan tanggal periode jatah, nama pengeluaran rutin, pilihan hari atau tanggal, nominal rencana dan aktual, status pembayaran, tanggal, nominal, dan catatan pengeluaran tambahan, serta nama, harga, dana awal, tanggal target, dan setoran atau penarikan tabungan yang kamu input.",
-          "**Preferensi dan data teknis:** status panduan dan tur Kiki yang sudah dilihat, waktu pembuatan atau pembaruan catatan, cookie sesi login, serta preferensi tampilan, penyembunyian nominal, dan pengumuman yang sudah ditutup yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur hosting juga dapat mencatat akses dan kesalahan untuk operasional.",
+          "**Preferensi dan data teknis:** status panduan dan tur Kiki yang sudah dilihat, waktu pembuatan atau pembaruan catatan, waktu terakhir kamu memakai Jatahin, pilihan menerima email, cookie sesi login, serta preferensi tampilan, penyembunyian nominal, dan pengumuman yang sudah ditutup yang disimpan di browser. Preferensi tanggal penerimaan uang yang pernah kamu isi pada versi sebelumnya tetap tersimpan, tetapi tidak lagi dipakai dalam alur periode baru. Infrastruktur hosting juga dapat mencatat akses dan kesalahan untuk operasional.",
           "**Masukan yang kamu kirim:** kategori, isi pesan, waktu pengiriman, nama, dan email akun. Jangan masukkan password, PIN, nomor kartu, atau informasi sensitif yang tidak diperlukan.",
         ),
       ],
@@ -65,6 +65,19 @@ export const privacyDocument: PublicDocument = {
       blocks: [
         p("Pengingat default nonaktif. Jika kamu mengaktifkannya dan memberikan izin browser, Jatahin menyimpan preferensi akun, alamat langganan push, kunci enkripsi perangkat, dan identitas perangkat melalui cookie. Informasi tersebut digunakan untuk mengirim pengingat pukul 12.00 WIB dan sesekali kabar dari Jatahin, seperti fitur baru atau gangguan layanan, melalui layanan push penyedia browser, seperti Google, Mozilla, Apple, atau Microsoft."),
         p("Pesan tidak memuat saldo atau rincian pengeluaran. Mematikan pengingat menghapus langganan yang tersimpan untuk akunmu; logout atau melepas perangkat menghapus langganan perangkat tersebut. Pesan yang sudah dikirim ke layanan push mungkin masih muncul. Riwayat teknis pengingat yang lebih lama dari tujuh hari dibersihkan ketika job pengingat berjalan, sedangkan riwayat kabar yang lebih lama dari 30 hari dibersihkan saat kabar berikutnya dikirim. Data langganan kedaluwarsa juga dibersihkan oleh job tersebut."),
+      ],
+    },
+    {
+      title: "Email dari Jatahin",
+      blocks: [
+        p("Sesekali Jatahin mengirim email ke alamat akunmu, misalnya pengingat untuk kembali mencatat, ucapan hari besar, atau kabar fitur baru. Waktu terakhir kamu memakai Jatahin digunakan untuk menentukan siapa yang perlu diingatkan. Email dikirim melalui penyedia email Jatahin dan tidak memuat saldo atau rincian pengeluaran."),
+        p("Kamu bisa berhenti kapan saja lewat tautan di bagian bawah setiap email atau lewat Pengingat Kiki di Pengaturan. Riwayat pengiriman yang lebih lama dari 90 hari dibersihkan saat email berikutnya dikirim."),
+      ],
+    },
+    {
+      title: "Akun yang dinonaktifkan",
+      blocks: [
+        p("Pengelola dapat menonaktifkan akun, misalnya karena pelanggaran [Syarat dan Ketentuan](/syarat-ketentuan) atau atas permintaanmu. Waktu dan alasannya disimpan dan ditampilkan kepadamu saat masuk. Catatanmu tidak dihapus, dan kamu dapat meminta peninjauan atau penghapusan data melalui email."),
       ],
     },
     {

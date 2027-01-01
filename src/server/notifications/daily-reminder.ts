@@ -1,25 +1,15 @@
-import { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { DAY_MS, parseDay, todayKey } from "../../lib/calendar";
 import { reminderWindow, reminderMessage, retryDelaySeconds } from "../../domain/daily-reminder";
+import { lastRecords } from "../queries/last-records";
 import { sendPush, type PushSender } from "./send-push";
 import { deliverQueue } from "./deliver";
 import { eligibleSubscription, queueDailyReminders, readyDelivery } from "./delivery-queue";
 
 /** Hari sejak catatan terakhir tiap pengguna. Yang belum pernah mencatat tidak dimasukkan. */
 async function idleDays(userIds: string[], day: Date) {
-  if (!userIds.length) return new Map<string, number>();
-  const ids = Prisma.join(userIds);
-  const rows = await db.$queryRaw<{ userId: string; last: Date | null }[]>`
-    SELECT userId, MAX(at) AS last FROM (
-      SELECT c.userId, t.paidAt AS at FROM daily_targets t JOIN cycles c ON c.id = t.cycleId WHERE c.userId IN (${ids})
-      UNION ALL
-      SELECT c.userId, e.createdAt AS at FROM extra_expenses e JOIN cycles c ON c.id = e.cycleId WHERE c.userId IN (${ids})
-      UNION ALL
-      SELECT userId, createdAt AS at FROM saving_deposits WHERE userId IN (${ids})
-    ) records GROUP BY userId`;
-  return new Map(rows.flatMap(({ userId, last }) =>
-    last ? [[userId, Math.max(0, Math.round((day.getTime() - parseDay(todayKey(last)).getTime()) / DAY_MS))] as const] : []));
+  return new Map(Array.from(await lastRecords(userIds), ([userId, last]) =>
+    [userId, Math.max(0, Math.round((day.getTime() - parseDay(todayKey(last)).getTime()) / DAY_MS))] as const));
 }
 
 export async function dispatchDailyReminders({ now = new Date(), send = sendPush }: { now?: Date; send?: PushSender } = {}) {

@@ -4,7 +4,7 @@ import { InputError } from "../../lib/action-result";
 import { DAY_MS } from "../../lib/calendar";
 import { db } from "../db";
 import { deliverQueue } from "./deliver";
-import { eligibleSubscription, readyDelivery } from "./delivery-queue";
+import { eligibleSubscription, readyDelivery, reminderUser } from "./delivery-queue";
 import { sendPush, type PushSender } from "./send-push";
 
 type Content = { title: string; body: string; page: BroadcastPage; mood: KikiMood };
@@ -15,7 +15,7 @@ const MAX_LISTED = 200;
 export async function broadcastAudience(now = new Date()) {
   const where = eligibleSubscription(now);
   const active = { OR: where.OR };
-  const reachable = { dailyReminderEnabled: true, pushSubscriptions: { some: active } };
+  const reachable = { ...reminderUser, pushSubscriptions: { some: active } };
   const [devices, users, rows] = await Promise.all([
     db.pushSubscription.count({ where }),
     db.user.count({ where: reachable }),

@@ -143,6 +143,32 @@ Latar dan ucapan hari besar di Beranda dan halaman utama disimpan di tabel `fest
 
 Akun `ADMIN_EMAIL` dapat mengirim push notification dari **Pengaturan → Kirim notifikasi** ke semua perangkat yang menyalakan Pengingat Kiki. Fitur ini memakai kunci VAPID yang sama dengan pengingat dan langsung terkirim tanpa menunggu cron. **Coba ke perangkatku dulu** hanya mengirim ke perangkat admin sendiri. Satu pengiriman berjalan paling lama 20 detik; perangkat yang belum terkirim dapat dilanjutkan dari riwayat, dan yang sudah menerima tidak dikirimi lagi. Riwayat disimpan 30 hari di `push_broadcasts`. Halaman tujuan dibatasi oleh daftar di `src/domain/broadcast.ts` dan `public/sw.js`; keduanya harus sama.
 
+Notifikasi dan email memakai pustaka template yang sama di `src/domain/message-templates.ts`: ajakan kembali, pengingat, ucapan selamat, dan kabar. Bagian `[kurung siku]` bawaan template wajib diganti sebelum bisa dikirim.
+
+## Pengguna dan akun nonaktif
+
+**Pengaturan → Pengguna** (khusus `ADMIN_EMAIL`) mengelompokkan akun dari `users.lastActiveAt`, yang diperbarui paling sering sekali per jam saat aplikasi dipakai: **Aktif** 7 hari terakhir, **Jarang aktif** 8–30 hari, **Tidak aktif** lebih dari 30 hari. Batasnya ada di `src/domain/user-activity.ts`. Untuk akun lama, migrasi mengisinya dari perubahan akun atau catatan terakhir. Halaman detail hanya menampilkan jumlah dan waktu, bukan nominal atau isi catatan.
+
+Menonaktifkan akun wajib memakai alasan 10–300 karakter yang dibaca pengguna. Akun nonaktif tetap bisa masuk dengan Google, tetapi setiap halaman aplikasi mengarah ke `/akun-nonaktif`; aksi, Akses API, push, dan email juga ditolak di server. Pemeriksaannya ada di `requireUser`/`actionUser`, jadi berlaku langsung untuk sesi yang sedang terbuka. Catatan tidak dihapus. Akun admin tidak bisa dinonaktifkan.
+
+## Kirim email
+
+**Pengaturan → Kirim email** mengirim ke satu kelompok atau satu pengguna lewat SMTP. Isi variabel berikut di server, lalu restart:
+
+| Variabel | Fungsi |
+| --- | --- |
+| `SMTP_HOST` | Server pengirim, misalnya `smtp.hostinger.com`. |
+| `SMTP_PORT` | `465` (SSL, bawaan) atau `587` (STARTTLS). |
+| `SMTP_USER` | Alamat kotak email, misalnya `contact@jatahin.com`. |
+| `SMTP_PASSWORD` | Password kotak email tersebut. |
+| `EMAIL_FROM` | Opsional, jika alamat pengirim berbeda dari `SMTP_USER`. |
+
+Pastikan SPF, DKIM, dan DMARC domain aktif agar email tidak masuk Spam, dan perhatikan batas kirim harian paket emailmu. Satu pengiriman berjalan paling lama 20 detik; sisanya dilanjutkan dari riwayat, dan yang sudah menerima tidak dikirimi lagi. Jika login atau koneksi SMTP bermasalah, antrean berhenti tanpa menghabiskan percobaan. Email ke pengguna hanya bisa dikirim jika `SITE_URL` bukan localhost; **Coba ke emailku dulu** tetap bisa dari localhost.
+
+Badan email disusun di `src/domain/email-layout.ts`: hero dengan ilustrasi Kiki per template, isi dari admin, contoh atau langkah, fitur, dan tips. Ilustrasi dan ikonnya berupa PNG di `public/icons/email` yang dilampirkan di dalam email, karena Gmail tidak menampilkan SVG. Template baru membutuhkan `hero-<id>.png` berukuran 1120×500 dengan latar transparan; `tests/email.test.ts` gagal jika gambarnya belum ada.
+
+Setiap email memuat tautan berhenti yang ditandatangani dengan `AUTH_SECRET` (mengganti secret membuat tautan lama tidak berlaku) serta tombol berhenti bawaan Gmail dan Apple Mail. Pengguna dapat menyalakannya lagi di **Pengaturan → Pengingat Kiki**. Riwayat disimpan 90 hari di `email_campaigns`. Nodemailer dipaksa ke versi yang sudah ditambal lewat `overrides`, karena `next-auth` masih meminta versi lama untuk login email yang tidak dipakai Jatahin.
+
 ## Tabungan bersama
 
 Pemilik target membuat tautan undangan dari halaman target. Tautan berlaku 7 hari untuk satu orang, hanya hash-nya yang disimpan, dan tautan baru menggantikan yang belum dipakai. Satu tabungan paling banyak lima orang. Jatah nabung harian adalah sisa target dibagi rata; setiap anggota hanya melihat bagiannya di checklist, dan hanya setorannya sendiri yang mengurangi saldo periodenya. Setoran hanya bisa dihapus atau diubah oleh pencatatnya, dan penarikan dibatasi pada bagian sendiri. Hanya pemilik yang dapat mengubah, mengarsipkan, mengundang, atau mengeluarkan anggota. Setoran anggota yang keluar tetap tercatat di tabungan dan di periode lamanya.

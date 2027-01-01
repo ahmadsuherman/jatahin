@@ -5,7 +5,7 @@ export const termsDocument: PublicDocument = {
   path: "/syarat-ketentuan",
   eyebrow: "Aturan main bersama",
   title: "Syarat dan Ketentuan Jatahin",
-  updated: "21 Desember 2026",
+  updated: "1 Januari 2027",
   intro: [
     "Syarat dan Ketentuan ini berlaku saat kamu memakai Jatahin, aplikasi pencatatan jatah harian yang dikelola oleh Pengelola Jatahin. Dengan masuk dan memakai Jatahin, kamu menyetujui ketentuan ini.",
   ],
@@ -37,7 +37,7 @@ export const termsDocument: PublicDocument = {
           "memasukkan konten yang melanggar hukum atau hak orang lain ke catatan atau formulir masukan;",
           "menyalin, menjual, atau mendistribusikan ulang layanan Jatahin tanpa izin.",
         ),
-        p("Pengelola dapat membatasi atau menangguhkan akses jika ada penggunaan yang melanggar ketentuan ini atau membahayakan keamanan layanan."),
+        p("Pengelola dapat membatasi atau menangguhkan akses jika ada penggunaan yang melanggar ketentuan ini atau membahayakan keamanan layanan. Alasannya ditampilkan saat kamu masuk, dan kamu dapat meminta peninjauan melalui [halaman Kontak](/kontak)."),
       ],
     },
     {

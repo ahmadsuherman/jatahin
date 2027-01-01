@@ -27,9 +27,9 @@ export async function apiUser(request: Request) {
   if (!token) return null;
   const user = await db.user.findUnique({
     where: { apiTokenHash: hashApiToken(token) },
-    select: { id: true, apiTokenHash: true },
+    select: { id: true, apiTokenHash: true, deactivatedAt: true },
   });
-  return user && apiTokenMatches(user.apiTokenHash, token) ? { id: user.id } : null;
+  return user && !user.deactivatedAt && apiTokenMatches(user.apiTokenHash, token) ? { id: user.id } : null;
 }
 const targetSelect = {
   id: true, templateId: true, name: true, targetOn: true,
